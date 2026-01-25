@@ -15,6 +15,7 @@
       }
     },
     "🔒 Gesperrt" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -90,6 +91,9 @@
     "CVV" : {
       "shouldTranslate" : false
     },
+    "Deine Daten sind geschützt – entsperre, um fortzufahren" : {
+
+    },
     "Deine Karten werden sicher gespeichert und sicher auf deine anderen Geräte über iCloud synchronisiert." : {
       "localizations" : {
         "en" : {
@@ -130,6 +134,12 @@
 
     },
     "Fertig" : {
+
+    },
+    "Entsperren" : {
+
+    },
+    "Falsches Passwort" : {
 
     },
     "Gebühr für Bargeldabhebung in eigener Währung" : {
@@ -191,6 +201,9 @@
           }
         }
       }
+    },
+    "Gesperrt" : {
+
     },
     "Gültig bis: %@/" : {
       "localizations" : {
@@ -358,6 +371,9 @@
         }
       }
     },
+    "Passwort eingeben" : {
+
+    },
     "PIN" : {
       "shouldTranslate" : false
     },
@@ -450,6 +466,7 @@
       }
     },
     "Unlock" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -460,6 +477,7 @@
       }
     },
     "Use Face ID" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -476,6 +494,7 @@
 
     },
     "Wrong password" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
