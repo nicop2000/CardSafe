@@ -41,11 +41,23 @@ struct LockedModifier: ViewModifier {
                         .alert("Wrong password", isPresented: $showWrongPasswordAlert) {
                             Button("OK", role: .cancel) {}
                         }
-                        if LAContext().biometryType != .none {
+                        if LAContext().biometryType == .touchID {
+                            Button {
+                                authenticate()
+                            } label: {
+                                Label("Use Touch ID", systemImage: "touchid")
+                            }
+                        } else if LAContext().biometryType == .faceID {
                             Button {
                                 authenticate()
                             } label: {
                                 Label("Use Face ID", systemImage: "faceid")
+                            }
+                        } else if LAContext().biometryType == .opticID {
+                            Button {
+                                authenticate()
+                            } label: {
+                                Label("Use Optic ID", systemImage: "opticid")
                             }
                         }
                     }

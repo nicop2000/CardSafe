@@ -7,4 +7,5 @@ final class NavigationModel: ObservableObject {
 
 enum Route: Hashable {
     case card(Card, Bool)
+    case settings
 }

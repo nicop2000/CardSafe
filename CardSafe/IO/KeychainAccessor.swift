@@ -17,8 +17,7 @@ class KeychainAccessor {
         for key in allKeys {
             do {
                 let cardData: Data = try keychainManager.genericItems.fetchItem(key: key)
-                let decryptedData = try cryptoService.decryptBase64ToData(cardData)
-                let card: Card = try JSONDecoder().decode(Card.self, from: decryptedData)
+                let card: Card = try JSONDecoder().decode(Card.self, from: cardData)
                 cards.append(card)
             } catch let cryptoError as CryptoKitError {
                 print("CryptoKit-Error: Retrieving card for key \(key): \(cryptoError)")
@@ -41,8 +40,7 @@ class KeychainAccessor {
     func save(card: Card, sync: Bool) {
         do {
             let jsonCard = try JSONEncoder().encode(card)
-            let encryptedCard = try cryptoService.encryptToBase64(plaintext: jsonCard)
-            try keychainManager.genericItems.saveItem(item: encryptedCard, key: card.id, synchronize: sync, updateWhenExists: true)
+            try keychainManager.genericItems.saveItem(item: jsonCard, key: card.id, synchronize: sync, updateWhenExists: true)
         } catch {
             print("Error saving item to keychain: \(error)")
         }
@@ -84,16 +82,11 @@ class KeychainAccessor {
     }
 
     func isLockPasswordSet() -> Bool {
-        do {
-            let storedPassword = getLockPassword()
-            if let storedPassword {
-                return storedPassword.isEmpty == false
-            }
-            return false
-        } catch {
-            print("Error retrieving lock password from keychain: \(error)")
-            return false
+        let storedPassword = getLockPassword()
+        if let storedPassword {
+            return storedPassword.isEmpty == false
         }
+        return false
     }
 
     func checkIfLockPasswordCorrect(_ password: String) -> Bool {

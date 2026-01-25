@@ -11,29 +11,33 @@ struct CardEditView: View {
     @State var paymentInfo: PaymentInfo
     @State var conditions: Conditions
     @State var cardBrandingOther: String = ""
-    @EnvironmentObject private var navigationModel: NavigationModel
     @State private var currentCard: Card
     let keychainAccessor = KeychainAccessor()
-    @State private var isNew = false
     @State private var isEditing = false
     @EnvironmentObject private var settingsAccessor: SettingsAccessor
 
-    init(card: Card, isNew: Bool = false) {
-        _cardHolderName = State(initialValue: card.cardHolderName)
-        _name = State(initialValue: card.name)
-        _bank = State(initialValue: card.bank)
-        _pin = State(initialValue: card.additionals.pin)
-        _freetext = State(initialValue: card.additionals.freeText)
-        _cardType = State(initialValue: card.cardType)
-        _cardBranding = State(initialValue: card.cardBranding)
-        if card.cardBranding == .other {
-            _cardBrandingOther = State(initialValue: card.customBranding ?? "")
-        }
-        self.currentCard = card
+    @Binding var cardBinding: Card
+    @State private var isNew = false
+
+
+    init(card: Binding<Card>, isNew: Bool = false) {
+        self._cardBinding = card
         self._isNew = State(initialValue: isNew)
+        _cardHolderName = State(initialValue: card.wrappedValue.cardHolderName)
+        _name = State(initialValue: card.wrappedValue.name)
+        _bank = State(initialValue: card.wrappedValue.bank)
+        _pin = State(initialValue: card.wrappedValue.additionals.pin)
+        _freetext = State(initialValue: card.wrappedValue.additionals.freeText)
+        _cardType = State(initialValue: card.wrappedValue.cardType)
+        _cardBranding = State(initialValue: card.wrappedValue.cardBranding)
+        if card.wrappedValue.cardBranding == .other {
+            _cardBrandingOther = State(initialValue: card.wrappedValue.customBranding ?? "")
+        }
+        self.currentCard = card.wrappedValue
+
         self._isEditing = State(initialValue: isNew)
-        self._paymentInfo = State(initialValue: card.paymentInfo)
-        self._conditions = State(initialValue: card.conditions)
+        self._paymentInfo = State(initialValue: card.wrappedValue.paymentInfo)
+        self._conditions = State(initialValue: card.wrappedValue.conditions)
     }
 
     var body: some View {
@@ -64,7 +68,7 @@ struct CardEditView: View {
                     Text(CardType.gift.display).tag(CardType.gift)
                     Text(CardType.other.display).tag(CardType.other)
                 }
-                .pickerStyle(.navigationLink)
+                .pickerStyle(.automatic)
                 .disabled(!isEditing)
                 HStack {
                     Picker("Zahlungsanbieter", selection: $cardBranding) {
@@ -74,7 +78,7 @@ struct CardEditView: View {
                         Text(CardBranding.discover.display).tag(CardBranding.discover)
                         Text(CardBranding.other.display).tag(CardBranding.other)
                     }
-                    .pickerStyle(.navigationLink)
+                    .pickerStyle(.automatic)
                     if cardBranding == .other {
                         TextField("Name des Zahlungsanbieters", text: $cardBrandingOther)
                     }
@@ -115,11 +119,7 @@ struct CardEditView: View {
             if isEditing {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        if isNew {
-                            navigationModel.path.removeLast()
-                        } else {
-                            reset()
-                        }
+                        reset()
                     } label: {
                         Image(systemName: "xmark")
                             .foregroundColor(.red)
@@ -192,11 +192,12 @@ struct CardEditView: View {
         )
         keychainAccessor.save(card: updatedCard, sync: settingsAccessor.globalSyncIndicator)
         self.currentCard = updatedCard
+        self.cardBinding = updatedCard
     }
 }
 
 #Preview {
     NavigationStack {
-        CardEditView(card: Card.amex)
+        CardEditView(card: .constant(Card.amex))
     }
 }

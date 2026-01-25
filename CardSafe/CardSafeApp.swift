@@ -11,18 +11,16 @@ struct CardSafeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                NavRoot(isLocked: $isLocked)
-                    .environmentObject(navigationModel)
-                    .environmentObject(settingsAccessor)
-                    .privacy()
-                    .locked(isLocked: $isLocked)
+            NavRoot(isLocked: $isLocked)
+                .environmentObject(navigationModel)
+                .environmentObject(settingsAccessor)
+                .privacy()
+                .locked(isLocked: $isLocked)
 #if DEBUG
-                    .task {
-                        self.isLocked = false
-                    }
+                .task {
+                    self.isLocked = false
+                }
 #endif
-            }
         }
     }
 }

@@ -1,21 +1,135 @@
 import SwiftUI
 
 struct NavRoot: View {
-    @EnvironmentObject var navigationModel: NavigationModel
+    let accessor = KeychainAccessor()
+    private let tip = AddTip()
+    @State private var selectedCard: Card?
+    @EnvironmentObject var settingsAccessor: SettingsAccessor
     @Binding var isLocked: Bool
-
+    @State var cards: [Card] = []
+    @State var toDelete: Card?
+    @State private var isNew: Bool = false
+    @State private var showSettings = false
     var body: some View {
-        NavigationStack(path: $navigationModel.path) {
-            ContentView(isLocked: $isLocked)
-                .environmentObject(navigationModel)
-                .navigationTitle("CardSafe")
-                .navigationDestination(for: Route.self) { route in
-                    switch route {
-                        case .card(let card, let isNew):
-                            CardEditView(card: card, isNew: isNew)
-                                .environmentObject(navigationModel)
+        NavigationSplitView {
+            List(selection: $selectedCard) {
+                if cards.isEmpty {
+                    Section {
+                        Text("No cards available. Tap the \(Image(systemName: "plus")) button to add a new card.")
+                            .foregroundColor(.secondary)
+                    }
+                } else {
+                    ForEach(cards) { card in
+                        NavigationLink(value: Route.card(card, false)) {
+                            CardListItem(card: card)
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) {
+                                        toDelete = card
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                        }
+                        .tag(card) // important: tag the row with the card
                     }
                 }
+            }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                    case .card(let card, let isNew):
+                        CardEditView(card: Binding(get: {
+                            card
+                        }, set: { newCard in
+                            cards.removeAll(where: { $0.id == card.id })
+                            cards.append(newCard)
+                            cards.sort()
+                        }), isNew: isNew)
+                            .id(card.id) // Force view refresh when card changes
+                    case .settings:
+                        SettingsView()
+                }
+            }
+            .alert("Sind Sie sicher, dass Sie diese Karte löschen möchten?", isPresented: Binding(get: { toDelete != nil }, set: { _ in  toDelete = nil })) {
+                Button("Abbrechen", role: .cancel) { }
+                Button(role: .destructive) {
+                    if let card = toDelete {
+                        accessor.delete(cardId: card.id)
+                        if let index = cards.firstIndex(of: card) {
+                            cards.remove(at: index)
+                        }
+                    }
+                } label: {
+                    Text("Löschen")
+                }
+            }
+            .refreshable {
+                cards = accessor.getAllCards()
+            }
+            .onAppear {
+                cards = accessor.getAllCards()
+            }
+            .task {
+                if settingsAccessor.updatedAllCardsSync == false {
+                    accessor.setSyncSyncForAll(sync: settingsAccessor.globalSyncIndicator)
+                }
+            }
+            .onChange(of: settingsAccessor.globalSyncIndicator) { _, shouldSync in
+                accessor.setSyncSyncForAll(sync: shouldSync)
+            }
+            .onChange(of: selectedCard) {
+                isNew = false
+            }
+            .navigationTitle("CardSafe")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    VStack {
+                        Button {
+                            tip.invalidate(reason: .actionPerformed)
+                            let card = Card(synchronize: settingsAccessor.globalSyncIndicator)
+                            cards.append(card)
+                            cards.sort()
+                            selectedCard = card
+                            isNew = true
+                            accessor.save(card: card, sync: settingsAccessor.globalSyncIndicator)
+                        } label: {
+                            Image(systemName: "plus")
+                        }
+                        .popoverTip(tip, arrowEdge: .top)
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        withAnimation {
+                            isLocked = true
+                        }
+                    } label: {
+                        Image(systemName: "lock.fill")
+                    }
+                }
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.flexible, placement: .topBarLeading)
+                }
+                ToolbarItem(placement: .navigation) {
+                    Button("Einstellungen", systemImage: "gearshape.fill") {
+                        showSettings = true
+                    }
+                }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+            }
+        } detail: {
+            if let selectedCard {
+                CardEditView(card: Binding(get: {
+                    selectedCard
+                }, set: { newCard in
+                    cards.removeAll(where: { $0.id == selectedCard.id })
+                    cards.append(newCard)
+                    cards.sort()
+                }), isNew: isNew)
+            } else {
+                Text("Select a card to view or edit its details")
+            }
         }
     }
 }

@@ -68,7 +68,7 @@ struct LabeledTextField: View {
 
     func toggleSecure() {
         if isSecure {
-            LAContext().evaluatePolicy(.deviceOwnerAuthenticationWithBiometricsOrCompanion, localizedReason: "Unlock to view sensitive information") { success, error in
+            LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock to view sensitive information") { success, error in
                 if let error = error {
                     print("Authentication failed: \(error.localizedDescription)")
                     DispatchQueue.main.async {

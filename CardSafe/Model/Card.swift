@@ -2,22 +2,21 @@ import Foundation
 
 struct Card: Codable, Identifiable, Hashable, Comparable {
     static func < (lhs: Card, rhs: Card) -> Bool {
-        // Priorität: Name (nicht leer > leer), dann Bank, dann Branding
-        if lhs.name.isEmpty != rhs.name.isEmpty {
-            return rhs.name.isEmpty // lhs wins if it’s non-empty
-        }
+        compare(lhs.name, rhs.name)
+        ?? compare(lhs.bank, rhs.bank)
+        ?? compare(lhs.cardHolderName, rhs.cardHolderName)
+        ?? (lhs.cardBranding.display < rhs.cardBranding.display)
+    }
 
-        if lhs.name.isEmpty && rhs.name.isEmpty {
-            if lhs.bank.isEmpty != rhs.bank.isEmpty {
-                return rhs.bank.isEmpty // lhs wins if it’s non-empty
-            }
-            if lhs.bank != rhs.bank {
-                return lhs.bank < rhs.bank
-            }
-            return lhs.cardBranding.display < rhs.cardBranding.display
+    private static func compare(_ lhs: String, _ rhs: String) -> Bool? {
+        switch (lhs.isEmpty, rhs.isEmpty) {
+            case (false, true): return true      // non-empty first
+            case (true, false): return false
+            case (false, false):
+                return lhs == rhs ? nil : lhs < rhs
+            case (true, true):
+                return nil
         }
-
-        return lhs.name < rhs.name
     }
 
     let id: String

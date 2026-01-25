@@ -40,6 +40,9 @@
         }
       }
     },
+    "App-Passwort" : {
+
+    },
     "Bank" : {
       "shouldTranslate" : false
     },
@@ -110,6 +113,9 @@
     "Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet" : {
 
     },
+    "Einstellungen" : {
+
+    },
     "Enter password" : {
       "localizations" : {
         "en" : {
@@ -119,6 +125,12 @@
           }
         }
       }
+    },
+    "Enter Password" : {
+
+    },
+    "Fertig" : {
+
     },
     "Gebühr für Bargeldabhebung in eigener Währung" : {
       "localizations" : {
@@ -199,6 +211,9 @@
           }
         }
       }
+    },
+    "Incorrect password." : {
+
     },
     "Jahresgebühr" : {
       "localizations" : {
@@ -330,6 +345,9 @@
         }
       }
     },
+    "Password" : {
+
+    },
     "Passwords don't match" : {
       "localizations" : {
         "en" : {
@@ -383,6 +401,12 @@
         }
       }
     },
+    "Schließen" : {
+
+    },
+    "Select a card to view or edit its details" : {
+
+    },
     "Set a password to protect your cards. " : {
       "localizations" : {
         "en" : {
@@ -400,6 +424,9 @@
 
     },
     "Synchronisierung für die ganze App" : {
+
+    },
+    "Test" : {
 
     },
     "This password will be used unlock the app" : {
@@ -441,6 +468,12 @@
           }
         }
       }
+    },
+    "Use Optic ID" : {
+
+    },
+    "Use Touch ID" : {
+
     },
     "Wrong password" : {
       "localizations" : {
