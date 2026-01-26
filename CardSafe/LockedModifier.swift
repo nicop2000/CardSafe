@@ -11,6 +11,7 @@ struct LockedModifier: ViewModifier {
     @State private var passwordSet: Bool
     @State private var faceIdFailed: Bool = false
     @State private var showWrongPasswordAlert = false
+    @State private var showPasswordForgottenAlert = false
     let keychainAccess = KeychainAccessor()
     @State var timerToLock: Timer?
 
@@ -25,6 +26,19 @@ struct LockedModifier: ViewModifier {
                 ZStack {
                     if isLocked {
                         VStack(spacing: 24) {
+                            HStack {
+                                Spacer()
+                                Button {
+                                    showPasswordForgottenAlert = true
+                                } label: {
+                                    Image(systemName: "person.fill.questionmark")
+                                }
+                                .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgottenAlert) {
+                                    Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
+                                } message: {
+                                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                                }
+                            }
                             Image(systemName: "lock.fill")
                                 .symbolRenderingMode(.hierarchical)
                                 .font(.system(size: 56, weight: .semibold))
@@ -67,18 +81,24 @@ struct LockedModifier: ViewModifier {
                                 .alert("Falsches Passwort", isPresented: $showWrongPasswordAlert) {
                                     Button("OK", role: .cancel) {}
                                 }
-
                                 if LAContext().biometryType != .none {
                                     Button {
                                         let generator = UIImpactFeedbackGenerator(style: .light); generator.impactOccurred()
                                         authenticate()
                                     } label: {
-                                        Image(systemName: "faceid")
+                                        switch LAContext().biometryType {
+                                            case .touchID:
+                                                Image(systemName: "touchid")
+                                            case .opticID:
+                                                Image(systemName: "opticID")
+                                            default:
+                                                Image(systemName: "faceid")
+                                        }
                                     }
                                     .buttonBorderShape(.circle)
                                     .padding()
-                                    .glassEffect(.regular.tint(.accentColor).interactive())
-                                    .foregroundStyle(.background)
+                                    .glassEffect(.regular.interactive())
+                                    .tint(.accentColor)
                                 }
                             }
                             .padding(.horizontal)
@@ -102,9 +122,9 @@ struct LockedModifier: ViewModifier {
                     }
                 }
             } else {
-                PasswordSetupView(passwordSet: $passwordSet)
+                PasswordSetupView(passwordSet: $passwordSet, isSetUp: true)
             }
-            
+
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .inactive {
@@ -158,6 +178,14 @@ struct LockedModifier: ViewModifier {
             self.isLocked = false
             self.password = ""
             self.faceIdFailed = false
+        }
+    }
+
+    func resetEverything() {
+        do {
+            try keychainAccess.resetEverything()
+        } catch {
+            print("Error resetting everything: \(error)")
         }
     }
 }

@@ -14,22 +14,18 @@
         }
       }
     },
-    "🔒 Gesperrt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🔒 Locked"
-          }
-        }
-      }
-    },
     "1234 5678 9012 3456" : {
       "shouldTranslate" : false
     },
     "Abbrechen" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
     },
     "Ablaufdatum: %@/%lld" : {
       "localizations" : {
@@ -42,18 +38,21 @@
       }
     },
     "App-Passwort" : {
-
-    },
-    "Bank" : {
-      "shouldTranslate" : false
-    },
-    "Card Details" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Card Details"
+            "value" : "App Password"
+          }
+        }
+      }
+    },
+    "Bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank"
           }
         }
       }
@@ -78,28 +77,35 @@
         }
       }
     },
-    "Confirm password" : {
+    "CVV" : {
+      "shouldTranslate" : false
+    },
+    "Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm password"
+            "value" : "This password will be used to unlock the app"
           }
         }
       }
     },
-    "CVV" : {
-      "shouldTranslate" : false
-    },
     "Deine Daten sind geschützt – entsperre, um fortzufahren" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is secured. Unlock to continue"
+          }
+        }
+      }
     },
     "Deine Karten werden sicher gespeichert und sicher auf deine anderen Geräte über iCloud synchronisiert." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your cards are saved securely and are synchronized securely to your other iCloud devices."
+            "value" : "Your cards are stored securely and synchronized to your other iCloud devices via iCloud."
           }
         }
       }
@@ -114,33 +120,105 @@
         }
       }
     },
-    "Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet" : {
-
-    },
-    "Einstellungen" : {
-
-    },
-    "Enter password" : {
+    "Die Passwörter stimmen nicht überein" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter password"
+            "value" : "The passwords do not match"
           }
         }
       }
     },
-    "Enter Password" : {
-
+    "Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronization to your other iCloud-Devices is disabled in the settings of the app"
+          }
+        }
+      }
     },
-    "Fertig" : {
-
+    "Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot your password? You can reset it, but all your stored cards will be deleted"
+          }
+        }
+      }
+    },
+    "Du kannst die App auch mit biometrischen Merkmalen entsperren, wenn Dein Gerät dies unterstützt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also unlock the app using biometrics if your device supports it."
+          }
+        }
+      }
+    },
+    "Einstellungen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
     },
     "Entsperren" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        }
+      }
+    },
+    "Erneut versuchen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
     },
     "Falsches Passwort" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong password"
+          }
+        }
+      }
+    },
+    "Falsches Passwort. Bitte versuche es erneut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong password. Please try again."
+          }
+        }
+      }
+    },
+    "Fertig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
     },
     "Gebühr für Bargeldabhebung in eigener Währung" : {
       "localizations" : {
@@ -203,7 +281,14 @@
       }
     },
     "Gesperrt" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locked"
+          }
+        }
+      }
     },
     "Gültig bis: %@/" : {
       "localizations" : {
@@ -215,18 +300,25 @@
         }
       }
     },
-    "Hint: You can change it later in the settings" : {
+    "Hinweis: Du kannst es später in den Einstellungen ändern." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hint: You can change it later in the settings"
+            "value" : "Note: You can change this later in the settings."
           }
         }
       }
     },
-    "Incorrect password." : {
-
+    "Ja, Passwort zurücksetzen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, reset password"
+          }
+        }
+      }
     },
     "Jahresgebühr" : {
       "localizations" : {
@@ -248,17 +340,6 @@
         }
       }
     },
-    "Kartendetails" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Card Details"
-          }
-        }
-      }
-    },
     "Karteninhaber:in" : {
       "localizations" : {
         "en" : {
@@ -274,7 +355,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kartentyp"
+            "value" : "Card Type"
           }
         }
       }
@@ -290,14 +371,21 @@
       }
     },
     "Löschen" : {
-
-    },
-    "Make sure to remember your password, as it cannot be recovered if forgotten" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make sure to remember your password, as it cannot be recovered if forgotten"
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Merke Dir das Passwort gut, denn es kann nicht wiederhergestellt werden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember your password. It cannot be recovered"
           }
         }
       }
@@ -306,7 +394,14 @@
       "shouldTranslate" : false
     },
     "Name der Karte" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Name"
+          }
+        }
+      }
     },
     "Name des Zahlungsanbieters" : {
       "localizations" : {
@@ -358,21 +453,65 @@
         }
       }
     },
-    "Password" : {
-
-    },
-    "Passwords don't match" : {
+    "Passwort" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passwords don't match"
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "Passwort ändern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change password"
           }
         }
       }
     },
     "Passwort eingeben" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter password"
+          }
+        }
+      }
+    },
+    "Passwort speichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Passwort vergessen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot password?"
+          }
+        }
+      }
+    },
+    "Passwort wiederholen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat password"
+          }
+        }
+      }
     },
     "PIN" : {
       "shouldTranslate" : false
@@ -407,109 +546,62 @@
         }
       }
     },
-    "Save Password" : {
+    "Schließen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save Password"
+            "value" : "Close"
           }
         }
       }
     },
-    "Schließen" : {
-
-    },
-    "Select a card to view or edit its details" : {
-
-    },
-    "Set a password to protect your cards. " : {
+    "Setze ein Passwort für die App" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set a password to protect your cards. "
+            "value" : "Set a password for the app"
           }
         }
       }
     },
     "Sind Sie sicher, dass Sie diese Karte löschen möchten?" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to delete the card?"
+          }
+        }
+      }
     },
     "Synchronisation" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronization"
+          }
+        }
+      }
     },
     "Synchronisierung für die ganze App" : {
-
-    },
-    "Test" : {
-
-    },
-    "This password will be used unlock the app" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This password will be used unlock the app"
+            "value" : "Synchronization for the entire app"
           }
         }
       }
     },
-    "Try Again" : {
+    "Wähle eine Karte aus, um die Details zu sehen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try Again"
-          }
-        }
-      }
-    },
-    "Unlock" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlock"
-          }
-        }
-      }
-    },
-    "Use Face ID" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use Face ID"
-          }
-        }
-      }
-    },
-    "Use Optic ID" : {
-
-    },
-    "Use Touch ID" : {
-
-    },
-    "Wrong password" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wrong password"
-          }
-        }
-      }
-    },
-    "You can also use Face ID or Touch ID for convenience" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can also use Face ID or Touch ID for convenience"
+            "value" : "Select a card to view its details"
           }
         }
       }
@@ -539,7 +631,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Additionals"
+            "value" : "Additional Information"
           }
         }
       }

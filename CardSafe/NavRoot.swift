@@ -81,7 +81,7 @@ struct NavRoot: View {
             }
             .navigationTitle("CardSafe")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .bottomBar) {
                     VStack {
                         Button {
                             tip.invalidate(reason: .actionPerformed)
@@ -94,6 +94,7 @@ struct NavRoot: View {
                         } label: {
                             Image(systemName: "plus")
                         }
+                        .tint(.accentColor)
                         .popoverTip(tip, arrowEdge: .top)
                     }
                 }
@@ -120,15 +121,15 @@ struct NavRoot: View {
             }
         } detail: {
             if let selectedCard {
-                CardEditView(card: Binding(get: {
+                CardEditView(card: Binding{
                     selectedCard
-                }, set: { newCard in
+                } set: { newCard in
                     cards.removeAll(where: { $0.id == selectedCard.id })
                     cards.append(newCard)
                     cards.sort()
-                }), isNew: isNew)
+                }, isNew: isNew)
             } else {
-                Text("Select a card to view or edit its details")
+                Text("Wähle eine Karte aus, um die Details zu sehen")
             }
         }
     }

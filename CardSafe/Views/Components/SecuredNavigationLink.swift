@@ -19,17 +19,17 @@ struct SecuredNavigationLink: View {
             .sheet(isPresented: $showPasswordPrompt) {
                 NavigationStack {
                     VStack(spacing: 20) {
-                        Text("Enter Password")
+                        Text("Passwort eingeben")
                             .font(.title3)
                             .bold()
 
-                        SecureField("Password", text: $enteredPassword)
+                        SecureField("Passwort", text: $enteredPassword)
                             .textFieldStyle(.roundedBorder)
                             .padding(.horizontal)
                             .onSubmit(verifyPassword)
 
                         if showError {
-                            Text("Incorrect password.")
+                            Text("Falsches Passwort. Bitte versuche es erneut.")
                                 .foregroundColor(.red)
                                 .font(.caption)
                         }

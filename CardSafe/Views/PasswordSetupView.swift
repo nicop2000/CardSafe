@@ -14,23 +14,24 @@ struct PasswordSetupView: View {
     @State private var confirmPassword = ""
     @State private var showMismatchAlert = false
     let keychain = KeychainAccessor()
-    
+    let isSetUp: Bool
+
     var body: some View {
         VStack(alignment: .leading) {
             Group {
-                Text("Set a password to protect your cards. ")
-                + Text("This password will be used unlock the app")
-                Text("Hint: You can change it later in the settings")
+                Text("Setze ein Passwort für die App")
+                + Text("Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen.")
+                Text("Hinweis: Du kannst es später in den Einstellungen ändern.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 1)
             Spacer()
-            SecureField("Enter password", text: $password)
+            SecureField("Passwort eingeben", text: $password)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
-            SecureField("Confirm password", text: $confirmPassword)
+            SecureField("Passwort wiederholen", text: $confirmPassword)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
-            Button("Save Password") {
+            Button("Passwort speichern") {
                 guard !password.isEmpty, password == confirmPassword else {
                     showMismatchAlert = true
                     return
@@ -39,14 +40,12 @@ struct PasswordSetupView: View {
                 passwordSet = true
             }
             .buttonStyle(.borderedProminent)
-            .alert("Passwords don't match", isPresented: $showMismatchAlert) {
-                Button("Try Again", role: .cancel) { }
+            .alert("Die Passwörter stimmen nicht überein", isPresented: $showMismatchAlert) {
+                Button("Erneut versuchen", role: .cancel) { }
             }
             Group {
-                Text(
-                    "Make sure to remember your password, as it cannot be recovered if forgotten"
-                )
-                Text("You can also use Face ID or Touch ID for convenience")
+                Text("Merke Dir das Passwort gut, denn es kann nicht wiederhergestellt werden.")
+                Text("Du kannst die App auch mit biometrischen Merkmalen entsperren, wenn Dein Gerät dies unterstützt.")
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -54,6 +53,6 @@ struct PasswordSetupView: View {
             Spacer()
         }
         .padding()
-        .navigationTitle("CardSafe Setup")
+        .navigationTitle(isSetUp ? "CardSafe Setup" : "Passwort ändern")
     }
 }

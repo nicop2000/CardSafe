@@ -93,4 +93,8 @@ class KeychainAccessor {
         guard let storedPassword = getLockPassword() else { return false }
         return cryptoService.hashPassword(password) == storedPassword
     }
+
+    func resetEverything() throws {
+        try keychainManager.wipeKeychain()
+    }
 }

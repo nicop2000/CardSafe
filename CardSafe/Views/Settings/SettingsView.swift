@@ -18,9 +18,6 @@ struct SettingsView: View {
                 } header: {
                     Label("App-Passwort", systemImage: "lock.fill")
                 }
-                Button("Test") {
-                    navigationModel.path.append(SecuredDestination.setNewPassword)
-                }
             }
             .navigationDestination(for: SecuredDestination.self) { destination in
                 switch destination {
@@ -43,7 +40,7 @@ struct SetNewPasswordView: View {
     @Binding var navPath: NavigationPath
     @State private var changedPassword = false
     var body: some View {
-        PasswordSetupView(passwordSet: $changedPassword)
+        PasswordSetupView(passwordSet: $changedPassword, isSetUp: false)
             .onChange(of: changedPassword) { _, changed in
                 if changed {
                     navPath.removeLast()
