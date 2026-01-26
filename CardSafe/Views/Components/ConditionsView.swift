@@ -8,19 +8,12 @@
 import SwiftUI
 
 struct ConditionsView: View {
-    @State var cashWithdrawalChargeOwnCurrency: String = ""
-    @State var cashWithdrawalChargeForeignCurrency: String = ""
-    @State var paymentForeignCurrencyCharge: String = ""
-    @State var annualFee: String = ""
-    @State var payoffInfo: String = ""
+    @Binding var cashWithdrawalChargeOwnCurrency: String
+    @Binding var cashWithdrawalChargeForeignCurrency: String
+    @Binding var paymentForeignCurrencyCharge: String
+    @Binding var annualFee: String
+    @Binding var payoffInfo: String
 
-    init(conditions: Conditions) {
-        self._cashWithdrawalChargeOwnCurrency = State(initialValue: conditions.cashWithdrawalChargeOwnCurrency)
-        self._cashWithdrawalChargeForeignCurrency = State(initialValue: conditions.cashWithdrawalChargeForeignCurrency)
-        self._paymentForeignCurrencyCharge = State(initialValue: conditions.paymentForeignCurrencyCharge)
-        self._annualFee = State(initialValue: conditions.annualFee)
-        self._payoffInfo = State(initialValue: conditions.payoffInfo)
-    }
     var body: some View {
         Section {
             LabeledTextField(
@@ -50,5 +43,11 @@ struct ConditionsView: View {
 }
 
 #Preview {
-    ConditionsView(conditions: .init())
+    ConditionsView(
+        cashWithdrawalChargeOwnCurrency: .constant("1"),
+        cashWithdrawalChargeForeignCurrency: .constant("2"),
+        paymentForeignCurrencyCharge: .constant("3"),
+        annualFee: .constant("4"),
+        payoffInfo: .constant("5")
+    )
 }

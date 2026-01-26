@@ -9,15 +9,20 @@ import SwiftUI
 
 struct PaymentInfoView: View {
     let isDisabled: Bool
-    @State var cardNumber: String = ""
-    @State var expirationDate: String = ""
-    @State var cvv: String = ""
     let onCardNumberChange: (String) -> Void
+    @Binding var cardNumber: String
+    @Binding var expirationDate: String
+    @Binding var cvv: String
 
-    init(paymentInfo: PaymentInfo = PaymentInfo(), isDisabled: Bool = false, onCardNumberChange: @escaping (String) -> Void = { _ in }) {
-        self._cardNumber = State(initialValue: paymentInfo.cardNumber)
-        self._expirationDate = State(initialValue: paymentInfo.expirationDate.asString())
-        self._cvv = State(initialValue: paymentInfo.cvv)
+    init(
+        cardNumber: Binding<String>,
+        expirationDate: Binding<String>,
+        cvv: Binding<String>,
+        isDisabled: Bool = false,
+        onCardNumberChange: @escaping (String) -> Void = { _ in }) {
+        self._cardNumber = cardNumber
+        self._expirationDate = expirationDate
+        self._cvv = cvv
         self.isDisabled = isDisabled
         self.onCardNumberChange = onCardNumberChange
     }
@@ -32,13 +37,22 @@ struct PaymentInfoView: View {
     }
 
     var cardNumberView: some View {
-        LabeledTextField(label: "1234 5678 9012 3456", text: $cardNumber)
-            .keyboardType(.numberPad)
-            .onChange(of: cardNumber) { _, newValue in
-                formatCardNumber(newValue)
-                onCardNumberChange(cardNumber)
+        LabeledTextField(
+            label: cardNumber.isEmpty ? "1234 5678 9012 3456" : "Kartennummer",
+            text: isDisabled ? .constant(PaymentInfo.maskedCardNumber(cardNumber)) : $cardNumber)
+        .keyboardType(.numberPad)
+        .onChange(of: cardNumber) { _, newValue in
+            formatCardNumber(newValue)
+            onCardNumberChange(cardNumber)
+        }
+        .disabled(isDisabled)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = cardNumber
+            } label: {
+                Label("Kopieren", systemImage: "doc.on.doc.fill")
             }
-            .disabled(isDisabled)
+        }
     }
 
     var expirationDateView: some View {
@@ -102,5 +116,5 @@ struct PaymentInfoView: View {
 }
 
 #Preview {
-    PaymentInfoView()
+    PaymentInfoView(cardNumber: .constant("KN"), expirationDate: .constant("Exp"), cvv: .constant("cvv"))
 }

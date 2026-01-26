@@ -11,6 +11,12 @@
             "state" : "translated",
             "value" : "**** %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**** %@"
+          }
         }
       }
     },
@@ -24,6 +30,12 @@
             "state" : "translated",
             "value" : "Cancel"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
         }
       }
     },
@@ -33,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expires: %@/%lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de caducidad: %@/%lld"
           }
         }
       }
@@ -44,6 +62,12 @@
             "state" : "translated",
             "value" : "App Password"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña de la app"
+          }
         }
       }
     },
@@ -54,12 +78,24 @@
             "state" : "translated",
             "value" : "Bank"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banco"
+          }
         }
       }
     },
     "CardSafe" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CardSafe"
@@ -74,6 +110,12 @@
             "state" : "translated",
             "value" : "CardSafe Setup"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de CardSafe"
+          }
         }
       }
     },
@@ -85,7 +127,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This password will be used to unlock the app"
+            "value" : "This password is required to access your stored cards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta contraseña se necesita para acceder a tus tarjetas guardadas."
           }
         }
       }
@@ -97,6 +145,12 @@
             "state" : "translated",
             "value" : "Your data is secured. Unlock to continue"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos están protegidos. Desbloquea para continuar."
+          }
         }
       }
     },
@@ -107,15 +161,11 @@
             "state" : "translated",
             "value" : "Your cards are stored securely and synchronized to your other iCloud devices via iCloud."
           }
-        }
-      }
-    },
-    "Delete" : {
-      "localizations" : {
-        "en" : {
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete"
+            "value" : "Tus tarjetas se guardan de forma segura y se sincronizan con tus otros dispositivos a través de iCloud."
           }
         }
       }
@@ -127,6 +177,12 @@
             "state" : "translated",
             "value" : "The passwords do not match"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las contraseñas no coinciden"
+          }
         }
       }
     },
@@ -136,6 +192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronization to your other iCloud-Devices is disabled in the settings of the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización con otros dispositivos iCloud está desactivada en la configuración de la app"
           }
         }
       }
@@ -147,6 +209,12 @@
             "state" : "translated",
             "value" : "Forgot your password? You can reset it, but all your stored cards will be deleted"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Olvidaste tu contraseña? Puedes restablecerla, pero se eliminarán todas tus tarjetas guardadas."
+          }
         }
       }
     },
@@ -156,6 +224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can also unlock the app using biometrics if your device supports it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También puedes desbloquear la app usando biometría si tu dispositivo lo soporta."
           }
         }
       }
@@ -167,6 +241,12 @@
             "state" : "translated",
             "value" : "Settings"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración"
+          }
         }
       }
     },
@@ -176,6 +256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear"
           }
         }
       }
@@ -187,6 +273,12 @@
             "state" : "translated",
             "value" : "Try again"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
         }
       }
     },
@@ -196,6 +288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wrong password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña incorrecta"
           }
         }
       }
@@ -207,6 +305,12 @@
             "state" : "translated",
             "value" : "Wrong password. Please try again."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña incorrecta. Por favor, inténtalo de nuevo."
+          }
         }
       }
     },
@@ -216,6 +320,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
           }
         }
       }
@@ -227,6 +337,12 @@
             "state" : "translated",
             "value" : "Cash Withdrawal (Own Currency)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por retiro en moneda local"
+          }
         }
       }
     },
@@ -236,6 +352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cash Withdrawal (Own Currency): %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por retiro en moneda local: %@"
           }
         }
       }
@@ -247,6 +369,12 @@
             "state" : "translated",
             "value" : "Cash Withdrawal (Foreign Currency)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por retiro en moneda extranjera"
+          }
         }
       }
     },
@@ -256,6 +384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cash Withdrawal (Foreign Currency): %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por retiro en moneda extranjera: %@"
           }
         }
       }
@@ -267,6 +401,12 @@
             "state" : "translated",
             "value" : "Foreign Currency Payment Fee"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por pago en moneda extranjera"
+          }
         }
       }
     },
@@ -276,6 +416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foreign Currency Payment Fee: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión por pago en moneda extranjera: %@"
           }
         }
       }
@@ -287,6 +433,12 @@
             "state" : "translated",
             "value" : "Locked"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueado"
+          }
         }
       }
     },
@@ -296,6 +448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exp: %@/"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válido hasta: %@/"
           }
         }
       }
@@ -307,6 +465,12 @@
             "state" : "translated",
             "value" : "Note: You can change this later in the settings."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota: Puedes cambiar esto más tarde en la configuración."
+          }
         }
       }
     },
@@ -316,6 +480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes, reset password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, restablecer contraseña"
           }
         }
       }
@@ -327,6 +497,12 @@
             "state" : "translated",
             "value" : "Annual Fee"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuota anual"
+          }
         }
       }
     },
@@ -336,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annual Fee: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuota anual: %@"
           }
         }
       }
@@ -347,15 +529,59 @@
             "state" : "translated",
             "value" : "Name of Cardholder"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del titular de la tarjeta"
+          }
         }
       }
     },
+    "Kartennummer" : {
+  "localizations" : {
+    "en" : {
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Card Number"
+      }
+    },
+    "es" : {
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Número de tarjeta"
+      }
+    }
+  }
+},
     "Kartentyp" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Card Type"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de tarjeta"
+          }
+        }
+      }
+    },
+    "Keine Karten gespeichert. Klicker auf das %@-Symbol um eine neue Karte hinzuzufügen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cards available. Tap the %@ button to add a new card."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay tarjetas disponibles. Pulsa el botón %@ para añadir una nueva tarjeta."
           }
         }
       }
@@ -367,7 +593,29 @@
             "state" : "translated",
             "value" : "Conditions"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condiciones"
+          }
         }
+      }
+    },
+    "Kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "es" : {
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Copiar"
+      }
+    }
       }
     },
     "Löschen" : {
@@ -376,6 +624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
           }
         }
       }
@@ -386,6 +640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remember your password. It cannot be recovered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerda tu contraseña, no se puede recuperar"
           }
         }
       }
@@ -400,6 +660,12 @@
             "state" : "translated",
             "value" : "Card Name"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la tarjeta"
+          }
         }
       }
     },
@@ -409,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Branding Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del proveedor de pagos"
           }
         }
       }
@@ -420,15 +692,11 @@
             "state" : "translated",
             "value" : "Add New Card"
           }
-        }
-      }
-    },
-    "No cards available. Tap the %@ button to add a new card." : {
-      "localizations" : {
-        "en" : {
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cards available. Tap the %@ button to add a new card."
+            "value" : "Añadir nueva tarjeta"
           }
         }
       }
@@ -440,12 +708,24 @@
             "state" : "translated",
             "value" : "Note: %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota: %@"
+          }
         }
       }
     },
     "OK" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -460,6 +740,12 @@
             "state" : "translated",
             "value" : "Password"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
         }
       }
     },
@@ -469,6 +755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar contraseña"
           }
         }
       }
@@ -480,6 +772,12 @@
             "state" : "translated",
             "value" : "Enter password"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir contraseña"
+          }
         }
       }
     },
@@ -489,6 +787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
           }
         }
       }
@@ -500,6 +804,12 @@
             "state" : "translated",
             "value" : "Forgot password?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Olvidaste tu contraseña?"
+          }
         }
       }
     },
@@ -509,6 +819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir contraseña"
           }
         }
       }
@@ -523,6 +839,12 @@
             "state" : "translated",
             "value" : "PIN: %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN: %@"
+          }
         }
       }
     },
@@ -532,6 +854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payoff"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información de pago"
           }
         }
       }
@@ -543,6 +871,12 @@
             "state" : "translated",
             "value" : "Payoff: %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información de pago: %@"
+          }
         }
       }
     },
@@ -552,6 +886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
           }
         }
       }
@@ -563,6 +903,12 @@
             "state" : "translated",
             "value" : "Set a password for the app"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer una contraseña para la app"
+          }
         }
       }
     },
@@ -572,6 +918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Are you sure you want to delete the card?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Estás seguro de que deseas eliminar esta tarjeta?"
           }
         }
       }
@@ -583,6 +935,12 @@
             "state" : "translated",
             "value" : "Synchronization"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización"
+          }
         }
       }
     },
@@ -592,6 +950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronization for the entire app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización para toda la app"
           }
         }
       }
@@ -603,6 +967,12 @@
             "state" : "translated",
             "value" : "Select a card to view its details"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona una tarjeta para ver sus detalles"
+          }
         }
       }
     },
@@ -612,6 +982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Branding Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del proveedor de pagos"
           }
         }
       }
@@ -623,6 +999,12 @@
             "state" : "translated",
             "value" : "Payment Information"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información de pago"
+          }
         }
       }
     },
@@ -632,6 +1014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Additional Information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información adicional"
           }
         }
       }

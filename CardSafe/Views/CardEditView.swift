@@ -8,8 +8,14 @@ struct CardEditView: View {
     @State var freetext: String = ""
     @State var cardType: CardType = .credit
     @State var cardBranding: CardBranding = .visa
-    @State var paymentInfo: PaymentInfo
-    @State var conditions: Conditions
+    @State var cardNumber: String
+    @State var expirationDate: String
+    @State var cvv: String
+    @State var cashWithdrawalChargeOwnCurrency: String
+    @State var cashWithdrawalChargeForeignCurrency: String
+    @State var paymentForeignCurrencyCharge: String
+    @State var annualFee: String
+    @State var payoffInfo: String
     @State var cardBrandingOther: String = ""
     @State private var currentCard: Card
     let keychainAccessor = KeychainAccessor()
@@ -36,8 +42,15 @@ struct CardEditView: View {
         self.currentCard = card.wrappedValue
 
         self._isEditing = State(initialValue: isNew)
-        self._paymentInfo = State(initialValue: card.wrappedValue.paymentInfo)
-        self._conditions = State(initialValue: card.wrappedValue.conditions)
+        self._cardNumber = State(initialValue: card.wrappedValue.paymentInfo.cardNumber)
+        self._expirationDate = State(initialValue: card.wrappedValue.paymentInfo.expirationDate.asString())
+        self._cvv = State(initialValue: card.wrappedValue.paymentInfo.cvv)
+
+        self._cashWithdrawalChargeOwnCurrency = State(initialValue: card.wrappedValue.conditions.cashWithdrawalChargeOwnCurrency)
+        self._cashWithdrawalChargeForeignCurrency = State(initialValue: card.wrappedValue.conditions.cashWithdrawalChargeForeignCurrency)
+        self._paymentForeignCurrencyCharge = State(initialValue: card.wrappedValue.conditions.paymentForeignCurrencyCharge)
+        self._annualFee = State(initialValue: card.wrappedValue.conditions.annualFee)
+        self._payoffInfo = State(initialValue: card.wrappedValue.conditions.payoffInfo)
     }
 
     var body: some View {
@@ -95,7 +108,7 @@ struct CardEditView: View {
                 }
             }
             PaymentInfoView(
-                paymentInfo: paymentInfo, //TODO: Replace with actual payment info
+                cardNumber: $cardNumber, expirationDate: $expirationDate, cvv: $cvv,
                 isDisabled: !isEditing) { cardNumber in
                     // Update card branding based on card number
                     cardBranding = CardBranding.from(number: cardNumber)
@@ -107,13 +120,23 @@ struct CardEditView: View {
                 withToggle: true,
                 isDisabled: !isEditing)
             .keyboardType(.numberPad)
-            ConditionsView(conditions: conditions)
-                .disabled(!isEditing)
-            LabeledTextField(
-                label: "Zusatzinformationen",
-                text: $freetext,
-                isDisabled: !isEditing)
-            .textContentType(.none)
+            ConditionsView(
+                cashWithdrawalChargeOwnCurrency: $cashWithdrawalChargeOwnCurrency,
+                cashWithdrawalChargeForeignCurrency: $cashWithdrawalChargeForeignCurrency,
+                paymentForeignCurrencyCharge: $paymentForeignCurrencyCharge,
+                annualFee: $annualFee,
+                payoffInfo: $payoffInfo)
+            .disabled(!isEditing)
+            Section {
+                if !isEditing {
+                    Text(freetext)
+                } else {
+                    TextEditor(text: $freetext)
+                        .textContentType(.none)
+                }
+            } header: {
+                Text("Zusatzinformationen")
+            }
         }
         .toolbar {
             if isEditing {
@@ -178,17 +201,33 @@ struct CardEditView: View {
 
     func save() {
         isEditing = false
+        let expComponents = expirationDate.split(separator: "/")
+        let month = Int(expComponents[0]) ?? 01
+        let year = Int(expComponents[1]) ?? 1970
         let updatedCard = Card(
             id: currentCard.id,
             name: name,
             cardHolderName: cardHolderName,
             bank: bank,
-            paymentInfo: paymentInfo,
+            paymentInfo: .init(
+                cardNumber: cardNumber,
+                expirationDate: .init(month: month, year: year),
+                cvv: cvv
+            ),
             cardType: cardType,
             cardBranding: cardBranding,
             customBranding: cardBranding == .other ? cardBrandingOther : nil,
-            conditions: conditions,
-            additionals: .init(pin: pin, freeText: freetext)
+            conditions: .init(
+                cashWithdrawalChargeOwnCurrency: cashWithdrawalChargeOwnCurrency,
+                cashWithdrawalChargeForeignCurrency: cashWithdrawalChargeForeignCurrency,
+                paymentForeignCurrencyCharge: paymentForeignCurrencyCharge,
+                annualFee: annualFee,
+                payoffInfo: payoffInfo
+            ),
+            additionals: .init(
+                pin: pin,
+                freeText: freetext
+            )
         )
         keychainAccessor.save(card: updatedCard, sync: settingsAccessor.globalSyncIndicator)
         self.currentCard = updatedCard

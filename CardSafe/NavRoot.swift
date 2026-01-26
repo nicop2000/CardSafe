@@ -15,7 +15,7 @@ struct NavRoot: View {
             List(selection: $selectedCard) {
                 if cards.isEmpty {
                     Section {
-                        Text("No cards available. Tap the \(Image(systemName: "plus")) button to add a new card.")
+                        Text("Keine Karten gespeichert. Klicker auf das \(Image(systemName: "plus"))-Symbol um eine neue Karte hinzuzufügen.")
                             .foregroundColor(.secondary)
                     }
                 } else {
@@ -26,7 +26,7 @@ struct NavRoot: View {
                                     Button(role: .destructive) {
                                         toDelete = card
                                     } label: {
-                                        Label("Delete", systemImage: "trash")
+                                        Label("Löschen", systemImage: "trash")
                                     }
                                 }
                         }
