@@ -3,3 +3,8 @@
 
 PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe.dev
 INFOPLIST_KEY_CFBundleDisplayName = CardSafe Dev
+
+// Signing: Xcode manages the development certificate and profile.
+DEVELOPMENT_TEAM = 9F7J54XJAJ
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
