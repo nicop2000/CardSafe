@@ -79,7 +79,7 @@ platform :ios do
     
    # build the app
    gym(
-     scheme: "CardSafe", # replace with name of your project’s scheme
+     scheme: "CardSafe Prod", # replace with name of your project’s scheme
      output_name: output_name,
      configuration: "Release",
      xcargs: "APPSTORE_PROFILE_NAME='#{profile_name}'",

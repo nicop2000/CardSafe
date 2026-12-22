@@ -29,7 +29,7 @@ jobs:
           SIMULATOR=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
           xcodebuild test \
             -project CardSafe.xcodeproj \
-            -scheme CardSafe \
+            -scheme "CardSafe Dev" \
             -destination "platform=iOS Simulator,id=$SIMULATOR" \
             -only-testing:CardSafeTests \
             -resultBundlePath build/TestResults.xcresult
