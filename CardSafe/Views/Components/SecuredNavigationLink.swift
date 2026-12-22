@@ -7,7 +7,7 @@ struct SecuredNavigationLink: View {
     @State private var showPasswordPrompt = false
     @State private var enteredPassword = ""
     @State private var showError = false
-    let keychain = KeychainAccessor()
+    @EnvironmentObject private var vault: Vault
 
     var body: some View {
         VStack {
@@ -16,6 +16,7 @@ struct SecuredNavigationLink: View {
             } label: {
                 Text(label)
             }
+            .accessibilityIdentifier("settings.changePassword")
             .sheet(isPresented: $showPasswordPrompt) {
                 NavigationStack {
                     VStack(spacing: 20) {
@@ -27,6 +28,7 @@ struct SecuredNavigationLink: View {
                             .textFieldStyle(.roundedBorder)
                             .padding(.horizontal)
                             .onSubmit(verifyPassword)
+                            .accessibilityIdentifier("settings.currentPassword")
 
                         if showError {
                             Text("Falsches Passwort. Bitte versuche es erneut.")
@@ -45,6 +47,7 @@ struct SecuredNavigationLink: View {
                             Button("Fertig", systemImage: "arrow.forward") {
                                 verifyPassword()
                             }
+                            .accessibilityIdentifier("settings.confirmPassword")
                         }
                     }
                 }
@@ -56,14 +59,17 @@ struct SecuredNavigationLink: View {
     }
 
     private func verifyPassword() {
-        if keychain.checkIfLockPasswordCorrect(enteredPassword) {
-            showPasswordPrompt = false
-            enteredPassword = ""
-            showError = false
-            path.append(destination)
-        } else {
-            showError = true
-            enteredPassword = ""
+        let entered = enteredPassword
+        Task {
+            if await vault.verify(password: entered) {
+                showPasswordPrompt = false
+                enteredPassword = ""
+                showError = false
+                path.append(destination)
+            } else {
+                showError = true
+                enteredPassword = ""
+            }
         }
     }
 }

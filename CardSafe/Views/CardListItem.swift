@@ -1,63 +1,52 @@
-//
-//  CardListItem.swift
-//  CardSafe
-//
-//  Created by Nico Petersen on 10.06.25.
-//
-
-
 import SwiftUI
 
 struct CardListItem: View {
     let card: Card
-    var body: some View {
-        HStack(spacing: 16) {
-            card.cardBranding.logo(card.customBranding)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(bankAndName)
-                    .font(.headline)
-                Text(card.cardHolderName)
-                    .font(.footnote)
-                Text("**** \(card.paymentInfo.cardNumber.suffix(4))")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
 
-                HStack(spacing: 8) {
-                    Text(card.cardType.display)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    Group {
-                        Text("Gültig bis: \(String(format: "%02d", card.paymentInfo.expirationDate.month))/")
-                        + Text(String(format: "%02d", card.paymentInfo.expirationDate.year))
-                    }
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+    var body: some View {
+        HStack(spacing: 14) {
+            card.cardBranding.logo(card.customBranding)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.headline)
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                switch card.paymentInfo.expirationDate.status() {
+                    case .valid:
+                        EmptyView()
+                    case .expiringSoon:
+                        Label("Läuft bald ab (\(card.paymentInfo.expirationDate.shortDisplay))", systemImage: "clock")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    case .expired:
+                        Label("Abgelaufen (\(card.paymentInfo.expirationDate.shortDisplay))", systemImage: "exclamationmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(.red)
                 }
             }
-            Spacer()
         }
+        .padding(.vertical, 2)
     }
 
-    var bankAndName: String {
-        if card.name.isEmpty {
-            return card.bank
-        } else if card.bank.isEmpty {
-            return card.name
-        } else {
-            return "\(card.name) – \(card.bank)"
-        }
+    private var title: String {
+        if !card.name.isEmpty { return card.name }
+        if !card.bank.isEmpty { return card.bank }
+        return card.cardType.display
+    }
+
+    private var subtitle: String {
+        let bank = card.name.isEmpty ? "" : card.bank
+        return [bank, card.paymentInfo.shortMaskedNumber].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
 #Preview {
-    VStack {
-        Group {
-            CardListItem(card: Card.amex)
-            CardListItem(card: Card.visa)
-            CardListItem(card: Card.mastercard)
-            CardListItem(card: Card.discover)
-            CardListItem(card: Card.other)
-        }
-        .padding()
+    List {
+        CardListItem(card: Card.amex)
+        CardListItem(card: Card.visa)
+        CardListItem(card: Card.mastercard)
+        CardListItem(card: Card.discover)
+        CardListItem(card: Card.other)
     }
 }

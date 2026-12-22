@@ -1,111 +1,133 @@
 import SwiftUI
 
 struct NavRoot: View {
-    let accessor = KeychainAccessor()
+    /// What the list can select and delete: a card or a note.
+    private enum Entry: Hashable {
+        case card(Card)
+        case note(SecureNote)
+
+        var id: String {
+            switch self {
+                case .card(let card): card.id
+                case .note(let note): note.id
+            }
+        }
+    }
+
     private let tip = AddTip()
-    @State private var selectedCard: Card?
-    @EnvironmentObject var settingsAccessor: SettingsAccessor
-    @Binding var isLocked: Bool
-    @State var cards: [Card] = []
-    @State var toDelete: Card?
-    @State private var isNew: Bool = false
+    @EnvironmentObject private var settingsAccessor: SettingsAccessor
+    @EnvironmentObject private var vault: Vault
+    @State private var cards: [Card] = []
+    @State private var notes: [SecureNote] = []
+    @State private var selectedID: String?
+    @State private var draft: CardDraft?
+    @State private var noteDraft: NoteDraft?
+    @State private var toDelete: Entry?
     @State private var showSettings = false
+    @State private var searchText = ""
+
     var body: some View {
         NavigationSplitView {
-            List(selection: $selectedCard) {
-                if cards.isEmpty {
-                    Section {
-                        Text("Keine Karten gespeichert. Klicker auf das \(Image(systemName: "plus"))-Symbol um eine neue Karte hinzuzufügen.")
-                            .foregroundColor(.secondary)
-                    }
-                } else {
-                    ForEach(cards) { card in
-                        NavigationLink(value: Route.card(card, false)) {
+            List(selection: $selectedID) {
+                if !visibleCards.isEmpty {
+                    Section("Karten") {
+                        ForEach(visibleCards) { card in
                             CardListItem(card: card)
-                                .swipeActions(edge: .trailing) {
-                                    Button(role: .destructive) {
-                                        toDelete = card
+                                .tag(card.id)
+                                .contextMenu {
+                                    Button {
+                                        edit(card)
                                     } label: {
-                                        Label("Löschen", systemImage: "trash")
+                                        Label("Bearbeiten", systemImage: "pencil")
                                     }
+                                    if !card.paymentInfo.cardNumber.isEmpty {
+                                        Button {
+                                            Clipboard.copy(card.paymentInfo.cardNumber)
+                                        } label: {
+                                            Label("Kartennummer kopieren", systemImage: "doc.on.doc")
+                                        }
+                                    }
+                                    deleteButton(.card(card))
+                                }
+                                .swipeActions(edge: .trailing) {
+                                    deleteButton(.card(card))
                                 }
                         }
-                        .tag(card) // important: tag the row with the card
                     }
                 }
-            }
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                    case .card(let card, let isNew):
-                        CardEditView(card: Binding(get: {
-                            card
-                        }, set: { newCard in
-                            cards.removeAll(where: { $0.id == card.id })
-                            cards.append(newCard)
-                            cards.sort()
-                        }), isNew: isNew)
-                            .id(card.id) // Force view refresh when card changes
-                    case .settings:
-                        SettingsView()
-                }
-            }
-            .alert("Sind Sie sicher, dass Sie diese Karte löschen möchten?", isPresented: Binding(get: { toDelete != nil }, set: { _ in  toDelete = nil })) {
-                Button("Abbrechen", role: .cancel) { }
-                Button(role: .destructive) {
-                    if let card = toDelete {
-                        accessor.delete(cardId: card.id)
-                        if let index = cards.firstIndex(of: card) {
-                            cards.remove(at: index)
+                if !visibleNotes.isEmpty {
+                    Section("Notizen") {
+                        ForEach(visibleNotes) { note in
+                            NoteListItem(note: note)
+                                .tag(note.id)
+                                .contextMenu {
+                                    Button {
+                                        edit(note)
+                                    } label: {
+                                        Label("Bearbeiten", systemImage: "pencil")
+                                    }
+                                    deleteButton(.note(note))
+                                }
+                                .swipeActions(edge: .trailing) {
+                                    deleteButton(.note(note))
+                                }
                         }
                     }
-                } label: {
-                    Text("Löschen")
                 }
             }
-            .refreshable {
-                cards = accessor.getAllCards()
-            }
-            .onAppear {
-                cards = accessor.getAllCards()
-            }
-            .task {
-                if settingsAccessor.updatedAllCardsSync == false {
-                    accessor.setSyncSyncForAll(sync: settingsAccessor.globalSyncIndicator)
+            .overlay {
+                if cards.isEmpty && notes.isEmpty {
+                    ContentUnavailableView {
+                        Label("Noch keine Einträge", systemImage: "lock.doc")
+                    } description: {
+                        Text("Deine Karten und Notizen werden verschlüsselt gespeichert.")
+                    } actions: {
+                        Button("Karte hinzufügen", action: addCard)
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("list.addFirst")
+                        Button("Notiz hinzufügen", action: addNote)
+                            .accessibilityIdentifier("list.addFirstNote")
+                    }
+                } else if visibleCards.isEmpty && visibleNotes.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
                 }
             }
-            .onChange(of: settingsAccessor.globalSyncIndicator) { _, shouldSync in
-                accessor.setSyncSyncForAll(sync: shouldSync)
-            }
-            .onChange(of: selectedCard) {
-                isNew = false
+            .searchable(text: $searchText, prompt: "Durchsuchen")
+            .refreshable(action: reload)
+            .onAppear(perform: reload)
+            .onChange(of: settingsAccessor.globalSyncIndicator) {
+                vault.applySyncSetting()
             }
             .navigationTitle("CardSafe")
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
-                    VStack {
-                        Button {
-                            tip.invalidate(reason: .actionPerformed)
-                            let card = Card(synchronize: settingsAccessor.globalSyncIndicator)
-                            cards.append(card)
-                            cards.sort()
-                            selectedCard = card
-                            isNew = true
-                            accessor.save(card: card, sync: settingsAccessor.globalSyncIndicator)
-                        } label: {
-                            Image(systemName: "plus")
+                    Menu {
+                        Button(action: addCard) {
+                            Label("Karte", systemImage: "creditcard")
                         }
-                        .tint(.accentColor)
-                        .popoverTip(tip, arrowEdge: .top)
+                        .accessibilityIdentifier("list.addCard")
+                        Button(action: addNote) {
+                            Label("Notiz", systemImage: "note.text")
+                        }
+                        .accessibilityIdentifier("list.addNote")
+                    } label: {
+                        Image(systemName: "plus")
                     }
+                    .tint(.accentColor)
+                    .accessibilityLabel("Hinzufügen")
+                    .accessibilityIdentifier("list.add")
+                    .popoverTip(tip, arrowEdge: .top)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         withAnimation {
-                            isLocked = true
+                            vault.lock()
                         }
                     } label: {
                         Image(systemName: "lock.fill")
                     }
+                    .accessibilityLabel("Sperren")
+                    .accessibilityIdentifier("list.lock")
                 }
                 if #available(iOS 26.0, *) {
                     ToolbarSpacer(.flexible, placement: .topBarLeading)
@@ -114,23 +136,150 @@ struct NavRoot: View {
                     Button("Einstellungen", systemImage: "gearshape.fill") {
                         showSettings = true
                     }
+                    .accessibilityIdentifier("list.settings")
                 }
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
         } detail: {
-            if let selectedCard {
-                CardEditView(card: Binding{
-                    selectedCard
-                } set: { newCard in
-                    cards.removeAll(where: { $0.id == selectedCard.id })
-                    cards.append(newCard)
-                    cards.sort()
-                }, isNew: isNew)
+            if let card = cards.first(where: { $0.id == selectedID }) {
+                CardDetailView(card: card) {
+                    edit(card)
+                } onDelete: {
+                    toDelete = .card(card)
+                }
+                .id(card)
+            } else if let note = notes.first(where: { $0.id == selectedID }) {
+                NoteDetailView(note: note) {
+                    edit(note)
+                } onDelete: {
+                    toDelete = .note(note)
+                }
+                .id(note)
             } else {
-                Text("Wähle eine Karte aus, um die Details zu sehen")
+                ContentUnavailableView(
+                    "Nichts ausgewählt",
+                    systemImage: "lock.doc.fill",
+                    description: Text("Wähle einen Eintrag aus, um die Details zu sehen")
+                )
             }
+        }
+        .sheet(item: $draft) { draft in
+            CardEditView(draft: draft, onSave: save)
+        }
+        .sheet(item: $noteDraft) { draft in
+            NoteEditView(draft: draft, onSave: save)
+        }
+        .alert(deleteTitle, isPresented: Binding(get: { toDelete != nil }, set: { _ in toDelete = nil }), presenting: toDelete) { entry in
+            Button("Abbrechen", role: .cancel) { }
+            Button("Löschen", role: .destructive) {
+                delete(entry)
+            }
+        } message: { _ in
+            Text("Der Eintrag wird auch aus iCloud entfernt, wenn die Synchronisierung eingeschaltet ist.")
+        }
+    }
+
+    private var deleteTitle: LocalizedStringKey {
+        if case .note = toDelete { return "Diese Notiz wirklich löschen?" }
+        return "Diese Karte wirklich löschen?"
+    }
+
+    private func deleteButton(_ entry: Entry) -> some View {
+        Button(role: .destructive) {
+            toDelete = entry
+        } label: {
+            Label("Löschen", systemImage: "trash")
+        }
+    }
+
+    private var query: String {
+        searchText.trimmingCharacters(in: .whitespaces)
+    }
+
+    private var visibleCards: [Card] {
+        guard !query.isEmpty else { return cards }
+        return cards.filter { card in
+            [card.name, card.bank, card.cardHolderName, card.paymentInfo.lastFourDigits]
+                .contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
+
+    /// The content stays out of the search on purpose: typing part of a secret should not be how it is found.
+    private var visibleNotes: [SecureNote] {
+        guard !query.isEmpty else { return notes }
+        return notes.filter { note in
+            [note.title, note.category.display].contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
+
+    private func reload() {
+        cards = vault.cards()
+        notes = vault.notes()
+    }
+
+    private func addCard() {
+        tip.invalidate(reason: .actionPerformed)
+        draft = .newCard()
+    }
+
+    private func addNote() {
+        tip.invalidate(reason: .actionPerformed)
+        noteDraft = NoteDraft(note: SecureNote(), isNew: true)
+    }
+
+    /// The edit form shows every secret in the clear, so it asks like revealing them does.
+    private func edit(_ card: Card) {
+        Task {
+            guard await confirmEditing() else { return }
+            draft = CardDraft(card: card)
+        }
+    }
+
+    private func edit(_ note: SecureNote) {
+        Task {
+            guard await confirmEditing() else { return }
+            noteDraft = NoteDraft(note: note, isNew: false)
+        }
+    }
+
+    private func confirmEditing() async -> Bool {
+        await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um den Eintrag zu bearbeiten"))
+    }
+
+    private func save(_ card: Card) -> Bool {
+        do {
+            try vault.save(card)
+        } catch {
+            print("Error saving card: \(error)")
+            return false
+        }
+        cards.removeAll { $0.id == card.id }
+        cards.append(card)
+        cards.sort()
+        return true
+    }
+
+    private func save(_ note: SecureNote) -> Bool {
+        do {
+            try vault.save(note)
+        } catch {
+            print("Error saving note: \(error)")
+            return false
+        }
+        notes.removeAll { $0.id == note.id }
+        notes.append(note)
+        notes.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        return true
+    }
+
+    private func delete(_ entry: Entry) {
+        vault.delete(itemID: entry.id)
+        cards.removeAll { $0.id == entry.id }
+        notes.removeAll { $0.id == entry.id }
+        if selectedID == entry.id {
+            selectedID = nil
         }
     }
 }

@@ -2,10 +2,10 @@ import TipKit
 
 struct AddTip: Tip {
     var title: Text {
-        Text("Neue Karten hinzufügen")
+        Text("Karten und Notizen hinzufügen")
     }
 
     var message: Text? {
-        Text("Deine Karten werden sicher gespeichert und sicher auf deine anderen Geräte über iCloud synchronisiert.")
+        Text("Deine Einträge werden verschlüsselt gespeichert und auf Wunsch über iCloud auf deine anderen Geräte synchronisiert.")
     }
 }

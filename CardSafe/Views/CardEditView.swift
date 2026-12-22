@@ -1,242 +1,187 @@
 import SwiftUI
 
 struct CardEditView: View {
-    @State var cardHolderName: String = ""
-    @State var name: String = ""
-    @State var bank: String = ""
-    @State var pin: String = ""
-    @State var freetext: String = ""
-    @State var cardType: CardType = .credit
-    @State var cardBranding: CardBranding = .visa
-    @State var cardNumber: String
-    @State var expirationDate: String
-    @State var cvv: String
-    @State var cashWithdrawalChargeOwnCurrency: String
-    @State var cashWithdrawalChargeForeignCurrency: String
-    @State var paymentForeignCurrencyCharge: String
-    @State var annualFee: String
-    @State var payoffInfo: String
-    @State var cardBrandingOther: String = ""
-    @State private var currentCard: Card
-    let keychainAccessor = KeychainAccessor()
-    @State private var isEditing = false
-    @EnvironmentObject private var settingsAccessor: SettingsAccessor
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: CardDraft
+    @State private var brandingFollowsNumber: Bool
+    @State private var showSaveError = false
+    private let original: CardDraft
+    private let onSave: (Card) -> Bool
 
-    @Binding var cardBinding: Card
-    @State private var isNew = false
-
-
-    init(card: Binding<Card>, isNew: Bool = false) {
-        self._cardBinding = card
-        self._isNew = State(initialValue: isNew)
-        _cardHolderName = State(initialValue: card.wrappedValue.cardHolderName)
-        _name = State(initialValue: card.wrappedValue.name)
-        _bank = State(initialValue: card.wrappedValue.bank)
-        _pin = State(initialValue: card.wrappedValue.additionals.pin)
-        _freetext = State(initialValue: card.wrappedValue.additionals.freeText)
-        _cardType = State(initialValue: card.wrappedValue.cardType)
-        _cardBranding = State(initialValue: card.wrappedValue.cardBranding)
-        if card.wrappedValue.cardBranding == .other {
-            _cardBrandingOther = State(initialValue: card.wrappedValue.customBranding ?? "")
-        }
-        self.currentCard = card.wrappedValue
-
-        self._isEditing = State(initialValue: isNew)
-        self._cardNumber = State(initialValue: card.wrappedValue.paymentInfo.cardNumber)
-        self._expirationDate = State(initialValue: card.wrappedValue.paymentInfo.expirationDate.asString())
-        self._cvv = State(initialValue: card.wrappedValue.paymentInfo.cvv)
-
-        self._cashWithdrawalChargeOwnCurrency = State(initialValue: card.wrappedValue.conditions.cashWithdrawalChargeOwnCurrency)
-        self._cashWithdrawalChargeForeignCurrency = State(initialValue: card.wrappedValue.conditions.cashWithdrawalChargeForeignCurrency)
-        self._paymentForeignCurrencyCharge = State(initialValue: card.wrappedValue.conditions.paymentForeignCurrencyCharge)
-        self._annualFee = State(initialValue: card.wrappedValue.conditions.annualFee)
-        self._payoffInfo = State(initialValue: card.wrappedValue.conditions.payoffInfo)
+    /// - Parameter onSave: Stores the card and returns whether that worked.
+    init(draft: CardDraft, onSave: @escaping (Card) -> Bool) {
+        _draft = State(initialValue: draft)
+        _brandingFollowsNumber = State(initialValue: draft.isNew)
+        original = draft
+        self.onSave = onSave
     }
 
     var body: some View {
-        List {
-            Section {
-                LabeledTextField(
-                    label: "Karteninhaber:in",
-                    text: $cardHolderName,
-                    isDisabled: !isEditing)
-                .textContentType(.name)
-                .autocapitalization(.words)
-                LabeledTextField(
-                    label: "Name der Karte",
-                    text: $name,
-                    isDisabled: !isEditing)
-                .textContentType(.name)
-                .autocapitalization(.words)
-                LabeledTextField(
-                    label: "Bank",
-                    text: $bank,
-                    isDisabled: !isEditing)
-                .textContentType(.organizationName)
-                .autocapitalization(.words)
-                Picker("Kartentyp", selection: $cardType) {
-                    Text(CardType.credit.display).tag(CardType.credit)
-                    Text(CardType.debit.display).tag(CardType.debit)
-                    Text(CardType.prepaid.display).tag(CardType.prepaid)
-                    Text(CardType.gift.display).tag(CardType.gift)
-                    Text(CardType.other.display).tag(CardType.other)
-                }
-                .pickerStyle(.automatic)
-                .disabled(!isEditing)
-                HStack {
-                    Picker("Zahlungsanbieter", selection: $cardBranding) {
-                        Text(CardBranding.visa.display).tag(CardBranding.visa)
-                        Text(CardBranding.mastercard.display).tag(CardBranding.mastercard)
-                        Text(CardBranding.amex.display).tag(CardBranding.amex)
-                        Text(CardBranding.discover.display).tag(CardBranding.discover)
-                        Text(CardBranding.other.display).tag(CardBranding.other)
-                    }
-                    .pickerStyle(.automatic)
-                    if cardBranding == .other {
-                        TextField("Name des Zahlungsanbieters", text: $cardBrandingOther)
+        NavigationStack {
+            Form {
+                Section("Karte") {
+                    FieldRow(label: "Name der Karte", text: $draft.name)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("card.name")
+                    FieldRow(label: "Bank", text: $draft.bank)
+                        .textContentType(.organizationName)
+                        .textInputAutocapitalization(.words)
+                    FieldRow(label: "Karteninhaber:in", text: $draft.cardHolderName)
+                        .textContentType(.name)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("card.holder")
+                    Picker("Kartentyp", selection: $draft.cardType) {
+                        ForEach(CardType.allCases, id: \.self) { type in
+                            Text(type.display).tag(type)
+                        }
                     }
                 }
-                .disabled(!isEditing)
-                .onChange(of: cardBranding) { _, newValue in
-                    if newValue != .other {
-                        cardBrandingOther = ""
+                Section {
+                    FieldRow(label: "Kartennummer", text: $draft.cardNumber, prompt: "1234 5678 9012 3456")
+                        .keyboardType(.numberPad)
+                        .font(.body.monospaced())
+                        .accessibilityIdentifier("card.number")
+                        .onChange(of: draft.cardNumber) { _, newValue in
+                            draft.cardNumber = PaymentInfo.formattedCardNumber(newValue)
+                            if brandingFollowsNumber {
+                                draft.cardBranding = CardBranding.from(number: draft.cardNumber)
+                            }
+                        }
+                    Picker("Zahlungsanbieter", selection: manualBranding) {
+                        ForEach(CardBranding.allCases, id: \.self) { branding in
+                            Text(branding.display).tag(branding)
+                        }
+                    }
+                    if draft.cardBranding == .other {
+                        FieldRow(label: "Name des Zahlungsanbieters", text: $draft.customBranding)
+                    }
+                    expirationRow
+                    FieldRow(label: "CVV", text: $draft.cvv, isSecret: true)
+                        .keyboardType(.numberPad)
+                        .onChange(of: draft.cvv) { _, newValue in
+                            draft.cvv = String(newValue.filter(\.isWholeNumber).prefix(4))
+                        }
+                    FieldRow(label: "PIN", text: $draft.pin, isSecret: true)
+                        .keyboardType(.numberPad)
+                } header: {
+                    Text("Zahlungsdaten")
+                } footer: {
+                    if draft.cardNumberLooksWrong {
+                        Label("Die Kartennummer besteht die Prüfziffer nicht. Bitte prüfe sie noch einmal.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
                     }
                 }
-            } footer: {
-                if settingsAccessor.globalSyncIndicator == false {
-                    Text("Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet")
+                Section("Konditionen") {
+                    FieldRow(label: "Gebühr für Bargeldabhebung in eigener Währung", text: $draft.cashWithdrawalChargeOwnCurrency, prompt: "z. B. 1,75 %")
+                    FieldRow(label: "Gebühr für Bargeldabhebung in Fremdwährung", text: $draft.cashWithdrawalChargeForeignCurrency, prompt: "z. B. 1,75 %")
+                    FieldRow(label: "Gebühr für Zahlungen in Fremdwährung", text: $draft.paymentForeignCurrencyCharge, prompt: "z. B. 1,75 %")
+                    FieldRow(label: "Jahresgebühr", text: $draft.annualFee, prompt: "z. B. 0 €")
+                    FieldRow(label: "Rückzahlungsinformationen", text: $draft.payoffInfo)
+                }
+                Section("Notizen") {
+                    TextEditor(text: $draft.notes)
+                        .frame(minHeight: 100)
                 }
             }
-            PaymentInfoView(
-                cardNumber: $cardNumber, expirationDate: $expirationDate, cvv: $cvv,
-                isDisabled: !isEditing) { cardNumber in
-                    // Update card branding based on card number
-                    cardBranding = CardBranding.from(number: cardNumber)
-                }
-            LabeledTextField(
-                label: "PIN",
-                text: $pin,
-                isSecure: true,
-                withToggle: true,
-                isDisabled: !isEditing)
-            .keyboardType(.numberPad)
-            ConditionsView(
-                cashWithdrawalChargeOwnCurrency: $cashWithdrawalChargeOwnCurrency,
-                cashWithdrawalChargeForeignCurrency: $cashWithdrawalChargeForeignCurrency,
-                paymentForeignCurrencyCharge: $paymentForeignCurrencyCharge,
-                annualFee: $annualFee,
-                payoffInfo: $payoffInfo)
-            .disabled(!isEditing)
-            Section {
-                if !isEditing {
-                    Text(freetext)
-                } else {
-                    TextEditor(text: $freetext)
-                        .textContentType(.none)
-                }
-            } header: {
-                Text("Zusatzinformationen")
-            }
-        }
-        .toolbar {
-            if isEditing {
+            .navigationTitle(draft.isNew ? "Neue Karte" : "Karte bearbeiten")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        reset()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundColor(.red)
+                    Button("Abbrechen") {
+                        dismiss()
                     }
+                    .accessibilityIdentifier("card.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        save()
-                        isNew = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(.green)
+                    Button("Sichern") {
+                        if onSave(draft.makeCard()) {
+                            dismiss()
+                        } else {
+                            showSaveError = true
+                        }
                     }
-                }
-            } else {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        isEditing = true
-                    } label: {
-                        Image(systemName: "pencil")
-                            .foregroundColor(.blue)
-                    }
+                    .disabled(!draft.canSave)
+                    .accessibilityIdentifier("card.save")
                 }
             }
+            .alert("Die Karte konnte nicht gespeichert werden", isPresented: $showSaveError) {
+                Button("OK", role: .cancel) { }
+            }
         }
-        .navigationBarBackButtonHidden(isEditing)
-        .navigationTitle(getTitle())
+        .interactiveDismissDisabled(draft != original)
     }
 
-    func getTitle() -> String {
-        //TODO: Localize
-        if isNew {
-            return "Add Card"
-        } else {
-            if isEditing {
-                return "Edit Card"
-            }
-            return "Card Details"
-        }
-    }
-    func reset() {
-        isEditing = false
-        cardHolderName = currentCard.cardHolderName
-        name = currentCard.name
-        bank = currentCard.bank
-        pin = currentCard.additionals.pin
-        freetext = currentCard.additionals.freeText
-        cardType = currentCard.cardType
-        cardBranding = currentCard.cardBranding
-        if currentCard.cardBranding == .other {
-            cardBrandingOther = currentCard.customBranding ?? ""
-        } else {
-            cardBrandingOther = ""
+    /// Picking a provider by hand stops the number from overriding it.
+    private var manualBranding: Binding<CardBranding> {
+        Binding {
+            draft.cardBranding
+        } set: { newValue in
+            draft.cardBranding = newValue
+            brandingFollowsNumber = false
         }
     }
 
-    func save() {
-        isEditing = false
-        let expComponents = expirationDate.split(separator: "/")
-        let month = Int(expComponents[0]) ?? 01
-        let year = Int(expComponents[1]) ?? 1970
-        let updatedCard = Card(
-            id: currentCard.id,
-            name: name,
-            cardHolderName: cardHolderName,
-            bank: bank,
-            paymentInfo: .init(
-                cardNumber: cardNumber,
-                expirationDate: .init(month: month, year: year),
-                cvv: cvv
-            ),
-            cardType: cardType,
-            cardBranding: cardBranding,
-            customBranding: cardBranding == .other ? cardBrandingOther : nil,
-            conditions: .init(
-                cashWithdrawalChargeOwnCurrency: cashWithdrawalChargeOwnCurrency,
-                cashWithdrawalChargeForeignCurrency: cashWithdrawalChargeForeignCurrency,
-                paymentForeignCurrencyCharge: paymentForeignCurrencyCharge,
-                annualFee: annualFee,
-                payoffInfo: payoffInfo
-            ),
-            additionals: .init(
-                pin: pin,
-                freeText: freetext
-            )
-        )
-        keychainAccessor.save(card: updatedCard, sync: settingsAccessor.globalSyncIndicator)
-        self.currentCard = updatedCard
-        self.cardBinding = updatedCard
+    private var expirationRow: some View {
+        HStack {
+            Text("Gültig bis")
+            Spacer()
+            Picker("Monat", selection: $draft.expirationMonth) {
+                ForEach(1...12, id: \.self) { month in
+                    Text(String(format: "%02d", month)).tag(month)
+                }
+            }
+            .labelsHidden()
+            Text("/")
+                .foregroundStyle(.secondary)
+            Picker("Jahr", selection: $draft.expirationYear) {
+                ForEach(years, id: \.self) { year in
+                    Text(String(year)).tag(year)
+                }
+            }
+            .labelsHidden()
+        }
+    }
+
+    private var years: [Int] {
+        let currentYear = Calendar.current.component(.year, from: .now)
+        let range = (currentYear - 10)...(currentYear + 20)
+        return range.contains(original.expirationYear) ? Array(range) : ([original.expirationYear] + range).sorted()
+    }
+}
+
+/// A text field whose label stays visible above the value.
+private struct FieldRow: View {
+    let label: LocalizedStringKey
+    @Binding var text: String
+    var prompt: LocalizedStringKey = ""
+    var isSecret = false
+    @State private var isRevealed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack {
+                if isSecret && !isRevealed {
+                    SecureField("", text: $text)
+                } else {
+                    TextField("", text: $text, prompt: Text(prompt))
+                }
+                if isSecret {
+                    Button {
+                        isRevealed.toggle()
+                    } label: {
+                        Image(systemName: isRevealed ? "eye.slash" : "eye")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(isRevealed ? "Verbergen" : "Anzeigen")
+                }
+            }
+        }
     }
 }
 
 #Preview {
-    NavigationStack {
-        CardEditView(card: .constant(Card.amex))
-    }
+    CardEditView(draft: CardDraft(card: .amex)) { _ in true }
 }

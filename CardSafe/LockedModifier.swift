@@ -6,39 +6,21 @@ struct LockedModifier: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
-    @Binding private var isLocked: Bool
+    @EnvironmentObject private var vault: Vault
+    @EnvironmentObject private var settingsAccessor: SettingsAccessor
+    @FocusState private var passwordFocused: Bool
     @State private var password = ""
-    @State private var passwordSet: Bool
     @State private var faceIdFailed: Bool = false
-    @State private var showWrongPasswordAlert = false
+    @State private var showWrongPassword = false
     @State private var showPasswordForgottenAlert = false
-    let keychainAccess = KeychainAccessor()
-    @State var timerToLock: Timer?
-
-    init(isLocked: Binding<Bool>) {
-        self._passwordSet = State(initialValue: keychainAccess.isLockPasswordSet())
-        self._isLocked = isLocked
-    }
+    @State private var leftActiveAt: ContinuousClock.Instant?
 
     func body(content: Content) -> some View {
         Group {
-            if passwordSet {
+            if vault.state != .setupRequired {
                 ZStack {
-                    if isLocked {
+                    if vault.state == .locked {
                         VStack(spacing: 24) {
-                            HStack {
-                                Spacer()
-                                Button {
-                                    showPasswordForgottenAlert = true
-                                } label: {
-                                    Image(systemName: "person.fill.questionmark")
-                                }
-                                .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgottenAlert) {
-                                    Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
-                                } message: {
-                                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
-                                }
-                            }
                             Image(systemName: "lock.fill")
                                 .symbolRenderingMode(.hierarchical)
                                 .font(.system(size: 56, weight: .semibold))
@@ -53,11 +35,24 @@ struct LockedModifier: ViewModifier {
                                     .foregroundStyle(.primary)
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal)
+                                if vault.awaitsFirstUnlockHere {
+                                    Label("Du richtest CardSafe auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast.", systemImage: "iphone.and.arrow.forward")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.leading)
+                                        .padding(.top, 6)
+                                        .accessibilityIdentifier("lock.firstUnlockHint")
+                                }
                             }
 
                             VStack(spacing: 12) {
                                 SecureField("Passwort eingeben", text: $password)
                                     .textContentType(.password)
+                                    .submitLabel(.go)
+                                    .focused($passwordFocused)
+                                    .disabled(vault.lockedOutUntil != nil)
+                                    .onSubmit(unlockWithPassword)
+                                    .accessibilityIdentifier("lock.password")
                                     .privacySensitive()
                                     .padding(14)
                                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -66,22 +61,31 @@ struct LockedModifier: ViewModifier {
                                             .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     )
                                     .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
-                                Button {
-                                    if keychainAccess.checkIfLockPasswordCorrect(password) {
-                                        let generator = UINotificationFeedbackGenerator(); generator.notificationOccurred(.success)
-                                        unlock()
-                                    } else {
-                                        let generator = UINotificationFeedbackGenerator(); generator.notificationOccurred(.error)
-                                        showWrongPasswordAlert = true
+                                if let lockedOutUntil = vault.lockedOutUntil {
+                                    Label {
+                                        Text("Zu viele Fehlversuche. Neuer Versuch möglich in \(Text(timerInterval: Date.now...max(lockedOutUntil, .now)))")
+                                    } icon: {
+                                        Image(systemName: "hourglass")
                                     }
+                                    .font(.footnote)
+                                    .foregroundStyle(.red)
+                                    .multilineTextAlignment(.center)
+                                    .accessibilityIdentifier("lock.lockout")
+                                } else if showWrongPassword {
+                                    Label("Falsches Passwort", systemImage: "exclamationmark.circle.fill")
+                                        .font(.footnote)
+                                        .foregroundStyle(.red)
+                                        .accessibilityIdentifier("lock.error")
+                                }
+                                Button {
+                                    unlockWithPassword()
                                 } label: {
                                     Label("Entsperren", systemImage: "lock.open.fill")
                                 }
                                 .buttonStyle(.glassProminent)
-                                .alert("Falsches Passwort", isPresented: $showWrongPasswordAlert) {
-                                    Button("OK", role: .cancel) {}
-                                }
-                                if LAContext().biometryType != .none {
+                                .accessibilityIdentifier("lock.unlock")
+                                .disabled(password.isEmpty || vault.lockedOutUntil != nil)
+                                if vault.canUnlockWithBiometrics {
                                     Button {
                                         let generator = UIImpactFeedbackGenerator(style: .light); generator.impactOccurred()
                                         authenticate()
@@ -102,6 +106,16 @@ struct LockedModifier: ViewModifier {
                                 }
                             }
                             .padding(.horizontal)
+                            Button("Passwort vergessen?") {
+                                showPasswordForgottenAlert = true
+                            }
+                            .font(.footnote)
+                            .accessibilityIdentifier("lock.forgotPassword")
+                            .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgottenAlert, titleVisibility: .visible) {
+                                Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
+                            } message: {
+                                Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                            }
                             .padding(.bottom, 8)
                         }
                         .padding(20)
@@ -116,82 +130,97 @@ struct LockedModifier: ViewModifier {
                         )
                         .shadow(color: Color.black.opacity(0.15), radius: 30, x: 0, y: 20)
                         .padding(.horizontal)
+                        .frame(maxWidth: 440)
                         .transition(.opacity)
+                        .onAppear {
+                            passwordFocused = !vault.canUnlockWithBiometrics
+                        }
                     } else {
                         content
                     }
                 }
             } else {
-                PasswordSetupView(passwordSet: $passwordSet, isSetUp: true)
+                PasswordSetupView(passwordSet: .constant(false), isSetUp: true)
             }
 
         }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .inactive {
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .active {
+                let wasAwayTooLong = leftActiveAt.map { ContinuousClock.now - $0 >= settingsAccessor.autoLockDelay.duration } ?? false
+                leftActiveAt = nil
+                vault.refreshLockout()
+                if wasAwayTooLong {
+                    vault.lock()
+                }
+                if vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed {
+                    authenticate()
+                }
+            } else if newPhase == .background {
+                leftActiveAt = leftActiveAt ?? .now
+            } else if oldPhase == .active, !DeviceAuthentication.isPrompting {
+                // An authentication prompt of the app's own makes it inactive too; that is not time away.
+                leftActiveAt = .now
+            }
+        }
+    }
+
+    func unlockWithPassword() {
+        let entered = password
+        Task {
+            if await vault.unlock(password: entered) {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                didUnlock()
+            } else {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                password = ""
                 withAnimation {
-                    timerToLock = .scheduledTimer(withTimeInterval: 5.0, repeats: false, block: { _ in
-                        lock()
-                    })
+                    showWrongPassword = true
                 }
-            } else if newPhase == .active {
-                timerToLock?.invalidate()
-                timerToLock = nil
-                if !isLocked || faceIdFailed {
-                    return
-                }
-                authenticate()
             }
         }
     }
 
     func authenticate() {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            faceIdFailed = true
-            return
-        }
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock with Face ID") { success, err in
-            DispatchQueue.main.sync {
-                if let err {
-                    print("Authentication failed: \(err.localizedDescription)")
-                    faceIdFailed = true
-                }
-                if success {
-                    unlock()
-                }
+        Task {
+            if await vault.unlockWithBiometrics(reason: String(localized: "Entsperre deine Karten")) {
+                didUnlock()
+            } else {
+                faceIdFailed = true
             }
         }
     }
 
-    func lock() {
-        withAnimation {
-            self.isLocked = true
-            self.password = ""
-            self.timerToLock?.invalidate()
-            self.timerToLock = nil
-        }
-    }
-
-    func unlock() {
-        withAnimation {
-            self.isLocked = false
-            self.password = ""
-            self.faceIdFailed = false
-        }
+    private func didUnlock() {
+        password = ""
+        showWrongPassword = false
+        faceIdFailed = false
     }
 
     func resetEverything() {
-        do {
-            try keychainAccess.resetEverything()
-        } catch {
-            print("Error resetting everything: \(error)")
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+            // No device passcode at all: there is nothing to authenticate against.
+            wipe()
+            return
         }
+        let reason = String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, _ in
+            guard success else { return }
+            DispatchQueue.main.async {
+                wipe()
+            }
+        }
+    }
+
+    private func wipe() {
+        vault.wipe()
+        password = ""
+        faceIdFailed = false
     }
 }
 
 extension View {
-    public func locked(isLocked: Binding<Bool>) -> some View {
-        modifier(LockedModifier(isLocked: isLocked))
+    func locked() -> some View {
+        modifier(LockedModifier())
     }
 }

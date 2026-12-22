@@ -1,21 +1,21 @@
 import Foundation
 
-enum CardType: Codable, Hashable {
+enum CardType: Codable, Hashable, CaseIterable {
 
     case credit, debit, prepaid, gift, other
 
     var display: String {
         switch self {
         case .credit:
-            return "Credit Card"
+            return String(localized: "Kreditkarte")
         case .debit:
-            return "Debit Card"
+            return String(localized: "Debitkarte")
         case .prepaid:
-            return "Prepaid Card"
+            return String(localized: "Prepaid-Karte")
         case .gift:
-            return "Gift Card"
+            return String(localized: "Geschenkkarte")
         case .other:
-            return "Other Card"
+            return String(localized: "Sonstige Karte")
         }
     }
 }
