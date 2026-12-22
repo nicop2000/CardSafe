@@ -19,14 +19,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Set up Xcode 26
+      - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26.0.1'
+          xcode-version: latest-stable
       - name: Run unit tests
         run: |
           set -o pipefail
-          SIMULATOR=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild -version
+          # The first iPhone simulator the scheme can run on with this Xcode.
+          SIMULATOR=$(xcodebuild -project CardSafe.xcodeproj -scheme CardSafe -showdestinations 2>/dev/null \
+            | grep "platform:iOS Simulator" | grep "name:iPhone" | grep -v "error:" \
+            | grep -m1 -oE 'id:[0-9A-F-]{36}' | cut -d: -f2)
+          if [ -z "$SIMULATOR" ]; then
+            echo "No iPhone simulator fits the scheme. Installed runtimes:"
+            xcrun simctl list runtimes
+            exit 1
+          fi
           xcodebuild test \
             -project CardSafe.xcodeproj \
             -scheme CardSafe \
@@ -47,10 +56,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Set up Xcode 26
+      - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26.0.1'
+          xcode-version: latest-stable
       - name: Set up ruby env
         uses: ruby/setup-ruby@v1
         with:
