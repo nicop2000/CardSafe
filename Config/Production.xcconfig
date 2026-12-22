@@ -1,4 +1,4 @@
-// Release builds: the app as it ships through TestFlight and the App Store.
+// Production builds: the app as it ships through TestFlight and the App Store.
 
 PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
 INFOPLIST_KEY_CFBundleDisplayName = CardSafe

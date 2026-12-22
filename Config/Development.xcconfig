@@ -1,4 +1,4 @@
-// Debug builds. A separate bundle identifier keeps them next to the App Store app
+// Development builds. A separate bundle identifier keeps them next to the App Store app
 // instead of replacing it, with their own keychain items and iCloud key-value store.
 
 PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe.dev

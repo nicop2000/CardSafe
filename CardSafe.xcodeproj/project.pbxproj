@@ -37,7 +37,7 @@
 		DA3A18D42DF76FF400C5590F /* CardSafeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CardSafeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA90159F2E85D7D200504662 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		DAC0F1A12F3B000100C0F1A1 /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
-		DAC0F1A22F3B000100C0F1A1 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
 		DAD931952F2A953500377318 /* CardSafe.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = CardSafe.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -114,7 +114,7 @@
 			isa = PBXGroup;
 			children = (
 				DAC0F1A12F3B000100C0F1A1 /* Development.xcconfig */,
-				DAC0F1A22F3B000100C0F1A1 /* Release.xcconfig */,
+				DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -304,7 +304,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		DA3A18DC2DF76FF400C5590F /* Debug */ = {
+		DA3A18DC2DF76FF400C5590F /* Development */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -368,9 +368,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
-			name = Debug;
+			name = Development;
 		};
-		DA3A18DD2DF76FF400C5590F /* Release */ = {
+		DA3A18DD2DF76FF400C5590F /* Production */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -427,9 +427,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
-			name = Release;
+			name = Production;
 		};
-		DA3A18DF2DF76FF400C5590F /* Debug */ = {
+		DA3A18DF2DF76FF400C5590F /* Development */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = DAC0F1A12F3B000100C0F1A1 /* Development.xcconfig */;
 			buildSettings = {
@@ -471,11 +471,11 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Debug;
+			name = Development;
 		};
-		DA3A18E02DF76FF400C5590F /* Release */ = {
+		DA3A18E02DF76FF400C5590F /* Production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DAC0F1A22F3B000100C0F1A1 /* Release.xcconfig */;
+			baseConfigurationReference = DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -515,9 +515,9 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Release;
+			name = Production;
 		};
-		DA3A18E22DF76FF400C5590F /* Debug */ = {
+		DA3A18E22DF76FF400C5590F /* Development */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -539,9 +539,9 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CardSafe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CardSafe";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Debug;
+			name = Development;
 		};
-		DA3A18E32DF76FF400C5590F /* Release */ = {
+		DA3A18E32DF76FF400C5590F /* Production */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -563,9 +563,9 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CardSafe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CardSafe";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Release;
+			name = Production;
 		};
-		DA3A18E52DF76FF400C5590F /* Debug */ = {
+		DA3A18E52DF76FF400C5590F /* Development */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -586,9 +586,9 @@
 				TEST_TARGET_NAME = CardSafe;
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Debug;
+			name = Development;
 		};
-		DA3A18E62DF76FF400C5590F /* Release */ = {
+		DA3A18E62DF76FF400C5590F /* Production */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -609,7 +609,7 @@
 				TEST_TARGET_NAME = CardSafe;
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
-			name = Release;
+			name = Production;
 		};
 /* End XCBuildConfiguration section */
 
@@ -617,38 +617,38 @@
 		DA3A18B72DF76FF200C5590F /* Build configuration list for PBXProject "CardSafe" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DA3A18DC2DF76FF400C5590F /* Debug */,
-				DA3A18DD2DF76FF400C5590F /* Release */,
+				DA3A18DC2DF76FF400C5590F /* Development */,
+				DA3A18DD2DF76FF400C5590F /* Production */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Production;
 		};
 		DA3A18DE2DF76FF400C5590F /* Build configuration list for PBXNativeTarget "CardSafe" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DA3A18DF2DF76FF400C5590F /* Debug */,
-				DA3A18E02DF76FF400C5590F /* Release */,
+				DA3A18DF2DF76FF400C5590F /* Development */,
+				DA3A18E02DF76FF400C5590F /* Production */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Production;
 		};
 		DA3A18E12DF76FF400C5590F /* Build configuration list for PBXNativeTarget "CardSafeTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DA3A18E22DF76FF400C5590F /* Debug */,
-				DA3A18E32DF76FF400C5590F /* Release */,
+				DA3A18E22DF76FF400C5590F /* Development */,
+				DA3A18E32DF76FF400C5590F /* Production */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Production;
 		};
 		DA3A18E42DF76FF400C5590F /* Build configuration list for PBXNativeTarget "CardSafeUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DA3A18E52DF76FF400C5590F /* Debug */,
-				DA3A18E62DF76FF400C5590F /* Release */,
+				DA3A18E52DF76FF400C5590F /* Development */,
+				DA3A18E62DF76FF400C5590F /* Production */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Production;
 		};
 /* End XCConfigurationList section */
 
