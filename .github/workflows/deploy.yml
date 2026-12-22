@@ -1,4 +1,4 @@
-name: iOS binary build & upload to TestFlight
+name: Tests & TestFlight
 
 on:
   workflow_dispatch:
@@ -9,12 +9,44 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-ios:
+  test:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+      - name: Set up Xcode 26
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.0.1'
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          SIMULATOR=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test \
+            -project CardSafe.xcodeproj \
+            -scheme CardSafe \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
+            -only-testing:CardSafeTests \
+            -resultBundlePath build/TestResults.xcresult
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/TestResults.xcresult
+
+  build-ios:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
       - name: Set up Xcode 26
         uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -27,27 +59,17 @@ jobs:
       - name: Create .env file
         run: |
           echo "${{ secrets.APP_ENV_FILE }}" > .env.default
-      - name: Install bundler
-        run: gem install bundler
-      - name: Install fastlane dependencies
-        run: bundle install
-      - name: Show deeper structure
-        run: |
-          pwd
-          ls -la
-          ls -la CardSafe || true
-          ls -la ios || true
       - name: Build & upload iOS binary
         run: |
           bundle exec fastlane build_upload_testflight
+        env:
+          FASTLANE_XCBEAUTIFY: "false"
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
       - name: Upload Xcode logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: xcode-archive-log
           path: build/logs/**/*.log
-        env:
-          FASTLANE_XCBEAUTIFY: "false"
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
