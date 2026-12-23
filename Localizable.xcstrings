@@ -4,21 +4,8 @@
     "" : {
       "shouldTranslate" : false
     },
-    "**** %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**** %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**** %@"
-          }
-        }
-      }
+    "/" : {
+      "shouldTranslate" : false
     },
     "2FA-Backup-Codes" : {
       "localizations" : {
@@ -80,22 +67,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caducada (%@)"
-          }
-        }
-      }
-    },
-    "Ablaufdatum: %@/%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expires: %@/%lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de caducidad: %@/%lld"
           }
         }
       }
@@ -208,22 +179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar"
-          }
-        }
-      }
-    },
-    "App-Passwort" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Password"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contraseña de la app"
           }
         }
       }
@@ -372,22 +327,6 @@
         }
       }
     },
-    "CardSafe Setup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CardSafe Setup"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de CardSafe"
-          }
-        }
-      }
-    },
     "CVV" : {
       "localizations" : {
         "en" : {
@@ -432,23 +371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La contraseña debe tener al menos %lld caracteres"
-          }
-        }
-      }
-    },
-    "Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This password is required to access your stored cards."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta contraseña se necesita para acceder a tus tarjetas guardadas."
           }
         }
       }
@@ -609,22 +531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las contraseñas no coinciden"
-          }
-        }
-      }
-    },
-    "Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronization to your other iCloud-Devices is disabled in the settings of the app"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sincronización con otros dispositivos iCloud está desactivada en la configuración de la app"
           }
         }
       }
@@ -853,22 +759,6 @@
         }
       }
     },
-    "Gebühr für Bargeldabhebung in eigener Währung: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash Withdrawal (Own Currency): %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión por retiro en moneda local: %@"
-          }
-        }
-      }
-    },
     "Gebühr für Bargeldabhebung in Fremdwährung" : {
       "localizations" : {
         "en" : {
@@ -885,22 +775,6 @@
         }
       }
     },
-    "Gebühr für Bargeldabhebung in Fremdwährung: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash Withdrawal (Foreign Currency): %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión por retiro en moneda extranjera: %@"
-          }
-        }
-      }
-    },
     "Gebühr für Zahlungen in Fremdwährung" : {
       "localizations" : {
         "en" : {
@@ -913,22 +787,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comisión por pago en moneda extranjera"
-          }
-        }
-      }
-    },
-    "Gebühr für Zahlungen in Fremdwährung: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foreign Currency Payment Fee: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión por pago en moneda extranjera: %@"
           }
         }
       }
@@ -981,33 +839,6 @@
         }
       }
     },
-    "Gültig bis: %@/" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exp: %@/"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Válido hasta: %@/"
-          }
-        }
-      }
-    },
-    "Gültig bis: %@/%@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Gültig bis: %1$@/%2$@"
-          }
-        }
-      }
-    },
     "Gutes Passwort." : {
       "localizations" : {
         "en" : {
@@ -1020,22 +851,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buena contraseña."
-          }
-        }
-      }
-    },
-    "Hinweis: Du kannst es später in den Einstellungen ändern." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Note: You can change this later in the settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nota: Puedes cambiar esto más tarde en la configuración."
           }
         }
       }
@@ -1164,22 +979,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuota anual"
-          }
-        }
-      }
-    },
-    "Jahresgebühr: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annual Fee: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuota anual: %@"
           }
         }
       }
@@ -1356,22 +1155,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categoría"
-          }
-        }
-      }
-    },
-    "Keine Karten gespeichert. Klicker auf das %@-Symbol um eine neue Karte hinzuzufügen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No cards available. Tap the %@ button to add a new card."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay tarjetas disponibles. Pulsa el botón %@ para añadir una nueva tarjeta."
           }
         }
       }
@@ -1583,9 +1366,6 @@
           }
         }
       }
-    },
-    "MM/YYYY" : {
-      "shouldTranslate" : false
     },
     "Monat" : {
       "localizations" : {
@@ -1843,22 +1623,6 @@
         }
       }
     },
-    "Notiz: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Note: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nota: %@"
-          }
-        }
-      }
-    },
     "Notizen" : {
       "localizations" : {
         "en" : {
@@ -2051,22 +1815,6 @@
         }
       }
     },
-    "PIN: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PIN: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PIN: %@"
-          }
-        }
-      }
-    },
     "Prepaid-Karte" : {
       "localizations" : {
         "en" : {
@@ -2095,22 +1843,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Información de pago"
-          }
-        }
-      }
-    },
-    "Rückzahlungsinformationen: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Payoff: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Información de pago: %@"
           }
         }
       }
@@ -2147,24 +1879,22 @@
         }
       }
     },
-    "Setze ein Passwort für die App" : {
-      "extractionState" : "stale",
+    "Setze ein Passwort für die App. Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set a password for the app"
+            "value" : "Set a password for the app. You need it to access your saved cards."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establecer una contraseña para la app"
+            "value" : "Define una contraseña para la app. La necesitas para acceder a tus tarjetas guardadas."
           }
         }
       }
     },
-    "Setze ein Passwort für die App. Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {},
     "Sichere Notiz" : {
       "localizations" : {
         "en" : {
@@ -2209,22 +1939,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
-          }
-        }
-      }
-    },
-    "Sind Sie sicher, dass Sie diese Karte löschen möchten?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Are you sure you want to delete the card?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Estás seguro de que deseas eliminar esta tarjeta?"
           }
         }
       }
@@ -2533,22 +2247,6 @@
         }
       }
     },
-    "Zahlungsinformationen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Payment Information"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Información de pago"
-          }
-        }
-      }
-    },
     "Zu kurz" : {
       "localizations" : {
         "en" : {
@@ -2593,22 +2291,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última modificación"
-          }
-        }
-      }
-    },
-    "Zusatzinformationen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Additional Information"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Información adicional"
           }
         }
       }
