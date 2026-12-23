@@ -1,0 +1,13 @@
+// Production builds: the app as it ships through TestFlight and the App Store.
+
+PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
+INFOPLIST_KEY_CFBundleDisplayName = CardSafe
+
+// Signing: the distribution certificate and App Store profile that fastlane match stores.
+// A renewed profile can get a suffix on its name; the build lane then passes the current
+// name in APPSTORE_PROFILE_NAME.
+DEVELOPMENT_TEAM = 9F7J54XJAJ
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Distribution
+APPSTORE_PROFILE_NAME = match AppStore de.petersen.nico.cardsafe
+PROVISIONING_PROFILE_SPECIFIER = $(APPSTORE_PROFILE_NAME)

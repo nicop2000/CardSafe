@@ -4,24 +4,40 @@
     "" : {
       "shouldTranslate" : false
     },
-    "**** %@" : {
+    "/" : {
+      "shouldTranslate" : false
+    },
+    "2FA-Backup-Codes" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**** %@"
+            "value" : "2FA backup codes"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**** %@"
+            "value" : "Códigos de respaldo 2FA"
           }
         }
       }
     },
     "1234 5678 9012 3456" : {
-      "shouldTranslate" : false
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1234 5678 9012 3456"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1234 5678 9012 3456"
+          }
+        }
+      }
     },
     "Abbrechen" : {
       "localizations" : {
@@ -39,34 +55,162 @@
         }
       }
     },
-    "Ablaufdatum: %@/%lld" : {
+    "Abgelaufen (%@)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expires: %@/%lld"
+            "value" : "Expired (%@)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fecha de caducidad: %@/%lld"
+            "value" : "Caducada (%@)"
           }
         }
       }
     },
-    "App-Passwort" : {
+    "Alle Daten löschen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Password"
+            "value" : "Delete all data"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contraseña de la app"
+            "value" : "Eliminar todos los datos"
+          }
+        }
+      }
+    },
+    "Alle Daten löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all data?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar todos los datos?"
+          }
+        }
+      }
+    },
+    "Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All cards and the app password will be deleted. If sync is turned on, this applies to all your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminarán todas las tarjetas y la contraseña de la app. Si la sincronización está activada, esto se aplica a todos tus dispositivos."
+          }
+        }
+      }
+    },
+    "Alles löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar todo"
+          }
+        }
+      }
+    },
+    "Anderer Anbieter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other provider"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro proveedor"
+          }
+        }
+      }
+    },
+    "Anmerkung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observación"
+          }
+        }
+      }
+    },
+    "Anzeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        }
+      }
+    },
+    "Ausweis- oder Versicherungsnummer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID or insurance number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de identidad o de seguro"
+          }
+        }
+      }
+    },
+    "Automatisch sperren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-lock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueo automático"
           }
         }
       }
@@ -87,6 +231,86 @@
         }
       }
     },
+    "Bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
+    },
+    "Beide Geräte müssen mit demselben Apple-Account angemeldet sein, und in den iCloud-Einstellungen muss „Passwörter & Schlüsselbund“ eingeschaltet sein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both devices must be signed in to the same Apple Account, and “Passwords & Keychain” must be turned on in the iCloud settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos dispositivos deben usar la misma cuenta de Apple, y «Contraseñas y llavero» debe estar activado en los ajustes de iCloud."
+          }
+        }
+      }
+    },
+    "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that all saved cards should be deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que se deben eliminar todas las tarjetas guardadas"
+          }
+        }
+      }
+    },
+    "Bestätige, um den Eintrag zu bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm to edit the entry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma para editar la entrada"
+          }
+        }
+      }
+    },
+    "Bestätige, um die geschützten Daten zu sehen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm to view the protected details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma para ver los datos protegidos"
+          }
+        }
+      }
+    },
     "CardSafe" : {
       "localizations" : {
         "en" : {
@@ -103,37 +327,66 @@
         }
       }
     },
-    "CardSafe Setup" : {
+    "CVV" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe Setup"
+            "value" : "CVV"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configuración de CardSafe"
+            "value" : "CVV"
           }
         }
       }
     },
-    "CVV" : {
-      "shouldTranslate" : false
-    },
-    "Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
+    "Das dauert meist weniger als eine Minute, manchmal aber auch einige Minuten." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This password is required to access your stored cards."
+            "value" : "This usually takes less than a minute, but sometimes a few minutes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta contraseña se necesita para acceder a tus tarjetas guardadas."
+            "value" : "Suele tardar menos de un minuto, pero a veces unos minutos."
+          }
+        }
+      }
+    },
+    "Das Passwort muss mindestens %lld Zeichen lang sein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password must be at least %lld characters long"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña debe tener al menos %lld caracteres"
+          }
+        }
+      }
+    },
+    "Debitkarte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debit card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta de débito"
           }
         }
       }
@@ -154,18 +407,114 @@
         }
       }
     },
-    "Deine Karten werden sicher gespeichert und sicher auf deine anderen Geräte über iCloud synchronisiert." : {
+    "Deine Einträge werden verschlüsselt gespeichert und auf Wunsch über iCloud auf deine anderen Geräte synchronisiert." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your cards are stored securely and synchronized to your other iCloud devices via iCloud."
+            "value" : "Your entries are stored encrypted and, if you choose, synced to your other devices through iCloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus tarjetas se guardan de forma segura y se sincronizan con tus otros dispositivos a través de iCloud."
+            "value" : "Tus entradas se guardan cifradas y, si quieres, se sincronizan con tus otros dispositivos mediante iCloud."
+          }
+        }
+      }
+    },
+    "Deine Karten und Notizen werden verschlüsselt gespeichert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cards and notes are stored encrypted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tarjetas y notas se guardan cifradas."
+          }
+        }
+      }
+    },
+    "Der Eintrag wird auch aus iCloud entfernt, wenn die Synchronisierung eingeschaltet ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entry is also removed from iCloud if sync is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada también se elimina de iCloud si la sincronización está activada."
+          }
+        }
+      }
+    },
+    "Die App sperrt sich, wenn sie länger als eingestellt im Hintergrund war." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app locks when it has been in the background for longer than the selected time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se bloquea cuando ha estado en segundo plano más tiempo del seleccionado."
+          }
+        }
+      }
+    },
+    "Die Karte konnte nicht gespeichert werden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card could not be saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la tarjeta"
+          }
+        }
+      }
+    },
+    "Die Kartennummer besteht die Prüfziffer nicht. Bitte prüfe sie noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card number fails its checksum. Please check it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número de tarjeta no supera la comprobación. Revísalo de nuevo."
+          }
+        }
+      }
+    },
+    "Die Notiz konnte nicht gespeichert werden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note could not be saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la nota"
           }
         }
       }
@@ -186,18 +535,34 @@
         }
       }
     },
-    "Die Synchronisierung auf andere iCloud-Geräte ist global in den App-Einstellungen ausgeschaltet" : {
+    "Diese Karte wirklich löschen?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronization to your other iCloud-Devices is disabled in the settings of the app"
+            "value" : "Really delete this card?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronización con otros dispositivos iCloud está desactivada en la configuración de la app"
+            "value" : "¿Eliminar esta tarjeta?"
+          }
+        }
+      }
+    },
+    "Diese Notiz wirklich löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Really delete this note?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta nota?"
           }
         }
       }
@@ -234,6 +599,38 @@
         }
       }
     },
+    "Du richtest CardSafe auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are setting up CardSafe on this device. Enter the password you chose on your other device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás configurando CardSafe en este dispositivo. Introduce la contraseña que elegiste en tu otro dispositivo."
+          }
+        }
+      }
+    },
+    "Durchsuchen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar"
+          }
+        }
+      }
+    },
     "Einstellungen" : {
       "localizations" : {
         "en" : {
@@ -246,6 +643,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración"
+          }
+        }
+      }
+    },
+    "Entsperre deine Karten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your cards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tus tarjetas"
           }
         }
       }
@@ -346,22 +759,6 @@
         }
       }
     },
-    "Gebühr für Bargeldabhebung in eigener Währung: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash Withdrawal (Own Currency): %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión por retiro en moneda local: %@"
-          }
-        }
-      }
-    },
     "Gebühr für Bargeldabhebung in Fremdwährung" : {
       "localizations" : {
         "en" : {
@@ -374,22 +771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comisión por retiro en moneda extranjera"
-          }
-        }
-      }
-    },
-    "Gebühr für Bargeldabhebung in Fremdwährung: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash Withdrawal (Foreign Currency): %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comisión por retiro en moneda extranjera: %@"
           }
         }
       }
@@ -410,18 +791,18 @@
         }
       }
     },
-    "Gebühr für Zahlungen in Fremdwährung: %@" : {
+    "Geschenkkarte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foreign Currency Payment Fee: %@"
+            "value" : "Gift card"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comisión por pago en moneda extranjera: %@"
+            "value" : "Tarjeta regalo"
           }
         }
       }
@@ -442,34 +823,114 @@
         }
       }
     },
-    "Gültig bis: %@/" : {
+    "Gültig bis" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exp: %@/"
+            "value" : "Valid thru"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Válido hasta: %@/"
+            "value" : "Válida hasta"
           }
         }
       }
     },
-    "Hinweis: Du kannst es später in den Einstellungen ändern." : {
+    "Gutes Passwort." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: You can change this later in the settings."
+            "value" : "Good password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: Puedes cambiar esto más tarde en la configuración."
+            "value" : "Buena contraseña."
+          }
+        }
+      }
+    },
+    "Hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir"
+          }
+        }
+      }
+    },
+    "Ich nutze CardSafe schon auf einem anderen Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already use CardSafe on another device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya uso CardSafe en otro dispositivo"
+          }
+        }
+      }
+    },
+    "In Ordnung. Länger ist sicherer, zum Beispiel ein Satz aus mehreren Wörtern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okay. Longer is safer, for example a phrase made of several words."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptable. Más larga es más segura, por ejemplo una frase de varias palabras."
+          }
+        }
+      }
+    },
+    "Inhalt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido"
+          }
+        }
+      }
+    },
+    "Ist die Synchronisierung ausgeschaltet, werden deine Karten aus iCloud entfernt und bleiben nur auf diesem Gerät gespeichert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When sync is turned off, your cards are removed from iCloud and stay on this device only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la sincronización está desactivada, tus tarjetas se eliminan de iCloud y solo permanecen en este dispositivo."
           }
         }
       }
@@ -490,6 +951,22 @@
         }
       }
     },
+    "Jahr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Año"
+          }
+        }
+      }
+    },
     "Jahresgebühr" : {
       "localizations" : {
         "en" : {
@@ -506,18 +983,98 @@
         }
       }
     },
-    "Jahresgebühr: %@" : {
+    "Karte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annual Fee: %@"
+            "value" : "Card"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuota anual: %@"
+            "value" : "Tarjeta"
+          }
+        }
+      }
+    },
+    "Karte bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar tarjeta"
+          }
+        }
+      }
+    },
+    "Karte hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tarjeta"
+          }
+        }
+      }
+    },
+    "Karte löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tarjeta"
+          }
+        }
+      }
+    },
+    "Karten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjetas"
+          }
+        }
+      }
+    },
+    "Karten und Notizen hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add cards and notes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tarjetas y notas"
           }
         }
       }
@@ -539,21 +1096,37 @@
       }
     },
     "Kartennummer" : {
-  "localizations" : {
-    "en" : {
-      "stringUnit" : {
-        "state" : "translated",
-        "value" : "Card Number"
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de tarjeta"
+          }
+        }
       }
     },
-    "es" : {
-      "stringUnit" : {
-        "state" : "translated",
-        "value" : "Número de tarjeta"
+    "Kartennummer kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy card number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar número de tarjeta"
+          }
+        }
       }
-    }
-  }
-},
+    },
     "Kartentyp" : {
       "localizations" : {
         "en" : {
@@ -570,18 +1143,18 @@
         }
       }
     },
-    "Keine Karten gespeichert. Klicker auf das %@-Symbol um eine neue Karte hinzuzufügen." : {
+    "Kategorie" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cards available. Tap the %@ button to add a new card."
+            "value" : "Category"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay tarjetas disponibles. Pulsa el botón %@ para añadir una nueva tarjeta."
+            "value" : "Categoría"
           }
         }
       }
@@ -611,11 +1184,91 @@
           }
         },
         "es" : {
-      "stringUnit" : {
-        "state" : "translated",
-        "value" : "Copiar"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        }
       }
-    }
+    },
+    "Kreditkarte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta de crédito"
+          }
+        }
+      }
+    },
+    "Lass diese Seite geöffnet. Sobald deine Daten angekommen sind, fragt CardSafe nach deinem bisherigen Passwort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this page open. As soon as your data has arrived, CardSafe asks for your existing password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja esta página abierta. En cuanto lleguen tus datos, CardSafe te pedirá tu contraseña actual."
+          }
+        }
+      }
+    },
+    "Läuft bald ab (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires soon (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caduca pronto (%@)"
+          }
+        }
+      }
+    },
+    "Lege hier kein neues Passwort fest. Deine Einträge kommen über iCloud auf dieses Gerät und lassen sich mit deinem bisherigen Passwort öffnen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not set a new password here. Your entries reach this device through iCloud and open with your existing password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No definas aquí una contraseña nueva. Tus entradas llegan a este dispositivo a través de iCloud y se abren con tu contraseña actual."
+          }
+        }
+      }
+    },
+    "Leicht zu erraten. Nutze mehr Zeichen und mische Buchstaben, Ziffern und Sonderzeichen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy to guess. Use more characters and mix letters, digits and symbols."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fácil de adivinar. Usa más caracteres y mezcla letras, números y símbolos."
+          }
+        }
       }
     },
     "Löschen" : {
@@ -650,8 +1303,149 @@
         }
       }
     },
-    "MM/YYYY" : {
-      "shouldTranslate" : false
+    "Mindestens %lld Zeichen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %lld characters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al menos %lld caracteres"
+          }
+        }
+      }
+    },
+    "Mir ist bewusst, dass dieses Passwort leicht zu erraten ist und meine Karten damit schlechter geschützt sind." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I understand that this password is easy to guess and protects my cards less well."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiendo que esta contraseña es fácil de adivinar y protege peor mis tarjetas."
+          }
+        }
+      }
+    },
+    "Mit Face ID oder Touch ID entsperren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock with Face ID or Touch ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear con Face ID o Touch ID"
+          }
+        }
+      }
+    },
+    "Mittel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fair"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptable"
+          }
+        }
+      }
+    },
+    "Monat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes"
+          }
+        }
+      }
+    },
+    "Nach 1 Minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 1 minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras 1 minuto"
+          }
+        }
+      }
+    },
+    "Nach 5 Minuten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 5 minutes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras 5 minutos"
+          }
+        }
+      }
+    },
+    "Nach 5 Sekunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 5 seconds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras 5 segundos"
+          }
+        }
+      }
+    },
+    "Nach 30 Sekunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 30 seconds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras 30 segundos"
+          }
+        }
+      }
     },
     "Name der Karte" : {
       "localizations" : {
@@ -685,34 +1479,178 @@
         }
       }
     },
-    "Neue Karten hinzufügen" : {
+    "Neue Karte" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add New Card"
+            "value" : "New card"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadir nueva tarjeta"
+            "value" : "Nueva tarjeta"
           }
         }
       }
     },
-    "Notiz: %@" : {
+    "Neue Notiz" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note: %@"
+            "value" : "New note"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota: %@"
+            "value" : "Nueva nota"
+          }
+        }
+      }
+    },
+    "Neues Passwort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva contraseña"
+          }
+        }
+      }
+    },
+    "Nichts ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing selected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada seleccionado"
+          }
+        }
+      }
+    },
+    "Noch keine Einträge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entries yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay entradas"
+          }
+        }
+      }
+    },
+    "Notiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
+          }
+        }
+      }
+    },
+    "Notiz bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar nota"
+          }
+        }
+      }
+    },
+    "Notiz hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir nota"
+          }
+        }
+      }
+    },
+    "Notiz löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar nota"
+          }
+        }
+      }
+    },
+    "Notizen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas"
+          }
+        }
+      }
+    },
+    "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open CardSafe on your other device and turn on sync in its settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre CardSafe en tu otro dispositivo y activa la sincronización en los ajustes."
           }
         }
       }
@@ -729,6 +1667,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Optional, wird ohne Bestätigung angezeigt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, shown without confirmation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional, se muestra sin confirmación"
           }
         }
       }
@@ -777,6 +1731,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Introducir contraseña"
+          }
+        }
+      }
+    },
+    "Passwort festlegen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer contraseña"
           }
         }
       }
@@ -830,20 +1800,33 @@
       }
     },
     "PIN" : {
-      "shouldTranslate" : false
-    },
-    "PIN: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PIN: %@"
+            "value" : "PIN"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PIN: %@"
+            "value" : "PIN"
+          }
+        }
+      }
+    },
+    "Prepaid-Karte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepaid card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta prepago"
           }
         }
       }
@@ -864,22 +1847,6 @@
         }
       }
     },
-    "Rückzahlungsinformationen: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Payoff: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Información de pago: %@"
-          }
-        }
-      }
-    },
     "Schließen" : {
       "localizations" : {
         "en" : {
@@ -896,34 +1863,178 @@
         }
       }
     },
-    "Setze ein Passwort für die App" : {
+    "Schwach" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set a password for the app"
+            "value" : "Weak"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establecer una contraseña para la app"
+            "value" : "Débil"
           }
         }
       }
     },
-    "Sind Sie sicher, dass Sie diese Karte löschen möchten?" : {
+    "Setze ein Passwort für die App. Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure you want to delete the card?"
+            "value" : "Set a password for the app. You need it to access your saved cards."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Estás seguro de que deseas eliminar esta tarjeta?"
+            "value" : "Define una contraseña para la app. La necesitas para acceder a tus tarjetas guardadas."
+          }
+        }
+      }
+    },
+    "Sichere Notiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota segura"
+          }
+        }
+      }
+    },
+    "Sicherheit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguridad"
+          }
+        }
+      }
+    },
+    "Sichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        }
+      }
+    },
+    "So geht es" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona"
+          }
+        }
+      }
+    },
+    "Sofort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immediately"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inmediatamente"
+          }
+        }
+      }
+    },
+    "Sonstige Karte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra tarjeta"
+          }
+        }
+      }
+    },
+    "Sperren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        }
+      }
+    },
+    "Stark" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strong"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerte"
+          }
+        }
+      }
+    },
+    "Suche nach deinen Daten …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for your data …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando tus datos…"
           }
         }
       }
@@ -960,18 +2071,146 @@
         }
       }
     },
-    "Wähle eine Karte aus, um die Details zu sehen" : {
+    "Titel" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select a card to view its details"
+            "value" : "Title"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecciona una tarjeta para ver sus detalles"
+            "value" : "Título"
+          }
+        }
+      }
+    },
+    "Verbergen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@"
+          }
+        }
+      }
+    },
+    "Wähle einen Eintrag aus, um die Details zu sehen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select an entry to see its details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona una entrada para ver los detalles"
+          }
+        }
+      }
+    },
+    "Weiteres Gerät einrichten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up another device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar otro dispositivo"
+          }
+        }
+      }
+    },
+    "Wiederherstellungsschlüssel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de recuperación"
+          }
+        }
+      }
+    },
+    "z. B. 0 €" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. €0"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., 0 €"
+          }
+        }
+      }
+    },
+    "z. B. 1,75 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 1.75%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., 1,75 %"
+          }
+        }
+      }
+    },
+    "z. B. Sozialversicherungsnummer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Social security number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., Número de la seguridad social"
           }
         }
       }
@@ -992,34 +2231,66 @@
         }
       }
     },
-    "Zahlungsinformationen" : {
+    "Zahlungsdaten" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Payment Information"
+            "value" : "Payment details"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Información de pago"
+            "value" : "Datos de pago"
           }
         }
       }
     },
-    "Zusatzinformationen" : {
+    "Zu kurz" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Additional Information"
+            "value" : "Too short"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Información adicional"
+            "value" : "Demasiado corta"
+          }
+        }
+      }
+    },
+    "Zu viele Fehlversuche. Neuer Versuch möglich in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many failed attempts. Try again in %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos fallidos. Inténtalo de nuevo en %@"
+          }
+        }
+      }
+    },
+    "Zuletzt geändert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última modificación"
           }
         }
       }

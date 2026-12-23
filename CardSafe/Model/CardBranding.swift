@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum CardBranding: Codable, Hashable {
+enum CardBranding: Codable, Hashable, CaseIterable {
     case visa, mastercard, amex, discover, other
 
     var display: String {
@@ -15,7 +15,7 @@ enum CardBranding: Codable, Hashable {
             case .discover:
                 return "Discover"
             case .other:
-                return "Other"
+                return String(localized: "Anderer Anbieter")
         }
     }
 
@@ -39,7 +39,10 @@ enum CardBranding: Codable, Hashable {
                 Image(name)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 44, height: 44)
+                    .padding(5)
+                    .frame(width: 48, height: 34)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.black.opacity(0.08)))
             )
         }
         var otherBrandPrefix: String {
@@ -60,13 +63,13 @@ enum CardBranding: Codable, Hashable {
                 return imageView("discover")
             case .other:
                 return AnyView(
-                    Circle()
-                        .fill(Color.blue.opacity(0.2))
-                        .frame(width: 44, height: 44)
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(Color.secondary.opacity(0.2))
+                        .frame(width: 48, height: 34)
                         .overlay(
                             Text(otherBrandPrefix)
-                                .font(.headline)
-                                .foregroundColor(.blue)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
                         )
                 )
         }

@@ -2,68 +2,112 @@ import SwiftUI
 
 struct CardDetailView: View {
     let card: Card
+    let onEdit: () -> Void
+    let onDelete: () -> Void
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header
-            HStack {
-                VStack(alignment: .leading) {
-                    Text(card.name)
-                        .font(.headline)
-                    Text(card.cardHolderName)
-                        .font(.headline)
-                    Text(card.cardType.display)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+        List {
+            Section {
+                CardFace(card: card)
+                    .frame(maxWidth: .infinity)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            Section("Zahlungsdaten") {
+                if !card.paymentInfo.cardNumber.isEmpty {
+                    SecretRow(
+                        label: "Kartennummer",
+                        value: card.paymentInfo.cardNumber,
+                        hidden: card.paymentInfo.maskedCardNumber,
+                        needsAuthentication: false
+                    )
+                    .accessibilityIdentifier("detail.number")
                 }
-                Spacer()
-                Text(card.cardBranding.display)
-                    .font(.title3)
-                    .bold()
+                ValueRow(label: "Gültig bis", value: card.paymentInfo.expirationDate.shortDisplay)
+                if !card.paymentInfo.cvv.isEmpty {
+                    SecretRow(label: "CVV", value: card.paymentInfo.cvv, hidden: "•••", needsAuthentication: true)
+                        .accessibilityIdentifier("detail.cvv")
+                }
+                if !card.additionals.pin.isEmpty {
+                    SecretRow(label: "PIN", value: card.additionals.pin, hidden: "••••", needsAuthentication: true)
+                        .accessibilityIdentifier("detail.pin")
+                }
             }
-
-            // Card Number + Expiration
-            VStack(alignment: .leading, spacing: 4) {
-                Text("**** \(card.paymentInfo.cardNumber.suffix(4))")
-                    .font(.system(.title3, design: .monospaced))
-                Text("Ablaufdatum: \(String(format: "%02d", card.paymentInfo.expirationDate.month))/\(card.paymentInfo.expirationDate.year)")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+            Section("Karte") {
+                ValueRow(label: "Karteninhaber:in", value: card.cardHolderName)
+                ValueRow(label: "Bank", value: card.bank)
+                ValueRow(label: "Kartentyp", value: card.cardType.display)
             }
-
-            Divider()
-
-            // Conditions
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Konditionen")
-                    .font(.subheadline)
-                    .bold()
-                Text("Gebühr für Bargeldabhebung in eigener Währung: \(card.conditions.cashWithdrawalChargeOwnCurrency)")
-                Text("Gebühr für Bargeldabhebung in Fremdwährung: \(card.conditions.cashWithdrawalChargeForeignCurrency)")
-                Text("Gebühr für Zahlungen in Fremdwährung: \(card.conditions.paymentForeignCurrencyCharge)")
-                Text("Jahresgebühr: \(card.conditions.annualFee)")
-                Text("Rückzahlungsinformationen: \(card.conditions.payoffInfo)")
+            if hasConditions {
+                Section("Konditionen") {
+                    ValueRow(label: "Gebühr für Bargeldabhebung in eigener Währung", value: card.conditions.cashWithdrawalChargeOwnCurrency)
+                    ValueRow(label: "Gebühr für Bargeldabhebung in Fremdwährung", value: card.conditions.cashWithdrawalChargeForeignCurrency)
+                    ValueRow(label: "Gebühr für Zahlungen in Fremdwährung", value: card.conditions.paymentForeignCurrencyCharge)
+                    ValueRow(label: "Jahresgebühr", value: card.conditions.annualFee)
+                    ValueRow(label: "Rückzahlungsinformationen", value: card.conditions.payoffInfo)
+                }
             }
-            .font(.footnote)
-
-            // Additionals
-            Divider()
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Zusatzinformationen")
-                    .font(.subheadline)
-                    .bold()
-                Text("PIN: \(card.additionals.pin)")
-                Text("Notiz: \(card.additionals.freeText)")
+            if !card.additionals.freeText.isEmpty {
+                Section("Notizen") {
+                    Text(card.additionals.freeText)
+                        .textSelection(.enabled)
+                }
             }
-            .font(.footnote)
+            Section {
+                Button("Karte löschen", role: .destructive, action: onDelete)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("detail.delete")
+            }
         }
-        .padding()
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
-        .shadow(radius: 4)
+        .navigationTitle(card.name.isEmpty ? card.cardType.display : card.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Bearbeiten", action: onEdit)
+                    .accessibilityIdentifier("card.edit")
+            }
+        }
+    }
+
+    private var hasConditions: Bool {
+        let conditions = card.conditions
+        return [
+            conditions.cashWithdrawalChargeOwnCurrency,
+            conditions.cashWithdrawalChargeForeignCurrency,
+            conditions.paymentForeignCurrencyCharge,
+            conditions.annualFee,
+            conditions.payoffInfo,
+        ].contains { !$0.isEmpty }
+    }
+}
+
+/// Label above value. Hidden when there is no value, so empty fields do not clutter the card.
+private struct ValueRow: View {
+    let label: LocalizedStringKey
+    let value: String
+
+    var body: some View {
+        if !value.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(value)
+            }
+            .accessibilityElement(children: .combine)
+            .contextMenu {
+                Button {
+                    Clipboard.copy(value)
+                } label: {
+                    Label("Kopieren", systemImage: "doc.on.doc")
+                }
+            }
+        }
     }
 }
 
 #Preview {
-    CardDetailView(
-        card: Card.mastercard
-    )
+    NavigationStack {
+        CardDetailView(card: .mastercard, onEdit: {}, onDelete: {})
+    }
 }

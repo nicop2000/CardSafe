@@ -38,17 +38,42 @@ struct PaymentInfo: Codable, Hashable {
         self.cvv = ""
     }
 
-    static func maskedCardNumber(_ cardNumber: String) -> String {
-        let sanitized = cardNumber.replacingOccurrences(of: "\\D", with: "", options: .regularExpression)
-        guard sanitized.count >= 4 else {
-            return cardNumber
+    static let maximumDigits = 19
+
+    var lastFourDigits: String {
+        String(cardNumber.filter(\.isWholeNumber).suffix(4))
+    }
+
+    /// "•••• 4242", or an empty string when no number is stored.
+    var shortMaskedNumber: String {
+        lastFourDigits.isEmpty ? "" : "•••• \(lastFourDigits)"
+    }
+
+    var maskedCardNumber: String {
+        let digits = cardNumber.filter(\.isWholeNumber)
+        guard digits.count > 4 else { return cardNumber }
+        let masked = String(repeating: "•", count: digits.count - 4) + digits.suffix(4)
+        return Self.grouped(masked, branding: CardBranding.from(number: digits))
+    }
+
+    /// Strips everything but digits and groups them the way the card prints them.
+    static func formattedCardNumber(_ input: String) -> String {
+        let digits = String(input.filter(\.isWholeNumber).prefix(maximumDigits))
+        return grouped(digits, branding: CardBranding.from(number: digits))
+    }
+
+    private static func grouped(_ characters: String, branding: CardBranding) -> String {
+        let groupSizes = branding == .amex ? [4, 6, 5] : [4, 4, 4, 4, 3]
+        var groups: [Substring] = []
+        var rest = Substring(characters)
+        for size in groupSizes where !rest.isEmpty {
+            groups.append(rest.prefix(size))
+            rest = rest.dropFirst(size)
         }
-        let last4 = sanitized.suffix(4)
-        let masked = String(repeating: "*", count: sanitized.count - 4) + last4
-        let groups = stride(from: 0, to: masked.count, by: 4).map {
-            Array(masked)[$0 ..< min($0 + 4, masked.count)]
+        if !rest.isEmpty {
+            groups.append(rest)
         }
-        return groups.map { String($0) }.joined(separator: " ")
+        return groups.joined(separator: " ")
     }
 
 }

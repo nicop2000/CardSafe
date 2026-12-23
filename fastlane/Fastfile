@@ -26,6 +26,16 @@ platform :ios do
     )
   end
 
+  desc "Create a new distribution certificate and App Store profile when the stored ones have expired"
+  lane :renew_certificates do
+    load_asc_api_key
+    sync_code_signing(
+      type: "appstore",
+      app_identifier: ['de.petersen.nico.cardsafe'],
+      readonly: false
+    )
+  end
+
   desc "Load ASC API Key information to use in subsequent lanes"
   lane :load_asc_api_key do
     app_store_connect_api_key(
@@ -61,17 +71,18 @@ platform :ios do
   lane :build_release do |options|
     app_identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
   
-    profile_name = "match AppStore de.petersen.nico.cardsafe" # replace with the name of the profile to use for the build
     output_name = "CardSafe-iOS" # specify the name of the .ipa file to generate
     export_method = "appstore" # specify the export method
   
-    match(type: "#{export_method}", force_for_new_devices: true)
+    match(type: "#{export_method}", readonly: true)
+    profile_name = ENV["sigh_#{app_identifier}_#{export_method}_profile-name"]
     
    # build the app
    gym(
      scheme: "CardSafe", # replace with name of your project’s scheme
      output_name: output_name,
-     configuration: "Release",
+     configuration: "Production",
+     xcargs: "APPSTORE_PROFILE_NAME='#{profile_name}'",
      clean: true,
      export_options: {
        method: export_method,

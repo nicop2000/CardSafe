@@ -1,0 +1,10 @@
+// Development builds. A separate bundle identifier keeps them next to the App Store app
+// instead of replacing it, with their own keychain items and iCloud key-value store.
+
+PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe.dev
+INFOPLIST_KEY_CFBundleDisplayName = CardSafe Dev
+
+// Signing: Xcode manages the development certificate and profile.
+DEVELOPMENT_TEAM = 9F7J54XJAJ
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development

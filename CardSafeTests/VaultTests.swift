@@ -1,0 +1,305 @@
+import CryptoKit
+import Foundation
+import KeychainManager
+import Testing
+@testable import CardSafe
+
+@Suite("Vault", .serialized)
+@MainActor
+final class VaultTests {
+    private let manager = KeychainManager(serviceName: "VaultTests", accessGroup: nil)
+    private let storage: KeychainAccessor
+
+    init() {
+        try? manager.wipeKeychain()
+        storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "VaultTests.biometric"),
+                                  failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"))
+        storage.failedAttempts.reset()
+    }
+
+    deinit {
+        try? manager.wipeKeychain()
+        storage.failedAttempts.reset()
+    }
+
+    private func makeVault() -> Vault {
+        Vault(storage: storage, iterations: 10, syncEnabled: { false })
+    }
+
+    /// Stands for a device that has never opened the vault.
+    private func freshDefaults() -> UserDefaults {
+        let name = "VaultTests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    @Test("A new vault asks for setup and is unlocked once a password is created")
+    func createPassword() async throws {
+        let vault = makeVault()
+        #expect(vault.state == .setupRequired)
+
+        #expect(await vault.createPassword("secret-12"))
+
+        #expect(vault.state == .unlocked)
+        #expect(makeVault().state == .locked)
+    }
+
+    @Test("Passwords below the minimum length are refused")
+    func shortPasswordIsRefused() async {
+        let vault = makeVault()
+
+        #expect(await vault.createPassword("1234567") == false)
+        #expect(vault.state == .setupRequired)
+    }
+
+    @Test("Only the right password unlocks, and cards survive a lock")
+    func unlock() async throws {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        try vault.save(Card.visa)
+        vault.lock()
+        #expect(vault.cards().isEmpty)
+
+        #expect(await vault.unlock(password: "wrong-one") == false)
+        #expect(vault.state == .locked)
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(vault.cards() == [Card.visa])
+    }
+
+    @Test("Saving while locked fails")
+    func saveWhileLocked() async {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        vault.lock()
+
+        #expect(throws: VaultError.self) { try vault.save(Card.visa) }
+    }
+
+    @Test("After a password change only the new password works and cards stay readable")
+    func changePassword() async throws {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        try vault.save(Card.amex)
+
+        #expect(await vault.changePassword(to: "secret-34"))
+        vault.lock()
+
+        #expect(await vault.unlock(password: "secret-12") == false)
+        #expect(await vault.unlock(password: "secret-34"))
+        #expect(vault.cards() == [Card.amex])
+    }
+
+    @Test("An install from before encryption unlocks with its old password and gets migrated")
+    func legacyMigration() async throws {
+        try manager.genericItems.saveItem(item: VaultCrypto.legacyHash("old"), key: KeychainAccessor.legacyPasswordKey, synchronize: false)
+        try manager.genericItems.saveItem(item: try JSONEncoder().encode(Card.mastercard), key: Card.mastercard.id, synchronize: false)
+        let vault = makeVault()
+        #expect(vault.state == .locked)
+
+        #expect(await vault.unlock(password: "nope") == false)
+        #expect(await vault.unlock(password: "old"))
+
+        #expect(vault.cards() == [Card.mastercard])
+        #expect(storage.legacyPasswordHash() == nil)
+        #expect(storage.vaultRecords().count == 1)
+        let stored: Data = try manager.genericItems.fetchItem(key: Card.mastercard.id)
+        #expect((try? JSONDecoder().decode(Card.self, from: stored)) == nil)
+
+        vault.lock()
+        #expect(await vault.unlock(password: "old"))
+        #expect(vault.cards() == [Card.mastercard])
+    }
+
+    @Test("A second key record from another device does not make existing cards unreadable")
+    func secondRecordKeepsCards() async throws {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        try vault.save(Card.visa)
+        vault.lock()
+
+        let foreignKey = SymmetricKey(size: .bits256)
+        let foreign = try VaultCrypto.makeRecord(password: "secret-12", dataKey: foreignKey, iterations: 10)
+        try storage.save(record: foreign, sync: false)
+        try storage.save(card: Card.amex, sync: false, keyID: foreign.id, key: foreignKey)
+
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(Set(vault.cards()) == [Card.visa, Card.amex])
+    }
+
+    @Test("Wiping removes cards and password")
+    func wipe() async throws {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        try vault.save(Card.visa)
+
+        vault.wipe()
+
+        #expect(vault.state == .setupRequired)
+        #expect(manager.genericItems.allKeys().isEmpty)
+    }
+
+    @Test("Five wrong passwords block even the right one until the wait is over")
+    func lockoutAfterWrongPasswords() async {
+        var uptime: TimeInterval = 1000
+        let vault = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        _ = await vault.createPassword("secret-12")
+        vault.lock()
+
+        for _ in 1...4 {
+            #expect(await vault.unlock(password: "wrong-one") == false)
+        }
+        #expect(vault.lockedOutUntil == nil)
+        #expect(await vault.unlock(password: "wrong-one") == false)
+        #expect(vault.lockedOutUntil != nil)
+        uptime += 59
+        #expect(await vault.unlock(password: "secret-12") == false)
+
+        uptime += 2
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(vault.lockedOutUntil == nil)
+    }
+
+    @Test("The wait grows with further wrong passwords and survives an app restart")
+    func lockoutGrowsAndPersists() async {
+        var uptime: TimeInterval = 1000
+        let vault = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        _ = await vault.createPassword("secret-12")
+        vault.lock()
+        for _ in 1...5 {
+            _ = await vault.unlock(password: "wrong-one")
+        }
+        uptime += 61
+        #expect(await vault.unlock(password: "wrong-one") == false)
+
+        uptime += 61
+        let restarted = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        #expect(restarted.lockedOutUntil != nil)
+        let remaining = storage.failedAttempts.load().remainingWait(uptime: uptime) ?? 0
+        #expect(abs(remaining - 239) < 0.001)
+    }
+
+    @Test("A device restart starts the wait over instead of ending it")
+    func lockoutSurvivesDeviceRestart() async {
+        var uptime: TimeInterval = 50_000
+        let vault = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        _ = await vault.createPassword("secret-12")
+        vault.lock()
+        for _ in 1...5 {
+            _ = await vault.unlock(password: "wrong-one")
+        }
+
+        uptime = 10
+        let afterRestart = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        #expect(await afterRestart.unlock(password: "secret-12") == false)
+        uptime += 59
+        #expect(await afterRestart.unlock(password: "secret-12") == false)
+        uptime += 2
+        #expect(await afterRestart.unlock(password: "secret-12"))
+    }
+
+    @Test("A right password resets the count of wrong ones")
+    func successResetsCount() async {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        for _ in 1...2 {
+            vault.lock()
+            for _ in 1...4 {
+                _ = await vault.unlock(password: "wrong-one")
+            }
+            #expect(await vault.unlock(password: "secret-12"))
+        }
+    }
+
+
+    @Test("Notes are stored encrypted, kept apart from cards and survive a lock")
+    func notes() async throws {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        let note = SecureNote(title: "Wallet", category: .recoveryKey, content: "apfel birne kirsche", updatedAt: Date(timeIntervalSince1970: 1_000))
+        try vault.save(note)
+        try vault.save(Card.visa)
+
+        let stored: Data = try manager.genericItems.fetchItem(key: note.id)
+        #expect(String(decoding: stored, as: UTF8.self).contains("apfel") == false)
+        #expect(vault.cards() == [Card.visa])
+
+        vault.lock()
+        #expect(vault.notes().isEmpty)
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(vault.notes() == [note])
+
+        vault.delete(itemID: note.id)
+        #expect(vault.notes().isEmpty)
+        #expect(vault.cards() == [Card.visa])
+    }
+
+    @Test("A note category from a newer version opens as a plain note")
+    func unknownCategory() throws {
+        let json = Data(#"{"id":"note.1","title":"T","category":"somethingNew","content":"C","comment":"","updatedAt":0}"#.utf8)
+
+        #expect(try JSONDecoder().decode(SecureNote.self, from: json).category == .note)
+    }
+
+    @Test("Unlocking a device whose sync setting has not arrived yet keeps the items in iCloud")
+    func staleSyncSettingDoesNotPullItemsOutOfICloud() async throws {
+        let first = Vault(storage: storage, iterations: 10, syncEnabled: { true })
+        _ = await first.createPassword("secret-12")
+        try first.save(Card.visa)
+        first.lock()
+
+        var syncSetting = false
+        let second = Vault(storage: storage, iterations: 10, syncEnabled: { syncSetting }, adoptSync: { syncSetting = true })
+        #expect(await second.unlock(password: "secret-12"))
+
+        #expect(syncSetting)
+        let synced: Data? = try? manager.genericItems.fetchItem(key: Card.visa.id, synchronize: true)
+        #expect(synced != nil)
+        #expect(second.cards() == [Card.visa])
+    }
+
+    @Test("Turning sync off moves the items to this device only")
+    func turningSyncOff() async throws {
+        var syncSetting = true
+        let vault = Vault(storage: storage, iterations: 10, syncEnabled: { syncSetting }, adoptSync: { syncSetting = true })
+        _ = await vault.createPassword("secret-12")
+        try vault.save(Card.visa)
+
+        syncSetting = false
+        vault.applySyncSetting()
+
+        let synced: Data? = try? manager.genericItems.fetchItem(key: Card.visa.id, synchronize: true)
+        #expect(synced == nil)
+        #expect(storage.hasSyncedRecords == false)
+        vault.lock()
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(syncSetting == false)
+        #expect(vault.cards() == [Card.visa])
+    }
+
+    @Test("A second device says that the existing password is wanted until it has been unlocked once")
+    func firstUnlockOnSecondDevice() async {
+        _ = await makeVault().createPassword("secret-12")
+
+        let defaults = freshDefaults()
+        let second = Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults)
+        #expect(second.state == .locked)
+        #expect(second.awaitsFirstUnlockHere)
+
+        #expect(await second.unlock(password: "secret-12"))
+        #expect(second.awaitsFirstUnlockHere == false)
+        #expect(Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults).awaitsFirstUnlockHere == false)
+    }
+
+    @Test("A vault that arrives during setup is asked for instead of a second password being created")
+    func vaultArrivesDuringSetup() async {
+        let second = Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: freshDefaults())
+        #expect(second.state == .setupRequired)
+        _ = await makeVault().createPassword("secret-12")
+
+        #expect(await second.createPassword("another-34") == false)
+        #expect(second.state == .locked)
+        #expect(storage.vaultRecords().count == 1)
+        #expect(await second.unlock(password: "secret-12"))
+    }
+}
