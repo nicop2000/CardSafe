@@ -35,10 +35,32 @@ enum Succession: Equatable {
     /// and nothing tells their handover from the genuine one.
     case contested
 
-    struct Successor: Equatable {
+    /// What identifies a key: its id together with its public signing key. The id alone names a record,
+    /// and a record can hold any key.
+    struct Successor: Codable, Equatable {
         let id: UUID
         let publicKey: Data
     }
+}
+
+/// A data key as a device holds it while unlocked.
+struct DataKey {
+    let id: UUID
+    let key: SymmetricKey
+    let identity: Succession.Successor
+
+    init(id: UUID, key: SymmetricKey) {
+        self.id = id
+        self.key = key
+        identity = .init(id: id, publicKey: VaultCrypto.publicKey(for: key))
+    }
+}
+
+/// The key a password was stretched to, with the salt and the rounds that lead to it again.
+struct PasswordKey: Sendable {
+    let salt: Data
+    let iterations: Int
+    let key: SymmetricKey
 }
 
 /// A replaced data key, sealed with the key that replaced it. Whoever holds the new key can still read
@@ -66,13 +88,29 @@ enum VaultCrypto {
         iterations: Int = defaultIterations,
         replaces: [UUID]? = nil,
         handovers: [Handover]? = nil) throws -> VaultKeyRecord {
-            let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
-            let wrappingKey = deriveKey(password: password, salt: salt, iterations: iterations)
+            try makeRecord(
+                id: id, wrappedWith: stretch(password, iterations: iterations), dataKey: dataKey, replaces: replaces, handovers: handovers)
+        }
+
+    /// The slow part of making a record. Everything after it is quick, so it can be done first
+    /// and the record written without a wait in between.
+    static func stretch(_ password: String, iterations: Int = defaultIterations) -> PasswordKey {
+        let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
+        return PasswordKey(salt: salt, iterations: iterations, key: deriveKey(password: password, salt: salt, iterations: iterations))
+    }
+
+    static func makeRecord(
+        id: UUID,
+        wrappedWith passwordKey: PasswordKey,
+        dataKey: SymmetricKey,
+        replaces: [UUID]? = nil,
+        handovers: [Handover]? = nil) throws -> VaultKeyRecord {
             let sealed = try AES.GCM.seal(
-                dataKey.withUnsafeBytes { Data($0) }, using: wrappingKey, authenticating: authenticatedData(id: id, replaces: replaces))
+                dataKey.withUnsafeBytes { Data($0) }, using: passwordKey.key, authenticating: authenticatedData(id: id, replaces: replaces))
             guard let wrappedKey = sealed.combined else { throw VaultError.sealingFailed }
             return VaultKeyRecord(
-                id: id, salt: salt, iterations: iterations, wrappedKey: wrappedKey, replaces: replaces, handovers: handovers)
+                id: id, salt: passwordKey.salt, iterations: passwordKey.iterations, wrappedKey: wrappedKey,
+                replaces: replaces, handovers: handovers)
         }
 
     /// The replaced keys are authenticated along with the id, but only the password can check that.
