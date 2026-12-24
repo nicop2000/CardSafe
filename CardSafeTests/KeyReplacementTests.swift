@@ -9,6 +9,26 @@ private final class ObservedStorage: KeychainAccessor {
     var failsStoring: (String) -> Bool = { _ in false }
     var afterStore: (String) -> Void = { _ in }
     var keepsKeyRecords = false
+    var cannotRead: (String) -> Bool = { _ in false }
+    /// Runs once, right after the vault has next read the key records: the place where another device's
+    /// writes land while this one is busy stretching a password.
+    var afterNextRead: (() -> Void)?
+
+    override func keyRecordData(itemKey: String) throws -> Data {
+        if cannotRead(itemKey) {
+            throw KeychainError.io
+        }
+        return try super.keyRecordData(itemKey: itemKey)
+    }
+
+    override func vaultRecords() -> [VaultKeyRecord] {
+        let records = super.vaultRecords()
+        if let afterNextRead {
+            self.afterNextRead = nil
+            afterNextRead()
+        }
+        return records
+    }
 
     override func store<T: Encodable>(_ item: T, key: String, sync: Bool) throws {
         if failsStoring(key) {
@@ -33,6 +53,90 @@ private final class ObservedStorage: KeychainAccessor {
     func resume() {
         failsStoring = { _ in false }
         keepsKeyRecords = false
+    }
+}
+
+/// Whoever holds an excluded device. They have the password and the data key from before the replacement,
+/// they read, copy, write and delete every keychain item whenever they like, and they work out
+/// whatever follows from all of that.
+private struct Holder {
+    typealias Copy = [String: Data]
+
+    let manager: KeychainManager
+    let password: String
+    let keyID: UUID
+    let key: SymmetricKey
+
+    func copyOfEverything() -> Copy {
+        var copy: Copy = [:]
+        for itemKey in manager.genericItems.allKeys() {
+            copy[itemKey] = try? manager.genericItems.fetchItem(key: itemKey)
+        }
+        return copy
+    }
+
+    func put(_ copy: Copy) throws {
+        for (itemKey, data) in copy {
+            try manager.genericItems.saveItem(item: data, key: itemKey, synchronize: false)
+        }
+    }
+
+    func replaceEverything(with copy: Copy) throws {
+        for itemKey in manager.genericItems.allKeys() {
+            try manager.genericItems.deleteItem(key: itemKey)
+        }
+        try put(copy)
+    }
+
+    func delete(recordOf id: UUID) throws {
+        try manager.genericItems.deleteItem(key: "vaultKey." + id.uuidString)
+    }
+
+    /// Key records as they are stored, without asking whether anything about them holds.
+    var records: [VaultKeyRecord] {
+        copyOfEverything().filter { $0.key.hasPrefix("vaultKey.") }.values
+            .compactMap { try? JSONDecoder().decode(VaultKeyRecord.self, from: $0) }
+    }
+
+    func write(_ record: VaultKeyRecord) throws {
+        try put(["vaultKey." + record.id.uuidString: try JSONEncoder().encode(record)])
+    }
+
+    /// The handover away from their own key. It is as good as a genuine one: they hold what signs it.
+    func handover(to id: UUID, _ newKey: SymmetricKey) throws -> Handover {
+        try VaultCrypto.makeHandover(from: keyID, key: key, to: id, key: newKey)
+    }
+
+    /// Every handover away from a key they do not hold that their material allows for: signed with each key
+    /// they have, with whatever the stored handovers give away used as a key, and with stored signatures reused.
+    func handovers(from other: UUID, to id: UUID, _ newKey: SymmetricKey) throws -> [Handover] {
+        let stored = records.flatMap { $0.handovers ?? [] }
+        let exposed = stored.flatMap { [$0.successor, $0.signature, Data($0.signature.prefix(32))] }
+        let signers = [key, newKey] + exposed.map { SymmetricKey(data: $0) }
+        var forged = try signers.map { try VaultCrypto.makeHandover(from: other, key: $0, to: id, key: newKey) }
+        for handover in stored {
+            forged.append(Handover(from: other, to: id, successor: VaultCrypto.publicKey(for: newKey), signature: handover.signature))
+            forged.append(Handover(from: other, to: id, successor: handover.successor, signature: handover.signature))
+        }
+        return forged
+    }
+
+    /// A vault of their own under the password they know, made out to have taken over from the given keys.
+    func plantVault(
+        id: UUID = UUID(), key: SymmetricKey = SymmetricKey(size: .bits256),
+        replacing replaced: [UUID], handovers: (UUID, SymmetricKey) throws -> [Handover]) throws -> (id: UUID, key: SymmetricKey) {
+        let stored = records.flatMap { $0.handovers ?? [] }
+        try write(try VaultCrypto.makeRecord(
+            id: id, password: password, dataKey: key, iterations: 10, replaces: replaced, handovers: stored + (try handovers(id, key))))
+        return (id, key)
+    }
+
+    /// Takes handovers out of every stored record. Nothing in a record protects them.
+    func removeHandovers(where isRemoved: (Handover) -> Bool = { _ in true }) throws {
+        for var record in records {
+            record.handovers?.removeAll(where: isRemoved)
+            try write(record)
+        }
     }
 }
 
@@ -99,6 +203,10 @@ final class KeyReplacementTests {
 
     private var note: SecureNote {
         SecureNote(id: "note.1", title: "Wallet", category: .recoveryKey, content: "apfel birne", updatedAt: Date(timeIntervalSince1970: 1_000))
+    }
+
+    private func holder(_ keyID: UUID, _ key: SymmetricKey) -> Holder {
+        Holder(manager: manager, password: "secret-12", keyID: keyID, key: key)
     }
 
     private func itemKeys(_ prefix: String) -> [String] {
@@ -206,7 +314,7 @@ final class KeyReplacementTests {
         #expect(cards(readableWith: oldID, oldKey).isEmpty)
     }
 
-    @Test("A replaced key is accepted for thirty days and then deleted")
+    @Test("A replaced key is accepted for thirty days and no longer")
     func retiredKeyExpires() async throws {
         let (phone, oldID, oldKey) = try await makePhone()
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
@@ -217,14 +325,30 @@ final class KeyReplacementTests {
         phone.lock()
         #expect(await phone.unlock(password: "secret-34"))
         #expect(Set(phone.cards()) == [Card.visa, Card.amex])
-        #expect(itemKeys("retiredKey.").count == 1)
 
         clock += 2 * day
         try storage.save(card: Card.discover, sync: false, keyID: oldID, key: oldKey)
         phone.lock()
         #expect(await phone.unlock(password: "secret-34"))
         #expect(Set(phone.cards()) == [Card.visa, Card.amex])
-        #expect(itemKeys("retiredKey.").isEmpty)
+        #expect(cards(readableWith: oldID, oldKey) == [Card.discover])
+    }
+
+    @Test("A device whose clock runs ahead does not take the replaced key away from the others")
+    func clockAheadKeepsTheRetiredKey() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        try storage.save(card: Card.amex, sync: false, keyID: oldID, key: oldKey)
+
+        clock += 31 * day
+        let ahead = makeVault("Mac")
+        #expect(await ahead.unlock(password: "secret-34"))
+        #expect(ahead.cards() == [Card.visa])
+
+        clock -= 31 * day
+        phone.lock()
+        #expect(await phone.unlock(password: "secret-34"))
+        #expect(Set(phone.cards()) == [Card.visa, Card.amex])
     }
 
     @Test("A retired key whose date was moved forward is not accepted")
@@ -326,56 +450,182 @@ final class KeyReplacementTests {
 
     // MARK: - Forged records
 
-    @Test("A record that only claims to replace the current key changes nothing")
-    func forgedReplacement() async throws {
-        let (phone, keyID, _) = try await makePhone()
-        let forgedKey = SymmetricKey(size: .bits256)
-        let forgedID = UUID()
-        let forged = try VaultCrypto.makeRecord(
-            id: forgedID, password: "attacker", dataKey: forgedKey, iterations: 10, replaces: [keyID],
-            handovers: [try VaultCrypto.makeHandover(from: keyID, key: forgedKey, to: forgedID, key: forgedKey)])
-        try storage.save(record: forged, sync: false)
+    @Test("Whoever holds the replaced key cannot lead a device that has seen the replacement to a vault of their own")
+    func holderCannotContinuePastTheNewKey() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let macDefaults = makeDefaults()
+        let mac = await joined("Mac", defaults: macDefaults)
+        mac.lock()
+        let tabletDefaults = makeDefaults()
+        let tablet = await joined("Tablet", defaults: tabletDefaults)
+        let before = holder.copyOfEverything()
+
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        let newID = try #require(storage.vaultRecords().first?.id)
+        // The tablet learns of it while open and never hears the new password, the Mac opens the new vault once.
+        tablet.checkAccess()
+        #expect(tablet.passwordChangedElsewhere)
+        #expect(await makeVault("Mac", defaults: macDefaults).unlock(password: "secret-34"))
+
+        try holder.put(before.filter { $0.key.hasPrefix("vaultKey.") })
+        let planted = try holder.plantVault(replacing: [oldID, newID]) { id, key in
+            try holder.handovers(from: newID, to: id, key) + [try holder.handover(to: id, key)]
+        }
 
         phone.checkAccess()
         #expect(phone.state == .unlocked)
         try phone.save(Card.amex)
+        #expect(cards(readableWith: oldID, oldKey).isEmpty)
+        #expect(cards(readableWith: planted.id, planted.key).isEmpty)
         phone.lock()
-        #expect(await phone.unlock(password: "secret-12"))
-        #expect(phone.passwordChangedElsewhere == false)
-        phone.checkAccess()
-        #expect(phone.state == .unlocked)
-        #expect(Set(phone.cards()) == [Card.visa, Card.amex])
-    }
-
-    @Test("Whoever holds the replaced key cannot pass a vault of their own off as the one that took over")
-    func forgedSuccessorUnderTheOldPassword() async throws {
-        let defaults = makeDefaults()
-        let (phone, oldID, oldKey) = try await makePhone(defaults: defaults)
-        let macDefaults = makeDefaults()
-        let mac = await joined("Mac", defaults: macDefaults)
-        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
-        mac.checkAccess()
-        #expect(mac.passwordChangedElsewhere)
-        let newID = try #require(storage.vaultRecords().first?.id)
-
-        let plantedID = UUID()
-        let plantedKey = SymmetricKey(size: .bits256)
-        let planted = try VaultCrypto.makeRecord(
-            id: plantedID, password: "secret-12", dataKey: plantedKey, iterations: 10, replaces: [newID, oldID],
-            handovers: [try VaultCrypto.makeHandover(from: newID, key: oldKey, to: plantedID, key: plantedKey),
-                        try VaultCrypto.makeHandover(from: oldID, key: oldKey, to: plantedID, key: plantedKey)])
-        try storage.save(record: planted, sync: false)
-
-        phone.checkAccess()
-        #expect(phone.state == .unlocked)
-        phone.lock()
-        for device in [makeVault("Phone", defaults: defaults), makeVault("Mac", defaults: macDefaults)] {
+        for defaults in [macDefaults, tabletDefaults] {
+            let device = makeVault("Relaunched", defaults: defaults)
             #expect(await device.unlock(password: "secret-12") == false)
             #expect(device.state == .locked)
+            #expect(device.passwordChangedElsewhere == false)
+            #expect(device.foundDifferentVault)
+            #expect(throws: VaultError.self) { try device.save(Card.discover) }
+            #expect(await device.unlock(password: "secret-34"))
+            #expect(Set(device.cards()) == [Card.visa, Card.amex])
+            #expect(storage.vaultRecords().contains { $0.id == newID })
+            try device.save(Card.discover)
+            #expect(cards(readableWith: oldID, oldKey).isEmpty)
+            #expect(cards(readableWith: planted.id, planted.key).isEmpty)
+            device.delete(itemID: Card.discover.id)
         }
-        #expect(await phone.unlock(password: "secret-34"))
-        #expect(phone.cards() == [Card.visa])
+
+        try holder.delete(recordOf: newID)
+        for defaults in [macDefaults, tabletDefaults] {
+            let device = makeVault("Relaunched", defaults: defaults)
+            #expect(await device.unlock(password: "secret-12") == false)
+            #expect(await device.unlock(password: "secret-34") == false)
+            #expect(throws: VaultError.self) { try device.save(Card.discover) }
+        }
     }
+
+    @Test("Two keys that both claim to have taken over are not chosen between without the user", arguments: [false, true])
+    func twoSuccessorsAtFirstSight(oldRecordIsPutBack: Bool) async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let macDefaults = makeDefaults()
+        let mac = await joined("Mac", defaults: macDefaults)
+        mac.lock()
+        let before = holder.copyOfEverything()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+
+        if oldRecordIsPutBack {
+            try holder.put(before.filter { $0.key.hasPrefix("vaultKey.") })
+        }
+        let planted = try holder.plantVault(replacing: [oldID]) { id, key in [try holder.handover(to: id, key)] }
+
+        let relaunched = makeVault("Mac", defaults: macDefaults)
+        for password in ["secret-12", "secret-34"] {
+            #expect(await relaunched.unlock(password: password) == false)
+            #expect(relaunched.state == .locked)
+            #expect(relaunched.foundDifferentVault)
+        }
+        // Taking the genuine handover away afterwards does not turn the other into the only one.
+        try holder.removeHandovers { $0.to != planted.id }
+        let again = makeVault("Mac", defaults: macDefaults)
+        #expect(await again.unlock(password: "secret-12") == false)
+        #expect(again.foundDifferentVault)
+        #expect(throws: VaultError.self) { try again.save(Card.amex) }
+
+        again.acceptDifferentVault()
+        #expect(await again.unlock(password: "secret-34"))
+        #expect(again.cards() == [Card.visa])
+        try again.save(Card.amex)
+        #expect(cards(readableWith: oldID, oldKey).isEmpty)
+        #expect(cards(readableWith: planted.id, planted.key).isEmpty)
+    }
+
+    @Test("A locked device that has seen the replacement does not return to the old vault when everything is put back")
+    func lockedDeviceDoesNotGoBack() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let macDefaults = makeDefaults()
+        let mac = await joined("Mac", defaults: macDefaults)
+        mac.lock()
+        let before = holder.copyOfEverything()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        mac.checkAccess()
+
+        try holder.replaceEverything(with: before)
+
+        let relaunched = makeVault("Mac", defaults: macDefaults)
+        #expect(await relaunched.unlock(password: "secret-12") == false)
+        #expect(relaunched.state == .locked)
+        #expect(relaunched.passwordChangedElsewhere)
+        #expect(throws: VaultError.self) { try relaunched.save(Card.amex) }
+    }
+
+    @Test("Face ID does not open the old key again when its record is put back and the handovers are taken out")
+    func biometricsDoNotGoBack() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let tabletDefaults = makeDefaults()
+        let tablet = await joined("Tablet", defaults: tabletDefaults)
+        let before = holder.copyOfEverything()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        tablet.checkAccess()
+        #expect(tablet.passwordChangedElsewhere)
+
+        try holder.put(before.filter { $0.key.hasPrefix("vaultKey.") })
+        try holder.removeHandovers()
+
+        let relaunched = makeVault("Tablet", defaults: tabletDefaults, biometricKeys: { [oldID: oldKey] })
+        #expect(await relaunched.unlockWithBiometrics(reason: "") == false)
+        #expect(relaunched.state == .locked)
+        #expect(throws: VaultError.self) { try relaunched.save(Card.amex) }
+        #expect(await relaunched.unlock(password: "secret-12") == false)
+        #expect(relaunched.state == .locked)
+    }
+
+    // MARK: - Replaced while a password is being stretched
+
+    @Test("A password that fitted when it was entered does not open keys that were replaced in the meantime")
+    func replacedDuringUnlock() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let macDefaults = makeDefaults()
+        let mac = await joined("Mac", defaults: macDefaults)
+        mac.lock()
+        let before = holder.copyOfEverything()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        let after = holder.copyOfEverything()
+        try holder.replaceEverything(with: before)
+
+        let relaunched = makeVault("Mac", defaults: macDefaults)
+        storage.afterNextRead = { try? holder.replaceEverything(with: after) }
+        #expect(await relaunched.unlock(password: "secret-12") == false)
+        #expect(relaunched.state == .locked)
+        #expect(throws: VaultError.self) { try relaunched.save(Card.amex) }
+        #expect(await relaunched.unlock(password: "secret-34"))
+        #expect(relaunched.cards() == [Card.visa])
+    }
+
+    @Test("A password change does not bring back the record of a key that was replaced in the meantime")
+    func replacedDuringPasswordChange() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let mac = await joined("Mac")
+        let before = holder.copyOfEverything()
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        let after = holder.copyOfEverything()
+        try holder.replaceEverything(with: before)
+
+        storage.afterNextRead = { try? holder.replaceEverything(with: after) }
+        #expect(await mac.changePassword(to: "secret-56") == false)
+
+        #expect(storage.vaultRecords().contains { $0.id == oldID } == false)
+        #expect(mac.state == .locked)
+        #expect(mac.passwordChangedElsewhere)
+        #expect(await mac.unlock(password: "secret-56") == false)
+        #expect(await mac.unlock(password: "secret-34"))
+    }
+
+    // MARK: - Records in the way
 
     @Test("A record that carries the known key's id but another key is not taken for the known vault")
     func sameIdWithAnotherKey() async throws {
@@ -447,6 +697,49 @@ final class KeyReplacementTests {
 
         #expect(phone.state == .locked)
         #expect(phone.passwordChangedElsewhere == false)
+    }
+
+    @Test("Key records that cannot be read are not taken for a deleted vault")
+    func unreadableRecordsAreNotAMissingVault() async throws {
+        let (phone, keyID, _) = try await makePhone()
+        let other = try VaultCrypto.makeRecord(password: "other-pass", dataKey: SymmetricKey(size: .bits256), iterations: 10)
+        try storage.save(record: other, sync: false)
+        storage.cannotRead = { $0 == "vaultKey." + other.id.uuidString }
+        try manager.genericItems.deleteItem(key: "vaultKey." + keyID.uuidString)
+
+        phone.checkAccess()
+        #expect(phone.state == .unlocked)
+        #expect(makeVault("Laptop").state == .locked)
+
+        storage.cannotRead = { _ in false }
+        phone.checkAccess()
+        #expect(phone.state == .locked)
+        #expect(phone.passwordChangedElsewhere == false)
+    }
+
+    // MARK: - Two keys under one password
+
+    @Test("When the record of the key in use is gone, new entries go to a key that still has one")
+    func writeKeyNeedsARecord() async throws {
+        let (phone, keyID, key) = try await makePhone()
+        let otherKey = SymmetricKey(size: .bits256)
+        let other = try VaultCrypto.makeRecord(password: "secret-12", dataKey: otherKey, iterations: 10)
+        try storage.save(record: other, sync: false)
+        phone.lock()
+        #expect(await phone.unlock(password: "secret-12"))
+        let keys = [(keyID, key), (other.id, otherKey)].sorted { $0.0.uuidString < $1.0.uuidString }
+        let (inUse, remaining) = (keys[0], keys[1])
+        try phone.save(Card.amex)
+        #expect(cards(readableWith: inUse.0, inUse.1).contains(Card.amex))
+
+        try manager.genericItems.deleteItem(key: "vaultKey." + inUse.0.uuidString)
+        try phone.save(Card.discover)
+
+        #expect(phone.state == .unlocked)
+        #expect(cards(readableWith: remaining.0, remaining.1).contains(Card.discover))
+        #expect(cards(readableWith: inUse.0, inUse.1).contains(Card.discover) == false)
+        phone.lock()
+        #expect(await phone.unlock(password: "secret-12"))
     }
 
     // MARK: - Face ID

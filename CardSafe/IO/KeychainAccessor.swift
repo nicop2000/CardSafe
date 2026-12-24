@@ -63,26 +63,64 @@ class KeychainAccessor {
     /// A record that sits under another key's name is left out: a copy of a real record's id written
     /// under a made-up name would otherwise stand in for the real one.
     func vaultRecords() -> [VaultKeyRecord] {
-        itemKeys(of: .keyRecord).compactMap { key in
-            guard let data: Data = try? items.fetchItem(key: key),
-                  let record = try? JSONDecoder().decode(VaultKeyRecord.self, from: data),
-                  VaultItemKind.keyRecord.key(for: record.id) == key else {
-                return nil
-            }
-            return record
+        let records: [VaultKeyRecord] = itemKeys(of: .keyRecord).compactMap { key in
+            guard let data = try? keyRecordData(itemKey: key) else { return nil }
+            return record(from: data, itemKey: key)
         }
+        return records.sorted { $0.id.uuidString < $1.id.uuidString }
+    }
+
+    func keyRecordData(itemKey: String) throws -> Data {
+        try items.fetchItem(key: itemKey)
+    }
+
+    private func record(from data: Data, itemKey: String) -> VaultKeyRecord? {
+        guard let record = try? JSONDecoder().decode(VaultKeyRecord.self, from: data),
+              VaultItemKind.keyRecord.key(for: record.id) == itemKey else {
+            return nil
+        }
+        return record
     }
 
     /// Whether the key record is stored. Nil when the keychain could not be read, which says nothing either way.
     func hasRecord(id: UUID) -> Bool? {
         do {
-            let _: Data = try items.fetchItem(key: VaultItemKind.keyRecord.key(for: id))
+            _ = try keyRecordData(itemKey: VaultItemKind.keyRecord.key(for: id))
             return true
         } catch KeychainError.itemNotFound {
             return false
         } catch {
             return nil
         }
+    }
+
+    enum StoredVault {
+        case present
+        case absent
+        /// Items with a key record's name are there and could not be read. They may well be a vault.
+        case unreadable
+    }
+
+    var storedVault: StoredVault {
+        var unreadable = false
+        for key in itemKeys(of: .keyRecord) {
+            do {
+                if record(from: try keyRecordData(itemKey: key), itemKey: key) != nil {
+                    return .present
+                }
+            } catch KeychainError.itemNotFound {
+            } catch {
+                unreadable = true
+            }
+        }
+        if legacyPasswordHash()?.isEmpty == false {
+            return .present
+        }
+        return unreadable ? .unreadable : .absent
+    }
+
+    var hasPassword: Bool {
+        storedVault != .absent
     }
 
     /// True when a key record lives in iCloud, which only happens while sync is turned on on some device.
@@ -105,6 +143,7 @@ class KeychainAccessor {
 
     // Entries sealed with a replaced key are taken over for this long and no longer. Without an end,
     // whoever holds the replaced key could keep adding entries to the vault for good.
+    // What a device saves that stays offline for longer than this is skipped, which is accepted.
     static let retiredKeyLifetime: TimeInterval = 30 * 24 * 3600
 
     func save(retired: RetiredKey, sync: Bool) throws {
@@ -112,7 +151,8 @@ class KeychainAccessor {
     }
 
     /// The replaced keys that the given keys lead to, each through the key that replaced it.
-    /// Those whose time is over are deleted on the way, together with the keys only they lead to.
+    /// Those whose time is over are left out, together with the keys only they lead to. Their items stay:
+    /// a device whose clock runs ahead would otherwise take them away from every other device.
     func retiredKeys(under current: [UUID: SymmetricKey], now: Date) -> [UUID: SymmetricKey] {
         let stored: [RetiredKey] = itemKeys(of: .retiredKey).compactMap { key in
             guard let data: Data = try? items.fetchItem(key: key),
@@ -130,9 +170,7 @@ class KeychainAccessor {
                 guard let key = VaultCrypto.open(retired, with: sealer.key) else { continue }
                 reached.insert(retired.keyID)
                 let isExpired = sealer.isExpired || now.timeIntervalSince(retired.retiredAt) >= Self.retiredKeyLifetime
-                if isExpired {
-                    try? items.deleteItem(key: VaultItemKind.retiredKey.key(for: retired.keyID))
-                } else {
+                if !isExpired {
                     usable[retired.keyID] = key
                 }
                 sealers.append((retired.keyID, key, isExpired))
@@ -165,10 +203,6 @@ class KeychainAccessor {
 
     func deleteLegacyPasswordHash() {
         try? items.deleteItem(key: Self.legacyPasswordKey)
-    }
-
-    var hasPassword: Bool {
-        !vaultRecords().isEmpty || legacyPasswordHash()?.isEmpty == false
     }
 
     // MARK: - Cards

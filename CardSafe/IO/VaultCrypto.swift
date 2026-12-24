@@ -15,14 +15,30 @@ struct VaultKeyRecord: Codable, Equatable {
     var handovers: [Handover]? = nil
 }
 
-/// One replacement of a key by another, made with the replaced key. A device that holds that key,
-/// or remembers its handover key, can check the step without knowing the new password, and nobody
-/// who lacks the replaced key can make one. Each step unlocks the check of the next.
+/// One replacement of a key by another, signed with the replaced key. Checking it takes only the public half
+/// of that key, which a device may keep while locked and which signs nothing. Whoever holds a replaced key
+/// can sign further handovers away from it, but none away from the key that replaced it.
 struct Handover: Codable, Equatable {
     let from: UUID
     let to: UUID
-    /// The handover key of `to`, sealed with the handover key of `from`.
-    let sealed: Data
+    /// The public signing key of `to`, against which the next handover is checked.
+    let successor: Data
+    let signature: Data
+}
+
+/// What the handovers say became of a key.
+enum Succession: Equatable {
+    case none
+    /// The keys that took over one after the other, the newest last, each with its public signing key.
+    case line([Successor])
+    /// More than one key was signed in as the next. Whoever holds a replaced key can do that,
+    /// and nothing tells their handover from the genuine one.
+    case contested
+
+    struct Successor: Equatable {
+        let id: UUID
+        let publicKey: Data
+    }
 }
 
 /// A replaced data key, sealed with the key that replaced it. Whoever holds the new key can still read
@@ -61,7 +77,8 @@ enum VaultCrypto {
 
     /// The replaced keys are authenticated along with the id, but only the password can check that.
     /// To everybody else `replaces` is a claim anyone with access to the keychain could have written,
-    /// which is why a device without the password goes by the handovers instead.
+    /// which is why a device without the password goes by the handovers instead. Those are left out here:
+    /// they carry their own signatures.
     private static func authenticatedData(id: UUID, replaces: [UUID]?) -> Data {
         Data(([id] + (replaces ?? [])).map(\.uuidString).joined().utf8)
     }
@@ -86,41 +103,52 @@ enum VaultCrypto {
 
     // MARK: - Replaced keys
 
-    /// What stands for a data key wherever a handover is made or checked. It cannot be turned back into the data key,
-    /// so a device may keep it to recognize its vault while locked.
-    static func handoverKey(for key: SymmetricKey) -> SymmetricKey {
-        HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data("CardSafe handover".utf8), outputByteCount: 32)
+    private static func signingKey(for key: SymmetricKey) -> Curve25519.Signing.PrivateKey {
+        let seed = HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data("CardSafe handover signing".utf8), outputByteCount: 32)
+        // Any 32 bytes are a valid seed.
+        return try! Curve25519.Signing.PrivateKey(rawRepresentation: seed.withUnsafeBytes { Data($0) })
+    }
+
+    /// What stands for a data key wherever a handover is checked. It neither signs nor leads back to the data key.
+    static func publicKey(for key: SymmetricKey) -> Data {
+        signingKey(for: key).publicKey.rawRepresentation
     }
 
     static func makeHandover(from old: UUID, key oldKey: SymmetricKey, to new: UUID, key newKey: SymmetricKey) throws -> Handover {
-        let sealed = try AES.GCM.seal(
-            handoverKey(for: newKey).withUnsafeBytes { Data($0) }, using: handoverKey(for: oldKey),
-            authenticating: handoverData(from: old, to: new))
-        guard let combined = sealed.combined else { throw VaultError.sealingFailed }
-        return Handover(from: old, to: new, sealed: combined)
+        let successor = publicKey(for: newKey)
+        let signature = try signingKey(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor))
+        return Handover(from: old, to: new, successor: successor, signature: signature)
     }
 
-    /// The keys that took over from the given one, step by step, each with its handover key.
-    /// Empty when no genuine handover starts at it.
-    static func successors(of id: UUID, handoverKey: SymmetricKey, in handovers: [Handover]) -> [UUID: SymmetricKey] {
-        var found: [UUID: SymmetricKey] = [:]
-        var open = [(id: id, key: handoverKey)]
-        while let step = open.popLast() {
-            for handover in handovers where handover.from == step.id && handover.to != id && found[handover.to] == nil {
-                guard let box = try? AES.GCM.SealedBox(combined: handover.sealed),
-                      let next = try? AES.GCM.open(
-                        box, using: step.key, authenticating: handoverData(from: handover.from, to: handover.to)) else {
-                    continue
+    static func succession(of id: UUID, publicKey: Data, in handovers: [Handover]) -> Succession {
+        var line: [Succession.Successor] = []
+        var seen: Set<UUID> = [id]
+        var last = Succession.Successor(id: id, publicKey: publicKey)
+        while true {
+            var next: [Succession.Successor] = []
+            for handover in handovers where handover.from == last.id && isGenuine(handover, signedBy: last.publicKey) {
+                let successor = Succession.Successor(id: handover.to, publicKey: handover.successor)
+                if !next.contains(successor) {
+                    next.append(successor)
                 }
-                found[handover.to] = SymmetricKey(data: next)
-                open.append((handover.to, SymmetricKey(data: next)))
             }
+            guard next.count <= 1 else { return .contested }
+            guard let successor = next.first, seen.insert(successor.id).inserted else {
+                return line.isEmpty ? .none : .line(line)
+            }
+            line.append(successor)
+            last = successor
         }
-        return found
     }
 
-    private static func handoverData(from old: UUID, to new: UUID) -> Data {
-        Data(("handover" + old.uuidString + new.uuidString).utf8)
+    private static func isGenuine(_ handover: Handover, signedBy publicKey: Data) -> Bool {
+        guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: publicKey) else { return false }
+        return key.isValidSignature(
+            handover.signature, for: handoverData(from: handover.from, to: handover.to, successor: handover.successor))
+    }
+
+    private static func handoverData(from old: UUID, to new: UUID, successor: Data) -> Data {
+        Data(("handover" + old.uuidString + new.uuidString).utf8) + successor
     }
 
     static func retire(_ key: SymmetricKey, id: UUID, at date: Date, sealedBy: UUID, sealer: SymmetricKey) throws -> RetiredKey {
