@@ -2,10 +2,41 @@ import CryptoKit
 import Foundation
 import KeychainManager
 
-/// Reads and writes the vault's keychain items: key records, encrypted cards and the legacy password hash.
+/// What a keychain item holds, told from its key. Cards have no prefix because they were there first.
+enum VaultItemKind: CaseIterable {
+    case card
+    case note
+    case keyRecord
+    case device
+    case revocation
+    case legacyPassword
+
+    init(key: String) {
+        self = key == KeychainAccessor.legacyPasswordKey
+            ? .legacyPassword
+            : Self.allCases.first { kind in kind.prefix.map(key.hasPrefix) ?? false } ?? .card
+    }
+
+    private var prefix: String? {
+        switch self {
+            case .card, .legacyPassword: nil
+            case .note: SecureNote.idPrefix
+            case .keyRecord: "vaultKey."
+            case .device: "device."
+            case .revocation: "revoked."
+        }
+    }
+
+    /// The keychain key of the key record, device record or revocation that belongs to `id`.
+    func key(for id: UUID) -> String {
+        (prefix ?? "") + id.uuidString
+    }
+}
+
+/// Reads and writes the vault's keychain items: key records, encrypted cards, notes and device records,
+/// revocations and the legacy password hash.
 class KeychainAccessor {
     static let legacyPasswordKey = "lockPassword"
-    static let recordKeyPrefix = "vaultKey."
 
     private let keychainManager: KeychainManager
     let biometricKeys: BiometricKeyStore
@@ -21,32 +52,55 @@ class KeychainAccessor {
 
     private var items: GenericItemsManager { keychainManager.genericItems }
 
-    private func isCardKey(_ key: String) -> Bool {
-        key != Self.legacyPasswordKey && !key.hasPrefix(Self.recordKeyPrefix) && !key.hasPrefix(SecureNote.idPrefix)
+    private func itemKeys(of kind: VaultItemKind) -> [String] {
+        items.allKeys().filter { VaultItemKind(key: $0) == kind }
     }
 
     // MARK: - Key records
 
     func vaultRecords() -> [VaultKeyRecord] {
-        items.allKeys()
-            .filter { $0.hasPrefix(Self.recordKeyPrefix) }
-            .compactMap { key in
-                guard let data: Data = try? items.fetchItem(key: key) else { return nil }
-                return try? JSONDecoder().decode(VaultKeyRecord.self, from: data)
-            }
+        itemKeys(of: .keyRecord).compactMap { key in
+            guard let data: Data = try? items.fetchItem(key: key) else { return nil }
+            return try? JSONDecoder().decode(VaultKeyRecord.self, from: data)
+        }
     }
 
     /// True when a key record lives in iCloud, which only happens while sync is turned on on some device.
     var hasSyncedRecords: Bool {
-        items.allKeys().contains { key in
-            guard key.hasPrefix(Self.recordKeyPrefix) else { return false }
+        itemKeys(of: .keyRecord).contains { key in
             let synced: Data? = try? items.fetchItem(key: key, synchronize: true)
             return synced != nil
         }
     }
 
     func save(record: VaultKeyRecord, sync: Bool) throws {
-        try store(try JSONEncoder().encode(record), key: Self.recordKeyPrefix + record.id.uuidString, sync: sync)
+        try store(try JSONEncoder().encode(record), key: VaultItemKind.keyRecord.key(for: record.id), sync: sync)
+    }
+
+    func deleteRecord(id: UUID) {
+        try? items.deleteItem(key: VaultItemKind.keyRecord.key(for: id))
+    }
+
+    /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key.
+    /// False when an item could not be written, in which case the retired keys are still needed.
+    func reseal(from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool) -> Bool {
+        var movedAll = true
+        for itemID in items.allKeys() where [.card, .note, .device].contains(VaultItemKind(key: itemID)) {
+            guard let data: Data = try? items.fetchItem(key: itemID),
+                  let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
+                  let oldKey = retired[encrypted.keyID],
+                  // An item its own key cannot open is unreadable either way and must not hold the rotation up.
+                  let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else {
+                continue
+            }
+            do {
+                try store(try JSONEncoder().encode(moved), key: itemID, sync: sync)
+            } catch {
+                print("Could not move item \(itemID) to the new key: \(error)")
+                movedAll = false
+            }
+        }
+        return movedAll
     }
 
     func legacyPasswordHash() -> String? {
@@ -67,7 +121,7 @@ class KeychainAccessor {
     /// so the migration also covers cards that arrive later from a device that has not updated yet.
     func getAllCards(keys: [UUID: SymmetricKey], newCardsKeyID: UUID, sync: Bool) -> [Card] {
         var cards: [Card] = []
-        for cardID in items.allKeys().filter(isCardKey) {
+        for cardID in itemKeys(of: .card) {
             guard let data: Data = try? items.fetchItem(key: cardID) else { continue }
             if let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data) {
                 guard let key = keys[encrypted.keyID],
@@ -97,7 +151,7 @@ class KeychainAccessor {
     // MARK: - Notes
 
     func getAllNotes(keys: [UUID: SymmetricKey]) -> [SecureNote] {
-        items.allKeys().filter { $0.hasPrefix(SecureNote.idPrefix) }.compactMap { noteID in
+        itemKeys(of: .note).compactMap { noteID in
             guard let data: Data = try? items.fetchItem(key: noteID),
                   let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
                   let key = keys[encrypted.keyID] else {
@@ -122,13 +176,50 @@ class KeychainAccessor {
         }
     }
 
+    // MARK: - Devices
+
+    func deviceRecords(keys: [UUID: SymmetricKey]) -> [DeviceRecord] {
+        itemKeys(of: .device).compactMap { itemID in
+            guard let data: Data = try? items.fetchItem(key: itemID),
+                  let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
+                  let key = keys[encrypted.keyID],
+                  let record: DeviceRecord = try? VaultCrypto.open(encrypted, id: itemID, key: key),
+                  VaultItemKind.device.key(for: record.id) == itemID else {
+                return nil
+            }
+            return record
+        }
+    }
+
+    func save(device: DeviceRecord, sync: Bool, keyID: UUID, key: SymmetricKey) throws {
+        let itemID = VaultItemKind.device.key(for: device.id)
+        let encrypted = try VaultCrypto.seal(device, id: itemID, keyID: keyID, key: key)
+        try store(try JSONEncoder().encode(encrypted), key: itemID, sync: sync)
+    }
+
+    func deleteDevice(id: UUID) {
+        try? items.deleteItem(key: VaultItemKind.device.key(for: id))
+    }
+
+    /// Revocations are not encrypted: the excluded device has to read its own while locked,
+    /// and after a key rotation it no longer has a key that fits.
+    func revoke(deviceID: UUID, at date: Date, sync: Bool) throws {
+        let revocation = DeviceRevocation(deviceID: deviceID, revokedAt: date)
+        try store(try JSONEncoder().encode(revocation), key: VaultItemKind.revocation.key(for: deviceID), sync: sync)
+    }
+
+    func isRevoked(deviceID: UUID) -> Bool {
+        let stored: Data? = try? items.fetchItem(key: VaultItemKind.revocation.key(for: deviceID))
+        return stored != nil
+    }
+
     // MARK: - Sync
 
     /// Makes every stored item match the sync setting: one copy per item, either in iCloud or on this device only.
     func setSync(_ sync: Bool) {
         for key in items.allKeys() {
             do {
-                if key == Self.legacyPasswordKey {
+                if VaultItemKind(key: key) == .legacyPassword {
                     try move(String.self, key: key, toSync: sync)
                 } else {
                     try move(Data.self, key: key, toSync: sync)
