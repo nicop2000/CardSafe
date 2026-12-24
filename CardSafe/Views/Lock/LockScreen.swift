@@ -70,16 +70,20 @@ struct LockScreen: View {
                     Text("Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein.")
                 }
             }
-            Button("Passwort vergessen?") {
-                showPasswordForgotten = true
-            }
-            .font(.footnote.weight(.medium))
-            .tint(.accentInk)
-            .accessibilityIdentifier("lock.forgotPassword")
-            .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
-                Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
-            } message: {
-                Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+            // Resetting deletes the entries on every device and asks for no more than this device's code.
+            // An excluded device must not be able to do that.
+            if vault.state != .excluded {
+                Button("Passwort vergessen?") {
+                    showPasswordForgotten = true
+                }
+                .font(.footnote.weight(.medium))
+                .tint(.accentInk)
+                .accessibilityIdentifier("lock.forgotPassword")
+                .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
+                    Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
+                } message: {
+                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                }
             }
         }
         .animation(.smooth(duration: 0.25), value: moment)

@@ -15,6 +15,7 @@ struct ExcludeDeviceView: View {
 
     let device: DeviceRecord
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var settingsAccessor: SettingsAccessor
     @EnvironmentObject private var vault: Vault
     @State private var path: [Step]
     @State private var entry = NewPassword()
@@ -29,6 +30,17 @@ struct ExcludeDeviceView: View {
     }
 
     var body: some View {
+        // The exclusion travels through iCloud like everything else. Without sync it would never arrive.
+        if settingsAccessor.globalSyncIndicator {
+            flow
+        } else {
+            NavigationStack {
+                syncNeeded.toolbar { closeButton }
+            }
+        }
+    }
+
+    private var flow: some View {
         NavigationStack(path: $path) {
             choices
                 .toolbar { closeButton }
@@ -70,6 +82,17 @@ struct ExcludeDeviceView: View {
     }
 
     // MARK: - Steps
+
+    private var syncNeeded: some View {
+        GuardianPage {
+            GuardianSpeech(mood: .worried, size: 104, line: "So erreiche ich das Gerät nicht.")
+            PageTitle(title: "„\(device.name)“ ausschließen", message: "Um dieses Gerät auszuschließen, schalte zuerst die Synchronisierung ein. Sonst kommt der Ausschluss dort nie an.")
+            MainActionButton(title: "Fertig") {
+                dismiss()
+            }
+            .accessibilityIdentifier("exclude.syncNeeded")
+        }
+    }
 
     private var choices: some View {
         GuardianPage {

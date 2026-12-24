@@ -481,9 +481,29 @@ final class CardSafeUITests: XCTestCase {
         unlock(app)
         XCTAssertTrue(app.staticTexts["lock.excludedHint"].waitForExistence(timeout: 20))
         XCTAssertFalse(app.buttons["list.add"].exists)
+        XCTAssertFalse(app.buttons["lock.forgotPassword"].exists, "An excluded device must not be able to delete the entries of the others")
 
         unlock(app)
         XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testVaultSetUpAnewElsewhereOpensOnlyAfterConfirming() {
+        let app = launchUnlocked(arguments: ["--other-device-replaces-vault", password])
+        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 30))
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.differentVaultHint"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["list.add"].exists)
+
+        SimulatorBiometrics.enroll()
+        app.buttons["lock.adoptVault"].tap()
+        app.buttons["Ja, übernehmen"].tap()
+        allowFaceIDIfAsked()
+        sleep(2)
+        SimulatorBiometrics.matchFace()
+        XCTAssertTrue(app.staticTexts["lock.differentVaultHint"].waitForNonExistence(timeout: 10))
+        unlock(app)
+        XCTAssertTrue(app.buttons["list.addFirst"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -504,6 +524,11 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.acknowledge"].waitForExistence(timeout: 20))
         app.buttons["home.acknowledge"].tap()
         app.buttons["list.settings"].tap()
+        app.buttons["devices.other"].tap()
+        XCTAssertTrue(app.staticTexts["device.syncNeeded"].waitForExistence(timeout: 5), "Without sync the exclusion would never reach the device")
+        XCTAssertFalse(app.buttons["device.exclude"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        turnOnSync(in: app)
         app.buttons["devices.other"].tap()
         app.buttons["device.exclude"].tap()
         app.buttons["exclude.mine"].tap()
@@ -527,6 +552,13 @@ final class CardSafeUITests: XCTestCase {
         let app = launchUnlocked(arguments: ["--other-device-joins", password])
         XCTAssertTrue(app.buttons["home.unknownDevice"].waitForExistence(timeout: 20))
         addCard(number: "4242424242424242", in: app)
+        app.buttons["home.unknownDevice"].tap()
+        XCTAssertTrue(app.buttons["exclude.syncNeeded"].waitForExistence(timeout: 5), "Without sync the exclusion would never reach the device")
+        XCTAssertFalse(app.secureTextFields["setup.password"].exists)
+        app.buttons["exclude.syncNeeded"].tap()
+        app.buttons["list.settings"].tap()
+        turnOnSync(in: app)
+        app.buttons["settings.close"].tap()
         app.buttons["home.unknownDevice"].tap()
 
         type(password, into: app.secureTextFields["setup.password"])
@@ -614,6 +646,15 @@ final class CardSafeUITests: XCTestCase {
         allowFaceIDIfAsked()
         sleep(2)
         SimulatorBiometrics.matchFace()
+    }
+
+    @MainActor
+    private func turnOnSync(in app: XCUIApplication) {
+        let toggle = app.switches["settings.sync"]
+        if !toggle.waitForExistence(timeout: 3) {
+            app.swipeUp()
+        }
+        toggle.switches.firstMatch.tap()
     }
 
     @MainActor

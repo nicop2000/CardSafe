@@ -46,6 +46,7 @@ struct DeviceDetailView: View {
     let isThisDevice: Bool
     let onChange: () -> Void
 
+    @EnvironmentObject private var settingsAccessor: SettingsAccessor
     @EnvironmentObject private var vault: Vault
     @State private var name: String
     @State private var isExcluding = false
@@ -98,13 +99,23 @@ struct DeviceDetailView: View {
                 }
             }
             if !isThisDevice {
-                Section {
-                    Button("Gerät ausschließen", role: .destructive) {
-                        isExcluding = true
+                // The exclusion travels through iCloud like everything else. Without sync it would never arrive.
+                if settingsAccessor.globalSyncIndicator {
+                    Section {
+                        Button("Gerät ausschließen", role: .destructive) {
+                            isExcluding = true
+                        }
+                        .accessibilityIdentifier("device.exclude")
+                    } footer: {
+                        Text("Für ein Gerät, das du nicht mehr benutzt oder nicht kennst.")
                     }
-                    .accessibilityIdentifier("device.exclude")
-                } footer: {
-                    Text("Für ein Gerät, das du nicht mehr benutzt oder nicht kennst.")
+                } else {
+                    Section {
+                        Text("Um dieses Gerät auszuschließen, schalte zuerst die Synchronisierung ein. Sonst kommt der Ausschluss dort nie an.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("device.syncNeeded")
+                    }
                 }
             }
         }

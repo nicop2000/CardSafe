@@ -3534,6 +3534,22 @@
         }
       }
     },
+    "So erreiche ich das Gerät nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can’t reach the device this way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así no llego al dispositivo."
+          }
+        }
+      }
+    },
     "So erscheint dieses Gerät auch auf deinen anderen Geräten." : {
       "localizations" : {
         "en" : {
@@ -3738,6 +3754,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizar con iCloud"
+          }
+        }
+      }
+    },
+    "Um dieses Gerät auszuschließen, schalte zuerst die Synchronisierung ein. Sonst kommt der Ausschluss dort nie an." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To remove this device, turn on sync first. Otherwise the removal never gets there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para excluir este dispositivo, activa primero la sincronización. Si no, la exclusión nunca llegará allí."
           }
         }
       }
