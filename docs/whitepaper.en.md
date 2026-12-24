@@ -1,6 +1,6 @@
 # CardSafe security white paper
 
-This paper describes CardSafe 0.2.0 at commit `1be986d`, December 2026. A German version is in [whitepaper.de.md](whitepaper.de.md).
+This paper describes CardSafe 0.2.0 at commit `d3e5e92`, December 2026. A German version is in [whitepaper.de.md](whitepaper.de.md).
 
 ## Summary
 
@@ -68,7 +68,7 @@ CardSafe seals card data, notes and device names. Whoever reads the keychain ite
 
 ### Keychain settings
 
-The items use the accessibility class `whenUnlocked`. The system releases them only while the device is unlocked, and they move to a new device through encrypted backups [12]. Backups are therefore one way to obtain the ciphertext. iOS lets only apps from the same developer share keychain items [11]. CardSafe's only external dependency is the package KeychainManager 3.3.0, which wraps the keychain calls.
+The items use the accessibility class `whenUnlocked`. The system releases them only while the device is unlocked, and they move to a new device through encrypted backups [12]. Backups are therefore one way to obtain the ciphertext. iOS lets only apps from the same developer share keychain items [11]. CardSafe's only external dependency is the package KeychainManager 3.4.0, which wraps the keychain calls, including those for the copy behind Face ID or Touch ID.
 
 ## Unlocking
 

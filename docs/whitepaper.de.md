@@ -1,6 +1,6 @@
 # CardSafe: Whitepaper zur Sicherheit
 
-Dieses Papier beschreibt CardSafe 0.2.0 im Stand des Commits `1be986d` vom Dezember 2026. Die englische Fassung steht in [whitepaper.en.md](whitepaper.en.md).
+Dieses Papier beschreibt CardSafe 0.2.0 im Stand des Commits `d3e5e92` vom Dezember 2026. Die englische Fassung steht in [whitepaper.en.md](whitepaper.en.md).
 
 ## Zusammenfassung
 
@@ -68,7 +68,7 @@ CardSafe versiegelt Kartendaten, Notizen und Gerätenamen. Wer die Daten im Schl
 
 ### Einstellungen im Schlüsselbund
 
-Die Daten haben die Zugriffsklasse `whenUnlocked`. Das System gibt sie nur bei entsperrtem Gerät heraus, und über verschlüsselte Backups ziehen sie auf ein neues Gerät um [12]. Ein Backup ist deshalb ein möglicher Weg zu den Chiffraten. Daten im Schlüsselbund können sich unter iOS nur Apps desselben Entwicklers teilen [11]. Die einzige externe Abhängigkeit von CardSafe ist das Paket KeychainManager 3.3.0, das die Aufrufe des Schlüsselbunds kapselt.
+Die Daten haben die Zugriffsklasse `whenUnlocked`. Das System gibt sie nur bei entsperrtem Gerät heraus, und über verschlüsselte Backups ziehen sie auf ein neues Gerät um [12]. Ein Backup ist deshalb ein möglicher Weg zu den Chiffraten. Daten im Schlüsselbund können sich unter iOS nur Apps desselben Entwicklers teilen [11]. Die einzige externe Abhängigkeit von CardSafe ist das Paket KeychainManager 3.4.0, das die Aufrufe des Schlüsselbunds kapselt, auch die für die Kopie hinter Face ID oder Touch ID.
 
 ## Entsperren
 
