@@ -1129,6 +1129,17 @@ final class KeyReplacementTests {
         #expect(tablet.cards() == [Card.visa])
     }
 
+    @Test("Face ID on a device that has not pinned a key yet asks for the password without claiming it was replaced")
+    func biometricsWithoutAPin() async throws {
+        let (_, keyID, key) = try await makePhone()
+        let tablet = makeVault("Tablet", biometricKey: { DataKey(id: keyID, key: key) })
+
+        #expect(await tablet.unlockWithBiometrics(reason: "") == false)
+        #expect(tablet.state == .locked)
+        #expect(tablet.passwordChangedElsewhere == false)
+        #expect(await tablet.unlock(password: "secret-12"))
+    }
+
     // MARK: - What the caller is told
 
     @Test("Excluding reports whether the password was already replaced when the device could not be taken off the list")

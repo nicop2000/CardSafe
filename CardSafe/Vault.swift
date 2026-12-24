@@ -243,7 +243,9 @@ final class Vault: ObservableObject {
 
     private func standing(of key: DataKey, in records: [VaultKeyRecord]) -> Standing {
         followHandovers(in: records)
-        guard let pin, !pin.isContested, pin.key == key.identity else { return .replaced }
+        // A device that has no pin yet has to be shown the password once. Nothing was replaced for it.
+        guard let pin else { return .orphaned }
+        guard !pin.isContested, pin.key == key.identity else { return .replaced }
         if records.contains(where: { $0.id == key.id }) {
             return .valid
         }
@@ -448,9 +450,9 @@ final class Vault: ObservableObject {
         var isContested = false
     }
 
-    /// Set in five places and nowhere else: by a vault made on this device, by the first password that opens
+    /// Set in six places and nowhere else: by a vault made on this device, by the first password that opens
     /// a vault here, by handovers that lead away from it, by this device replacing its key, and, to nothing,
-    /// by the user accepting a different vault. Nothing sets it to whatever key happens to be at hand.
+    /// by the user accepting a different vault or resetting the app. Nothing sets it to whatever key happens to be at hand.
     private var pin: Pin? {
         get { defaults.data(forKey: Self.pinnedKeyKey).flatMap { try? JSONDecoder().decode(Pin.self, from: $0) } }
         set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.pinnedKeyKey) }
