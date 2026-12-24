@@ -15,7 +15,7 @@ struct PasswordSetupView: View {
     @FocusState private var focus: NewPasswordFields.Field?
 
     var body: some View {
-        GuardianPage {
+        GuardianPage(alignment: .top) {
             GuardianSpeech(
                 mood: focus == nil ? .watching : .shy, size: 96,
                 line: focus == nil ? "Denk dir etwas aus, das nur du kennst." : "Ich halte mir die Augen zu. Versprochen."

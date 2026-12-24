@@ -28,9 +28,11 @@ struct GuardianBackdrop: View {
     }
 }
 
-/// A scrolling page whose content is centred while it is shorter than the screen.
+/// A scrolling page. Pages with input fields align to the top: centred content jumps when the keyboard
+/// comes or goes, and a tap meant for a button lands beside it.
 struct GuardianPage<Content: View>: View {
     var spacing: CGFloat = 20
+    var alignment: Alignment = .center
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -42,7 +44,7 @@ struct GuardianPage<Content: View>: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
                 .frame(maxWidth: 480)
-                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: alignment)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)

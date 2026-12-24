@@ -74,7 +74,7 @@ struct SetupFinishedView: View {
     @State private var suggestedName = ""
 
     var body: some View {
-        GuardianPage {
+        GuardianPage(alignment: .top) {
             GuardianSpeech(mood: .happy, size: 110, line: "Geschafft! Ab jetzt passe ich hier auf.")
             VStack(alignment: .leading, spacing: 10) {
                 Text("Wie heißt dieses Gerät?")

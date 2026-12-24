@@ -20,7 +20,7 @@ struct LockScreen: View {
     }
 
     var body: some View {
-        GuardianPage {
+        GuardianPage(alignment: .top) {
             GuardianSpeech(mood: moment.mood, size: 132, line: moment.line)
                 .modifier(Shake(progress: reduceMotion ? 0 : CGFloat(rejections)))
             VStack(spacing: 10) {
