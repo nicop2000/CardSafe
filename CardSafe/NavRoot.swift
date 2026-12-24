@@ -203,15 +203,15 @@ struct NavRoot: View {
     @ViewBuilder
     private var overview: some View {
         let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices)
-        if !isEmpty || status != .allSafe {
+        if !isEmpty || status != .allQuiet {
             HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device in
                 sheet = .excludeUnknown(device)
             }
         }
         if isEmpty {
-            EmptyHomeSection(showsGuardian: status == .allSafe, onAddCard: addCard, onAddNote: addNote)
+            EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
         }
-        if devices.count == 1, status == .allSafe, !settingsAccessor.addDeviceHintDismissed {
+        if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
             AddDeviceHint {
                 sheet = .addDevice
                 settingsAccessor.addDeviceHintDismissed = true

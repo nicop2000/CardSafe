@@ -350,18 +350,18 @@
         }
       }
     },
-    "Alles sicher" : {
+    "Alles ruhig" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All safe"
+            "value" : "All quiet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo a salvo"
+            "value" : "Todo tranquilo"
           }
         }
       }
@@ -846,18 +846,18 @@
         }
       }
     },
-    "Das Gerät sperrt sich, sobald es wieder online ist." : {
+    "Das Gerät sollte sich sperren, sobald es wieder online ist." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device locks as soon as it is back online."
+            "value" : "The device should lock as soon as it is back online."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El dispositivo se bloquea en cuanto vuelva a tener conexión."
+            "value" : "El dispositivo debería bloquearse en cuanto vuelva a tener conexión."
           }
         }
       }
@@ -1118,6 +1118,22 @@
         }
       }
     },
+    "Die Liste zeigt die Geräte, auf denen das App-Passwort eingegeben wurde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list shows the devices on which the app password was entered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista muestra los dispositivos en los que se ha introducido la contraseña de la app."
+          }
+        }
+      }
+    },
     "Die Notiz konnte nicht gespeichert werden" : {
       "localizations" : {
         "en" : {
@@ -1278,18 +1294,18 @@
         }
       }
     },
-    "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Danach kann dieses Gerät nichts mehr öffnen." : {
+    "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Was du ab dann speicherst oder änderst, kann dieses Gerät nicht mehr lesen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You set a new password, and all entries get a new key. After that this device can’t open anything."
+            "value" : "You set a new password, and all entries get a new key. This device can no longer read what you save or change from then on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estableces una contraseña nueva y todas las entradas reciben una clave nueva. Después, este dispositivo ya no podrá abrir nada."
+            "value" : "Estableces una contraseña nueva y todas las entradas reciben una clave nueva. Lo que guardes o cambies a partir de entonces, este dispositivo ya no podrá leerlo."
           }
         }
       }
@@ -1338,22 +1354,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otro dispositivo ha quitado este de CardSafe. Para que vuelva, introduce la contraseña actual. Si se estableció una nueva, solo sirve la nueva."
-          }
-        }
-      }
-    },
-    "Ein Gerät erscheint hier, sobald dort das App-Passwort eingegeben wurde." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A device appears here once the app password has been entered on it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo aparece aquí en cuanto se introduce en él la contraseña de la app."
           }
         }
       }
@@ -3054,18 +3054,18 @@
         }
       }
     },
-    "Neues Schloss, neuer Schlüssel. Hier kommt es nicht mehr rein." : {
+    "Neues Schloss, neuer Schlüssel. Was ab jetzt dazukommt, kann es nicht mehr lesen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New lock, new key. It can’t get in here anymore."
+            "value" : "New lock, new key. It can’t read what is added from now on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerradura nueva, clave nueva. Aquí ya no entra."
+            "value" : "Cerradura nueva, clave nueva. Lo que se añada a partir de ahora ya no podrá leerlo."
           }
         }
       }
@@ -3934,18 +3934,18 @@
         }
       }
     },
-    "Wir tauschen Passwort und Schlüssel aus. Danach öffnet es nichts mehr." : {
+    "Wir tauschen Passwort und Schlüssel aus. Was du ab dann speicherst oder änderst, kann es nicht mehr lesen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We replace password and key. After that it can’t open anything."
+            "value" : "We replace password and key. It can no longer read what you save or change from then on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiamos la contraseña y la clave. Después ya no podrá abrir nada."
+            "value" : "Cambiamos la contraseña y la clave. Lo que guardes o cambies a partir de entonces ya no podrá leerlo."
           }
         }
       }

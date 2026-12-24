@@ -107,7 +107,7 @@ struct ExcludeDeviceView: View {
                 .accessibilityIdentifier("exclude.mine")
                 NavigationLink(value: Step.confirm(.unknown)) {
                     ChoiceLabel(title: "Ich kenne dieses Gerät nicht",
-                                message: "Wir tauschen Passwort und Schlüssel aus. Danach öffnet es nichts mehr.",
+                                message: "Wir tauschen Passwort und Schlüssel aus. Was du ab dann speicherst oder änderst, kann es nicht mehr lesen.",
                                 systemImage: "exclamationmark.shield")
                 }
                 .accessibilityIdentifier("exclude.unknown")
@@ -121,7 +121,7 @@ struct ExcludeDeviceView: View {
             GuardianSpeech(mood: .watching, size: 104, line: "Alles klar, ich nehme es von der Liste.")
             PageTitle(title: "„\(device.name)“ ausschließen")
             VStack(alignment: .leading, spacing: 14) {
-                consequence("lock", "Das Gerät sperrt sich, sobald es wieder online ist.")
+                consequence("lock", "Das Gerät sollte sich sperren, sobald es wieder online ist.")
                 consequence("key", "Mit deinem Passwort kommt es jederzeit zurück.")
                 consequence("checkmark.circle", "Auf deinen anderen Geräten ändert sich nichts.")
             }
@@ -146,7 +146,7 @@ struct ExcludeDeviceView: View {
             PageTitle(title: "„\(device.name)“ ausschließen",
                       message: "Jemand kennt dein App-Passwort und hat Zugriff auf deinen Apple-Account.")
             VStack(alignment: .leading, spacing: 14) {
-                consequence("key", "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Danach kann dieses Gerät nichts mehr öffnen.")
+                consequence("key", "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Was du ab dann speicherst oder änderst, kann dieses Gerät nicht mehr lesen.")
                 consequence("laptopcomputer.and.iphone", "Auf deinen anderen Geräten gibst du einmal das neue Passwort ein.")
                 consequence("eye", "Was dort schon zu sehen war, kann ich nicht zurückholen.")
             }
@@ -160,7 +160,7 @@ struct ExcludeDeviceView: View {
 
     private func done(_ choice: ExclusionChoice) -> some View {
         GuardianPage {
-            GuardianSpeech(mood: .happy, size: 130, line: choice == .mine ? "Erledigt. Es steht nicht mehr auf der Liste." : "Neues Schloss, neuer Schlüssel. Hier kommt es nicht mehr rein.")
+            GuardianSpeech(mood: .happy, size: 130, line: choice == .mine ? "Erledigt. Es steht nicht mehr auf der Liste." : "Neues Schloss, neuer Schlüssel. Was ab jetzt dazukommt, kann es nicht mehr lesen.")
             PageTitle(title: "„\(device.name)“ ist ausgeschlossen")
             if choice == .unknown {
                 VStack(alignment: .leading, spacing: 14) {

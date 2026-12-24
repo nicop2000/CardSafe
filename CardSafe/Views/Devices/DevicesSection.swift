@@ -27,7 +27,7 @@ struct DevicesSection: View {
             Label("Geräte", systemImage: "macbook.and.iphone")
         } footer: {
             if settingsAccessor.globalSyncIndicator {
-                Text("Ein Gerät erscheint hier, sobald dort das App-Passwort eingegeben wurde.")
+                Text("Die Liste zeigt die Geräte, auf denen das App-Passwort eingegeben wurde.")
             } else if devices.count > 1 {
                 Text("Die Synchronisierung ist aus. Die Liste wird deshalb nicht mehr aktualisiert.")
             } else {

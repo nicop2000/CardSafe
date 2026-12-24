@@ -3,10 +3,11 @@ import SwiftUI
 /// What Bo has to report on the overview.
 enum HomeStatus: Equatable {
     case newDevice(DeviceRecord)
-    case allSafe
+    /// No unknown device has shown up. It says nothing more than that.
+    case allQuiet
 
     init(unacknowledged: [DeviceRecord]) {
-        self = unacknowledged.first.map(HomeStatus.newDevice) ?? .allSafe
+        self = unacknowledged.first.map(HomeStatus.newDevice) ?? .allQuiet
     }
 }
 
@@ -21,8 +22,8 @@ struct HomeStatusSection: View {
     var body: some View {
         Section {
             switch status {
-                case .allSafe:
-                    row(.watching, title: "Alles sicher", text: Text("\(Text("\(entryCount) Einträge")) · \(Text("\(deviceCount) Geräte"))"))
+                case .allQuiet:
+                    row(.watching, title: "Alles ruhig", text: Text("\(Text("\(entryCount) Einträge")) · \(Text("\(deviceCount) Geräte"))"))
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("home.status")
                 case .newDevice(let device):
