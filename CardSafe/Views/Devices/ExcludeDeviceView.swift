@@ -20,7 +20,7 @@ struct ExcludeDeviceView: View {
     @State private var entry = NewPassword()
     @State private var problem: NewPassword.Problem?
     @State private var isWorking = false
-    @State private var hasFailed = false
+    @State private var failure: Vault.ExclusionResult?
     @FocusState private var focus: NewPasswordFields.Field?
 
     init(device: DeviceRecord, choice: ExclusionChoice? = nil) {
@@ -42,10 +42,17 @@ struct ExcludeDeviceView: View {
         }
         .interactiveDismissDisabled(isWorking)
         .newPasswordAlert($problem)
-        .alert("Das Gerät konnte nicht ausgeschlossen werden", isPresented: $hasFailed) {
+        .alert(
+            failure == .passwordReplacedOnly ? "Das Passwort ist ersetzt, das Gerät aber noch nicht ausgeschlossen" : "Das Gerät konnte nicht ausgeschlossen werden",
+            isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }), presenting: failure
+        ) { _ in
             Button("OK", role: .cancel) { }
-        } message: {
-            Text("Versuche es bitte noch einmal.")
+        } message: { failure in
+            if failure == .passwordReplacedOnly {
+                Text("Ab jetzt gilt nur dein neues Passwort. Schließe das Gerät noch einmal aus und wähle „Es ist meins, aber ausgedient“: Das nimmt es von der Liste, ohne das Passwort ein weiteres Mal zu ersetzen.")
+            } else {
+                Text("Es hat sich nichts geändert. Versuche es bitte noch einmal.")
+            }
         }
         .sensoryFeedback(.success, trigger: path) { _, new in
             if case .done = new.last { true } else { false }
@@ -186,10 +193,16 @@ struct ExcludeDeviceView: View {
         Task {
             defer { isWorking = false }
             guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass das Gerät ausgeschlossen werden soll")) else { return }
-            if await vault.exclude(deviceID: device.id, exclusion) {
-                path = [.done(choice)]
-            } else {
-                hasFailed = true
+            switch await vault.exclude(deviceID: device.id, exclusion) {
+                case .excluded:
+                    path = [.done(choice)]
+                case .nothingChanged:
+                    failure = .nothingChanged
+                case .passwordReplacedOnly:
+                    // The new password is in force, so asking for another one would be wrong. Only the list is left to do.
+                    entry = NewPassword()
+                    path = []
+                    failure = .passwordReplacedOnly
             }
         }
     }

@@ -206,6 +206,22 @@
         }
       }
     },
+    "Ab jetzt gilt nur dein neues Passwort. Schließe das Gerät noch einmal aus und wähle „Es ist meins, aber ausgedient“: Das nimmt es von der Liste, ohne das Passwort ein weiteres Mal zu ersetzen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From now on only your new password works. Remove the device once more and choose “It’s mine, but retired”: that takes it off the list without replacing the password again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora solo sirve tu contraseña nueva. Excluye el dispositivo otra vez y elige «Es mío, pero ya no lo uso»: así sale de la lista sin sustituir la contraseña de nuevo."
+          }
+        }
+      }
+    },
     "Abbrechen" : {
       "localizations" : {
         "en" : {
@@ -846,6 +862,22 @@
         }
       }
     },
+    "Das Passwort ist ersetzt, das Gerät aber noch nicht ausgeschlossen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password is replaced, but the device is not removed yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña está sustituida, pero el dispositivo aún no está excluido"
+          }
+        }
+      }
+    },
     "Das Passwort muss mindestens %lld Zeichen lang sein" : {
       "localizations" : {
         "en" : {
@@ -1450,6 +1482,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hay una contraseña nueva."
+          }
+        }
+      }
+    },
+    "Es hat sich nichts geändert. Versuche es bitte noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing has changed. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ha cambiado nada. Inténtalo de nuevo."
           }
         }
       }
@@ -3610,22 +3658,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versión %@"
-          }
-        }
-      }
-    },
-    "Versuche es bitte noch einmal." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inténtalo de nuevo."
           }
         }
       }

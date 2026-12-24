@@ -20,6 +20,13 @@ final class Vault: ObservableObject {
         case unknown(newPassword: String)
     }
 
+    enum ExclusionResult: Equatable {
+        case excluded
+        case nothingChanged
+        /// The password and the key are already replaced, but the device could not be taken off the list.
+        case passwordReplacedOnly
+    }
+
     nonisolated static let minimumPasswordLength = 8
 
     @Published private(set) var state: State
@@ -46,6 +53,7 @@ final class Vault: ObservableObject {
     private let defaults: UserDefaults
     private let describeDevice: @MainActor () -> DeviceDescription
     private let now: () -> Date
+    private let promptForBiometricKeys: (BiometricKeyStore, String) async -> [UUID: SymmetricKey]?
     private static let openedHereKey = "vaultOpenedOnThisDevice"
     private static let deviceIDKey = "vaultDeviceID"
     private static let deviceNameKey = "vaultDeviceName"
@@ -61,8 +69,12 @@ final class Vault: ObservableObject {
          uptime: @escaping () -> TimeInterval = { DeviceUptime.now },
          defaults: UserDefaults = .standard,
          device: @escaping @MainActor () -> DeviceDescription = { .current },
-         now: @escaping () -> Date = { .now }) {
+         now: @escaping () -> Date = { .now },
+         promptForBiometricKeys: @escaping (BiometricKeyStore, String) async -> [UUID: SymmetricKey]? = { store, reason in
+             await Task.detached { store.load(reason: reason) }.value
+         }) {
         self.storage = storage
+        self.promptForBiometricKeys = promptForBiometricKeys
         self.describeDevice = device
         self.now = now
         self.uptime = uptime
@@ -143,12 +155,13 @@ final class Vault: ObservableObject {
     func unlockWithBiometrics(reason: String) async -> Bool {
         checkAccess()
         let biometricKeys = storage.biometricKeys
-        guard state == .locked,
-              let unlocked = await Task.detached(operation: { biometricKeys.load(reason: reason) }).value,
-              !unlocked.isEmpty else {
+        guard state == .locked, let unlocked = await promptForBiometricKeys(biometricKeys, reason), !unlocked.isEmpty else {
             canUnlockWithBiometrics = biometricKeys.hasKeys
             return false
         }
+        // An exclusion can arrive while the prompt is on screen.
+        checkAccess()
+        guard state == .locked else { return false }
         guard !isSuperseded(Set(unlocked.keys)) else {
             forgetBiometricCopy()
             passwordChangedElsewhere = true
@@ -434,25 +447,27 @@ final class Vault: ObservableObject {
     /// Takes a device off the list and makes it ask for the password again.
     /// For a device that may be in somebody else's hands the password and the data key are replaced first:
     /// the device is only reported as excluded once what it knows has stopped working.
-    func exclude(deviceID: UUID, _ exclusion: Exclusion) async -> Bool {
-        guard state == .unlocked, deviceID != storedDeviceID else { return false }
+    func exclude(deviceID: UUID, _ exclusion: Exclusion) async -> ExclusionResult {
+        guard state == .unlocked, deviceID != storedDeviceID else { return .nothingChanged }
+        var passwordReplaced = false
         if case .unknown(let newPassword) = exclusion {
-            guard await beginRotation(newPassword: newPassword) else { return false }
+            guard await beginRotation(newPassword: newPassword) else { return .nothingChanged }
+            passwordReplaced = true
         }
         do {
             try storage.revoke(deviceID: deviceID, at: now(), sync: syncEnabled())
         } catch {
             print("Error excluding device: \(error)")
-            return false
+            return passwordReplaced ? .passwordReplacedOnly : .nothingChanged
         }
         storage.deleteDevice(id: deviceID)
         // The vault may have been locked while the new key was derived. The next open then finishes the rotation.
-        guard state == .unlocked else { return true }
+        guard state == .unlocked else { return .excluded }
         if finishRotation() {
             applyBiometricSetting()
         }
         refreshDevices()
-        return true
+        return .excluded
     }
 
     // MARK: - Cards

@@ -155,9 +155,9 @@ final class DeviceTests {
     func excludeIsRefused() async {
         let (phone, tablet) = await makePair()
 
-        #expect(await phone.exclude(deviceID: phone.thisDeviceID, .noLongerUsed) == false)
+        #expect(await phone.exclude(deviceID: phone.thisDeviceID, .noLongerUsed) == .nothingChanged)
         phone.lock()
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed) == false)
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed) == .nothingChanged)
 
         tablet.checkAccess()
         #expect(tablet.state == .unlocked)
@@ -170,7 +170,7 @@ final class DeviceTests {
         phone.acknowledge(tablet.thisDeviceID)
         let excludedID = tablet.thisDeviceID
 
-        #expect(await phone.exclude(deviceID: excludedID, .noLongerUsed))
+        #expect(await phone.exclude(deviceID: excludedID, .noLongerUsed) == .excluded)
         #expect(phone.devices().map(\.name) == ["Phone"])
         #expect(tablet.state == .unlocked)
 
@@ -195,7 +195,7 @@ final class DeviceTests {
     @Test("Renaming does not bring an excluded device back without the password")
     func renameWhileExcluded() async {
         let (phone, tablet) = await makePair()
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed) == .excluded)
 
         tablet.renameThisDevice("Back again")
 
@@ -211,7 +211,7 @@ final class DeviceTests {
         let tablet = makeVault("Tablet", defaults: defaults)
         _ = await tablet.unlock(password: "secret-12")
 
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed) == .excluded)
 
         #expect(makeVault("Tablet", defaults: defaults).state == .excluded)
     }
@@ -224,8 +224,8 @@ final class DeviceTests {
         try phone.save(note)
         let oldKeyIDs = Set(storage.vaultRecords().map(\.id))
 
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "1234567")) == false)
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "1234567")) == .nothingChanged)
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
         #expect(storage.vaultRecords().count == 1)
         #expect(oldKeyIDs.isDisjoint(with: storage.vaultRecords().map(\.id)))
@@ -255,7 +255,7 @@ final class DeviceTests {
         let record = try #require(storage.vaultRecords().first)
         let oldKey = try #require(VaultCrypto.unwrap(record, password: "secret-12"))
 
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
         #expect(storage.getAllCards(keys: [record.id: oldKey], newCardsKeyID: record.id, sync: false).isEmpty)
         #expect(storage.getAllNotes(keys: [record.id: oldKey]).isEmpty)
@@ -312,7 +312,7 @@ final class DeviceTests {
         #expect(mac.state == .unlocked)
         #expect(mac.passwordChangedElsewhere == false)
 
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
         mac.checkAccess()
         #expect(mac.state == .locked)
@@ -331,7 +331,7 @@ final class DeviceTests {
         let mac = makeVault("Mac", kind: .mac)
         _ = await mac.unlock(password: "secret-12")
         try phone.save(Card.visa)
-        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
         #expect(throws: VaultError.self) { try mac.save(Card.visa) }
 
@@ -370,7 +370,7 @@ final class DeviceTests {
         #expect(Set(phone.cards()) == [Card.visa, Card.mastercard])
         #expect(phone.devices().map(\.name) == ["Phone"])
 
-        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")))
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         phone.lock()
         #expect(await phone.unlock(password: "secret-34"))
         #expect(Set(phone.cards()) == [Card.visa, Card.mastercard])
