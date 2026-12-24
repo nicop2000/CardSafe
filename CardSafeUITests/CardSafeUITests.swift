@@ -18,6 +18,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testSetupRejectsMismatchedPasswords() {
         let app = launch(reset: true)
+        app.buttons["setup.new"].tap()
         type("Tisch-4821", into: app.secureTextFields["setup.password"])
         type("Tisch-9999", into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
@@ -31,6 +32,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testSetupShowsPasswordStrength() {
         let app = launch(reset: true)
+        app.buttons["setup.new"].tap()
         let field = app.secureTextFields["setup.password"]
         let strength = app.staticTexts["setup.strength"]
 
@@ -45,6 +47,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testWeakPasswordNeedsExplicitConsent() {
         let app = launch(reset: true)
+        app.buttons["setup.new"].tap()
         type("12345678", into: app.secureTextFields["setup.password"])
         type("12345678", into: app.secureTextFields["setup.confirm"])
         XCTAssertFalse(app.buttons["setup.save"].isEnabled)
@@ -52,23 +55,48 @@ final class CardSafeUITests: XCTestCase {
         app.buttons["setup.acceptWeak"].tap()
         app.buttons["setup.save"].tap()
 
-        XCTAssertTrue(app.buttons["list.addFirst"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["setup.finish"].waitForExistence(timeout: 5))
     }
 
     @MainActor
-    func testSetupExplainsHowToAddASecondDevice() {
+    func testWelcomeLeadsToBothWaysOfSettingUp() {
         let app = launch(reset: true)
         app.buttons["setup.otherDevice"].tap()
+        XCTAssertTrue(app.staticTexts["guide.searching"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
 
-        XCTAssertTrue(app.navigationBars["Weiteres Gerät einrichten"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Suche nach deinen Daten …"].exists)
-        app.buttons["guide.close"].tap()
+        app.buttons["setup.new"].tap()
         XCTAssertTrue(app.secureTextFields["setup.password"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testVaultOfAnotherDeviceIsFoundDuringSetup() {
+        let app = launch(reset: true, arguments: ["--other-device-creates-vault", password])
+        app.buttons["setup.otherDevice"].tap()
+
+        XCTAssertTrue(app.buttons["setup.foundContinue"].waitForExistence(timeout: 20))
+        app.buttons["setup.foundContinue"].tap()
+        XCTAssertTrue(app.staticTexts["lock.firstUnlockHint"].waitForExistence(timeout: 5))
+        unlock(app)
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDeviceNameFromSetupIsShownInSettings() {
+        let app = launch(reset: true)
+        createPassword(in: app)
+        replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
+        app.buttons["setup.finish"].tap()
+
+        app.buttons["list.settings"].tap()
+        XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["devices.this"].label.contains("Mein Testgerät"))
     }
 
     @MainActor
     func testSetupRejectsShortPassword() {
         let app = launch(reset: true)
+        app.buttons["setup.new"].tap()
         type("1234567", into: app.secureTextFields["setup.password"])
         type("1234567", into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
@@ -134,7 +162,7 @@ final class CardSafeUITests: XCTestCase {
         sleep(2)
         SimulatorBiometrics.matchFace()
 
-        XCTAssertTrue(app.secureTextFields["setup.password"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["setup.new"].waitForExistence(timeout: 10))
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
         XCTAssertFalse(cardRow(endingIn: "4242", in: app).exists)
@@ -351,7 +379,7 @@ final class CardSafeUITests: XCTestCase {
         sleep(2)
         SimulatorBiometrics.matchFace()
 
-        XCTAssertTrue(app.secureTextFields["setup.password"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["setup.new"].waitForExistence(timeout: 10))
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.addFirst"].waitForExistence(timeout: 5))
     }
@@ -374,10 +402,10 @@ final class CardSafeUITests: XCTestCase {
         let app = launchUnlocked()
         app.buttons["list.lock"].tap()
 
-        for _ in 1...5 {
+        for attempt in 1...5 {
             type("wrong", into: app.secureTextFields["lock.password"])
             app.buttons["lock.unlock"].tap()
-            XCTAssertTrue(app.staticTexts["lock.error"].exists || app.staticTexts["lock.lockout"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts[attempt < 5 ? "lock.error" : "lock.lockout"].waitForExistence(timeout: 5))
         }
 
         XCTAssertTrue(app.staticTexts["lock.lockout"].waitForExistence(timeout: 5))
@@ -387,6 +415,132 @@ final class CardSafeUITests: XCTestCase {
         app.terminate()
         let relaunched = launch(reset: false)
         XCTAssertTrue(relaunched.staticTexts["lock.lockout"].waitForExistence(timeout: 5))
+    }
+
+    // MARK: - Devices
+
+    @MainActor
+    func testRenameThisDevice() {
+        let app = launchUnlocked()
+        app.buttons["list.settings"].tap()
+        app.buttons["devices.this"].tap()
+        replaceText(in: app.textFields["device.name"], with: "Schreibtisch\n")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["devices.this"].label.contains("Schreibtisch"))
+    }
+
+    @MainActor
+    func testSettingsExplainHowToAddADevice() {
+        let app = launchUnlocked()
+        app.buttons["list.settings"].tap()
+        app.buttons["devices.add"].tap()
+
+        XCTAssertTrue(app.navigationBars["Gerät hinzufügen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Derselbe Apple-Account"].exists)
+        XCTAssertFalse(app.images["Erledigt"].exists)
+        app.switches["guide.sync"].switches.firstMatch.tap()
+        XCTAssertTrue(app.images["Erledigt"].waitForExistence(timeout: 5))
+        app.switches["guide.sync"].switches.firstMatch.tap()
+        XCTAssertTrue(app.images["Erledigt"].waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testAddDeviceHintStaysDismissed() {
+        let app = launchUnlocked()
+        XCTAssertTrue(app.buttons["home.addDevice"].waitForExistence(timeout: 5))
+        app.buttons["home.dismissHint"].tap()
+        XCTAssertTrue(app.buttons["home.addDevice"].waitForNonExistence(timeout: 5))
+
+        app.terminate()
+        let relaunched = launch(reset: false)
+        unlock(relaunched)
+        XCTAssertTrue(relaunched.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertFalse(relaunched.buttons["home.addDevice"].exists)
+    }
+
+    @MainActor
+    func testExcludedDeviceAsksForThePasswordAndComesBack() {
+        launchUnlocked().terminate()
+        let app = launch(reset: false, arguments: ["--other-device-excludes-this", password])
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.excludedHint"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["list.add"].exists)
+
+        unlock(app)
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testNewDeviceIsAcknowledged() {
+        let app = launchUnlocked(arguments: ["--other-device-joins", password])
+        XCTAssertTrue(app.buttons["home.acknowledge"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "iPad von Kim")).firstMatch.exists)
+        app.buttons["home.acknowledge"].tap()
+        XCTAssertTrue(app.buttons["home.acknowledge"].waitForNonExistence(timeout: 5))
+
+        app.buttons["list.settings"].tap()
+        XCTAssertTrue(app.buttons["devices.other"].waitForExistence(timeout: 5), "An acknowledged device stays on the list")
+    }
+
+    @MainActor
+    func testRetiredDeviceIsExcludedInSettings() {
+        let app = launchUnlocked(arguments: ["--other-device-joins", password])
+        XCTAssertTrue(app.buttons["home.acknowledge"].waitForExistence(timeout: 20))
+        app.buttons["home.acknowledge"].tap()
+        app.buttons["list.settings"].tap()
+        app.buttons["devices.other"].tap()
+        app.buttons["device.exclude"].tap()
+        app.buttons["exclude.mine"].tap()
+        tapAndConfirmWithFaceID(app.buttons["exclude.confirm"])
+
+        XCTAssertTrue(app.buttons["exclude.done"].waitForExistence(timeout: 10))
+        // The device list refreshes underneath and must not take the page with it.
+        sleep(6)
+        app.buttons["exclude.done"].tap()
+        XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["devices.other"].exists)
+        app.buttons["settings.close"].tap()
+        app.buttons["list.lock"].tap()
+
+        unlock(app)
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5), "The password stays the same")
+    }
+
+    @MainActor
+    func testUnknownDeviceIsExcludedWithANewPassword() {
+        let app = launchUnlocked(arguments: ["--other-device-joins", password])
+        XCTAssertTrue(app.buttons["home.unknownDevice"].waitForExistence(timeout: 20))
+        addCard(number: "4242424242424242", in: app)
+        app.buttons["home.unknownDevice"].tap()
+
+        type(password, into: app.secureTextFields["setup.password"])
+        type(password + "\n", into: app.secureTextFields["setup.confirm"])
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5), "The password the other device knows must not be kept")
+        app.alerts.buttons.firstMatch.tap()
+
+        replaceText(in: app.secureTextFields["setup.password"], with: "Lampe-5678")
+        replaceText(in: app.secureTextFields["setup.confirm"], with: "Lampe-5678")
+        SimulatorBiometrics.enroll()
+        app.secureTextFields["setup.confirm"].typeText("\n")
+        allowFaceIDIfAsked()
+        sleep(2)
+        SimulatorBiometrics.matchFace()
+        XCTAssertTrue(app.buttons["exclude.done"].waitForExistence(timeout: 10))
+        app.buttons["exclude.done"].tap()
+
+        XCTAssertTrue(app.buttons["home.unknownDevice"].waitForNonExistence(timeout: 5))
+        app.buttons["list.settings"].tap()
+        XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["devices.other"].exists)
+        app.buttons["settings.close"].tap()
+        app.buttons["list.lock"].tap()
+
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.error"].waitForExistence(timeout: 5), "The old password must no longer work")
+        unlock(app, with: "Lampe-5678")
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5))
     }
 
     // MARK: - Notes
@@ -461,9 +615,9 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(reset: Bool) -> XCUIApplication {
+    private func launch(reset: Bool, arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments
         if reset {
             app.launchArguments.append("--reset")
         }
@@ -472,8 +626,8 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launchUnlocked() -> XCUIApplication {
-        let app = launch(reset: true)
+    private func launchUnlocked(arguments: [String] = []) -> XCUIApplication {
+        let app = launch(reset: true, arguments: arguments)
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
         return app
@@ -481,13 +635,28 @@ final class CardSafeUITests: XCTestCase {
 
     @MainActor
     private func setUpPassword(in app: XCUIApplication) {
-        type(password, into: app.secureTextFields["setup.password"])
-        type(password, into: app.secureTextFields["setup.confirm"])
-        app.buttons["setup.save"].tap()
+        createPassword(in: app)
+        app.buttons["setup.finish"].tap()
     }
 
     @MainActor
-    private func unlock(_ app: XCUIApplication) {
+    private func createPassword(in app: XCUIApplication) {
+        app.buttons["setup.new"].tap()
+        type(password, into: app.secureTextFields["setup.password"])
+        type(password, into: app.secureTextFields["setup.confirm"])
+        app.buttons["setup.save"].tap()
+        XCTAssertTrue(app.buttons["setup.finish"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func replaceText(in field: XCUIElement, with text: String) {
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + text)
+    }
+
+    @MainActor
+    private func unlock(_ app: XCUIApplication, with password: String = "Tisch-4821") {
         type(password, into: app.secureTextFields["lock.password"])
         app.buttons["lock.unlock"].tap()
     }
