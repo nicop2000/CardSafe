@@ -1,0 +1,83 @@
+import Testing
+@testable import CardSafe
+
+@Suite("Screens around the vault")
+struct AppStageTests {
+    @Test("A new vault leads over the closing page, not straight to the entries")
+    func firstPassword() {
+        let stage = AppStage.setup(.newPassword).following(from: .setupRequired, to: .unlocked)
+        #expect(AppScreen(state: .unlocked, stage: stage) == .setupFinished)
+        #expect(AppScreen(state: .unlocked, stage: .open) == .content)
+    }
+
+    @Test("A vault that arrives during setup is announced before the lock screen", arguments: [SetupStep.welcome, .newPassword, .otherDevice])
+    func vaultArrives(step: SetupStep) {
+        let stage = AppStage.setup(step).following(from: .setupRequired, to: .locked)
+        #expect(AppScreen(state: .locked, stage: stage) == .vaultFound)
+    }
+
+    @Test("Without an unlocked vault no stage shows the entries",
+          arguments: [Vault.State.setupRequired, .locked, .excluded], [AppStage.open, .lockScreen, .setup(.newPassword)])
+    func entriesNeedAnUnlockedVault(state: Vault.State, stage: AppStage) {
+        #expect(AppScreen(state: state, stage: stage) != .content)
+    }
+
+    @Test("Locking and excluding lead to the lock screen from everywhere", arguments: [AppStage.open, .setup(.newPassword)])
+    func locking(stage: AppStage) {
+        for state in [Vault.State.locked, .excluded] {
+            let next = stage.following(from: .unlocked, to: state)
+            #expect(AppScreen(state: state, stage: next) == .lock)
+        }
+    }
+
+    @Test("Deleting everything starts over")
+    func wipe() {
+        #expect(AppStage.open.following(from: .unlocked, to: .setupRequired) == .setup(.welcome))
+        #expect(AppStage(launchingInto: .setupRequired) == .setup(.welcome))
+        #expect(AppStage(launchingInto: .locked) == .lockScreen)
+    }
+}
+
+@Suite("Lock screen")
+struct LockMomentTests {
+    private func mood(state: Vault.State = .locked, reason: LockReason = .routine, lockedOut: Bool = false,
+                      attempt: UnlockAttempt = .none, hasInput: Bool = false) -> GuardianMood {
+        LockMoment(state: state, reason: reason, isLockedOut: lockedOut, attempt: attempt, hasInput: hasInput).mood
+    }
+
+    @Test("Bo shows what is going on")
+    func moods() {
+        #expect(mood() == .asleep)
+        #expect(mood(hasInput: true) == .shy)
+        #expect(mood(attempt: .checking) == .shy)
+        #expect(mood(attempt: .rejected) == .worried)
+        #expect(mood(lockedOut: true, attempt: .rejected) == .alarmed)
+        #expect(mood(state: .unlocked, attempt: .checking, hasInput: true) == .happy)
+        #expect(mood(state: .excluded, reason: .excluded) == .worried)
+    }
+
+    @Test("Typing again after a wrong password clears the complaint")
+    func typingAfterRejection() {
+        #expect(mood(attempt: .rejected, hasInput: true) == .shy)
+    }
+}
+
+@Suite("New password")
+struct NewPasswordTests {
+    @Test("A weak password needs consent, and changing it takes the consent back")
+    func consent() {
+        var entry = NewPassword(password: "12345678", confirmation: "12345678")
+        #expect(!entry.isComplete)
+        entry.acceptsWeakness = true
+        #expect(entry.isComplete)
+        entry.password = "87654321"
+        #expect(!entry.acceptsWeakness)
+    }
+
+    @Test("Mismatched and short entries are named")
+    func problems() {
+        #expect(NewPassword(password: "Tisch-4821", confirmation: "Tisch-4822").problem == .mismatch)
+        #expect(NewPassword(password: "Tis-1", confirmation: "Tis-1").problem == .tooShort)
+        #expect(NewPassword(password: "Tisch-4821", confirmation: "Tisch-4821").problem == nil)
+    }
+}

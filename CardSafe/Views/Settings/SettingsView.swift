@@ -57,7 +57,9 @@ struct SettingsView: View {
             .navigationDestination(for: SecuredDestination.self) { destination in
                 switch destination {
                     case .setNewPassword:
-                        SetNewPasswordView(navPath: $navigationModel.path)
+                        PasswordSetupView(purpose: .change) {
+                            navigationModel.path.removeLast()
+                        }
                 }
             }
             .navigationTitle("Einstellungen")
@@ -81,19 +83,6 @@ struct SettingsView: View {
         }
     }
 }
-struct SetNewPasswordView: View {
-    @Binding var navPath: NavigationPath
-    @State private var changedPassword = false
-    var body: some View {
-        PasswordSetupView(passwordSet: $changedPassword, isSetUp: false)
-            .onChange(of: changedPassword) { _, changed in
-                if changed {
-                    navPath.removeLast()
-                }
-            }
-    }
-}
-
 #Preview {
     SettingsView()
 }

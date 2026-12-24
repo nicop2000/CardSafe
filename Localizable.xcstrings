@@ -4,8 +4,175 @@
     "" : {
       "shouldTranslate" : false
     },
+    "„%@“ ausschließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir «%@»"
+          }
+        }
+      }
+    },
+    "„%@“ ist ausgeschlossen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” has been removed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» ha sido excluido"
+          }
+        }
+      }
+    },
+    "„Passwörter & Schlüsselbund“ ist in den iCloud-Einstellungen aus. Das gilt für beide Geräte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Passwords & Keychain” is off in the iCloud settings. It has to be on for both devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Contraseñas y llavero» está desactivado en los ajustes de iCloud. Debe estar activado en ambos dispositivos."
+          }
+        }
+      }
+    },
     "/" : {
       "shouldTranslate" : false
+    },
+    "%@ · %@" : {
+      "shouldTranslate" : false
+    },
+    "%lld Einträge" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Eintrag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entry"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entries"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entradas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Geräte" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gerät"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Geräte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld device"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld devices"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dispositivo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dispositivos"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "2FA-Backup-Codes" : {
       "localizations" : {
@@ -71,6 +238,22 @@
         }
       }
     },
+    "Aktivität" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad"
+          }
+        }
+      }
+    },
     "Alle Daten löschen" : {
       "localizations" : {
         "en" : {
@@ -119,6 +302,22 @@
         }
       }
     },
+    "Alles klar, ich nehme es von der Liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All right, I’ll take it off the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale, lo quito de la lista."
+          }
+        }
+      }
+    },
     "Alles löschen" : {
       "localizations" : {
         "en" : {
@@ -131,6 +330,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar todo"
+          }
+        }
+      }
+    },
+    "Alles sicher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All safe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo a salvo"
           }
         }
       }
@@ -179,6 +394,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar"
+          }
+        }
+      }
+    },
+    "Auf „%@“ wurde dein Passwort eingegeben. Warst du das?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password was entered on “%@”. Was that you?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha introducido tu contraseña en «%@». ¿Has sido tú?"
+          }
+        }
+      }
+    },
+    "Auf deinen anderen Geräten ändert sich nichts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing changes on your other devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tus otros dispositivos no cambia nada."
+          }
+        }
+      }
+    },
+    "Auf deinen anderen Geräten gibst du einmal das neue Passwort ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the new password once on each of your other devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tus otros dispositivos introduces una vez la nueva contraseña."
+          }
+        }
+      }
+    },
+    "Auf einem anderen Gerät wurde das Passwort ersetzt. Gib hier das neue ein, das bisherige gilt nicht mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password was replaced on another device. Enter the new one here; the previous one no longer works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña se ha sustituido en otro dispositivo. Introduce aquí la nueva; la anterior ya no sirve."
+          }
+        }
+      }
+    },
+    "Auf einem der Geräte ist ein anderer Apple-Account angemeldet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One of the devices is signed in to a different Apple Account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de los dispositivos usa otra cuenta de Apple."
+          }
+        }
+      }
+    },
+    "Ausschließen und Passwort ersetzen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove and replace password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir y cambiar contraseña"
           }
         }
       }
@@ -279,6 +590,22 @@
         }
       }
     },
+    "Bestätige, dass das Gerät ausgeschlossen werden soll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that you want to remove this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que quieres excluir este dispositivo"
+          }
+        }
+      }
+    },
     "Bestätige, um den Eintrag zu bearbeiten" : {
       "localizations" : {
         "en" : {
@@ -311,6 +638,22 @@
         }
       }
     },
+    "Bisheriges Passwort eingeben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your existing password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce tu contraseña actual"
+          }
+        }
+      }
+    },
     "CardSafe" : {
       "localizations" : {
         "en" : {
@@ -323,6 +666,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CardSafe"
+          }
+        }
+      }
+    },
+    "CardSafe dort öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open CardSafe there"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre CardSafe allí"
+          }
+        }
+      }
+    },
+    "CardSafe läuft auch auf deinen anderen Geräten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe works on your other devices too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe también funciona en tus otros dispositivos"
           }
         }
       }
@@ -343,6 +718,70 @@
         }
       }
     },
+    "Da bist du ja!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There you are!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Aquí estás!"
+          }
+        }
+      }
+    },
+    "Danach steht das neue Gerät in deiner Geräteliste, und ich melde es dir in der Übersicht. Kennst du es nicht, kannst du es dort ausschließen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new device then appears in your device list, and I’ll tell you about it on the overview. If you don’t recognize it, you can remove it there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, el nuevo dispositivo aparece en tu lista y te aviso en la pantalla principal. Si no lo reconoces, puedes excluirlo allí."
+          }
+        }
+      }
+    },
+    "Dann tauschen wir jetzt das Schloss aus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then let’s change the lock right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entonces cambiamos la cerradura ahora mismo."
+          }
+        }
+      }
+    },
+    "Daran erkennst du es später in deiner Geräteliste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is how you’ll recognize it in your device list later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así lo reconocerás después en tu lista de dispositivos."
+          }
+        }
+      }
+    },
     "Das dauert meist weniger als eine Minute, manchmal aber auch einige Minuten." : {
       "localizations" : {
         "en" : {
@@ -355,6 +794,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suele tardar menos de un minuto, pero a veces unos minutos."
+          }
+        }
+      }
+    },
+    "Das Gerät konnte nicht ausgeschlossen werden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device could not be removed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido excluir el dispositivo"
+          }
+        }
+      }
+    },
+    "Das Gerät sperrt sich, sobald es wieder online ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device locks as soon as it is back online."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo se bloquea en cuanto vuelva a tener conexión."
+          }
+        }
+      }
+    },
+    "Das ist dein bisheriges Passwort. Wähle ein anderes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is your current password. Choose a different one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa es tu contraseña actual. Elige otra."
           }
         }
       }
@@ -375,6 +862,38 @@
         }
       }
     },
+    "Das solltest du jetzt noch tun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you should do next"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que deberías hacer ahora"
+          }
+        }
+      }
+    },
+    "Das war es nicht. Probier es noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That wasn’t it. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No era esa. Inténtalo otra vez."
+          }
+        }
+      }
+    },
     "Debitkarte" : {
       "localizations" : {
         "en" : {
@@ -391,18 +910,18 @@
         }
       }
     },
-    "Deine Daten sind geschützt – entsperre, um fortzufahren" : {
+    "Deine Einträge wandern verschlüsselt über iCloud. Ohne dein Passwort kann sie niemand lesen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your data is secured. Unlock to continue"
+            "value" : "Your entries travel through iCloud encrypted. Without your password nobody can read them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus datos están protegidos. Desbloquea para continuar."
+            "value" : "Tus entradas viajan cifradas por iCloud. Sin tu contraseña nadie puede leerlas."
           }
         }
       }
@@ -423,18 +942,34 @@
         }
       }
     },
-    "Deine Karten und Notizen werden verschlüsselt gespeichert." : {
+    "Deine Karten und Notizen, sicher verschlüsselt. Und ich passe auf sie auf." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your cards and notes are stored encrypted."
+            "value" : "Your cards and notes, safely encrypted. And I watch over them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus tarjetas y notas se guardan cifradas."
+            "value" : "Tus tarjetas y notas, cifradas y seguras. Y yo las vigilo."
+          }
+        }
+      }
+    },
+    "Denk dir etwas aus, das nur du kennst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Think of something only you know."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piensa en algo que solo sepas tú."
           }
         }
       }
@@ -451,6 +986,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La entrada también se elimina de iCloud si la sincronización está activada."
+          }
+        }
+      }
+    },
+    "Derselbe Apple-Account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same Apple Account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma cuenta de Apple"
           }
         }
       }
@@ -535,6 +1086,38 @@
         }
       }
     },
+    "Die Synchronisierung ist aus. Deshalb steht hier nur dieses Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is off. That is why only this device is listed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización está desactivada. Por eso aquí solo aparece este dispositivo."
+          }
+        }
+      }
+    },
+    "Die Synchronisierung ist aus. Die Liste wird deshalb nicht mehr aktualisiert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is off, so this list is no longer updated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización está desactivada, así que esta lista ya no se actualiza."
+          }
+        }
+      }
+    },
     "Diese Karte wirklich löschen?" : {
       "localizations" : {
         "en" : {
@@ -567,6 +1150,54 @@
         }
       }
     },
+    "Dieses Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        }
+      }
+    },
+    "Dieses Gerät ist bereit. Weiter geht es mit Schritt 2." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is ready. On to step 2."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo está listo. Seguimos con el paso 2."
+          }
+        }
+      }
+    },
+    "Dieses Gerät wurde ausgeschlossen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device was removed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ha sido excluido"
+          }
+        }
+      }
+    },
     "Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht." : {
       "localizations" : {
         "en" : {
@@ -583,18 +1214,18 @@
         }
       }
     },
-    "Du kannst die App auch mit biometrischen Merkmalen entsperren, wenn Dein Gerät dies unterstützt." : {
+    "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Danach kann dieses Gerät nichts mehr öffnen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can also unlock the app using biometrics if your device supports it."
+            "value" : "You set a new password, and all entries get a new key. After that this device can’t open anything."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También puedes desbloquear la app usando biometría si tu dispositivo lo soporta."
+            "value" : "Estableces una contraseña nueva y todas las entradas reciben una clave nueva. Después, este dispositivo ya no podrá abrir nada."
           }
         }
       }
@@ -627,6 +1258,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar"
+          }
+        }
+      }
+    },
+    "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device removed this one from CardSafe. To bring it back, enter the current password. If a new one was set in the process, only the new one works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo ha quitado este de CardSafe. Para que vuelva, introduce la contraseña actual. Si se estableció una nueva, solo sirve la nueva."
+          }
+        }
+      }
+    },
+    "Ein Gerät erscheint hier, sobald dort das App-Passwort eingegeben wurde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device appears here once the app password has been entered on it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo aparece aquí en cuanto se introduce en él la contraseña de la app."
+          }
+        }
+      }
+    },
+    "Ein neues Gerät ist dabei" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new device has joined"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay un dispositivo nuevo"
+          }
+        }
+      }
+    },
+    "Eines der Geräte ist offline." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One of the devices is offline."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de los dispositivos no tiene conexión."
           }
         }
       }
@@ -679,6 +1374,54 @@
         }
       }
     },
+    "Entsperrt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueado"
+          }
+        }
+      }
+    },
+    "Erledigt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho"
+          }
+        }
+      }
+    },
+    "Erledigt. Es steht nicht mehr auf der Liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done. It is off the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho. Ya no está en la lista."
+          }
+        }
+      }
+    },
     "Erneut versuchen" : {
       "localizations" : {
         "en" : {
@@ -691,6 +1434,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "Es gibt ein neues Passwort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is a new password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay una contraseña nueva."
+          }
+        }
+      }
+    },
+    "Es ist dasselbe wie auf deinem anderen Gerät. Ein neues brauchst du nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s the same one as on your other device. You don’t need a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es la misma que en tu otro dispositivo. No necesitas una nueva."
+          }
+        }
+      }
+    },
+    "Es ist meins, aber ausgedient" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s mine, but retired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es mío, pero ya no lo uso"
+          }
+        }
+      }
+    },
+    "Es kommt nichts an?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing arriving?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No llega nada?"
+          }
+        }
+      }
+    },
+    "Es verschlüsselt alle deine Einträge und öffnet CardSafe auf jedem deiner Geräte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It encrypts all your entries and opens CardSafe on every one of your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifra todas tus entradas y abre CardSafe en cada uno de tus dispositivos."
+          }
+        }
+      }
+    },
+    "Es verschwindet aus der Liste. Dein Passwort bleibt gleich." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It disappears from the list. Your password stays the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desaparece de la lista. Tu contraseña sigue igual."
           }
         }
       }
@@ -743,6 +1582,22 @@
         }
       }
     },
+    "Für ein Gerät, das du nicht mehr benutzt oder nicht kennst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a device you no longer use or don’t recognize."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un dispositivo que ya no usas o que no reconoces."
+          }
+        }
+      }
+    },
     "Gebühr für Bargeldabhebung in eigener Währung" : {
       "localizations" : {
         "en" : {
@@ -791,6 +1646,102 @@
         }
       }
     },
+    "Gefunden! Deine Daten sind da." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found it! Your data is here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Lo encontré! Tus datos ya están aquí."
+          }
+        }
+      }
+    },
+    "Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo"
+          }
+        }
+      }
+    },
+    "Gerät ausschließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir dispositivo"
+          }
+        }
+      }
+    },
+    "Gerät hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir dispositivo"
+          }
+        }
+      }
+    },
+    "Geräte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos"
+          }
+        }
+      }
+    },
+    "Geschafft! Ab jetzt passe ich hier auf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All set! I’m on guard from now on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Listo! A partir de ahora vigilo yo."
+          }
+        }
+      }
+    },
     "Geschenkkarte" : {
       "localizations" : {
         "en" : {
@@ -819,6 +1770,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueado"
+          }
+        }
+      }
+    },
+    "Gib auf deinen anderen Geräten das neue CardSafe-Passwort ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the new CardSafe password on your other devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce la nueva contraseña de CardSafe en tus otros dispositivos."
           }
         }
       }
@@ -855,6 +1822,86 @@
         }
       }
     },
+    "Hallo, ich bin Bo, dein Schlossgeist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi, I’m Bo, your boo-dyguard."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola, soy Bo, tu fantasma de la guarda."
+          }
+        }
+      }
+    },
+    "Hallo! Hier kennen wir uns noch nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi! We haven’t met here yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hola! Aquí aún no nos conocemos."
+          }
+        }
+      }
+    },
+    "Hat das Gerät jetzt jemand anderes, der dein Passwort kennen könnte? Dann geh zurück und wähle „Ich kenne dieses Gerät nicht“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does someone else have the device now who might know your password? Then go back and choose “I don’t know this device”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tiene ahora el dispositivo otra persona que podría conocer tu contraseña? Entonces vuelve atrás y elige «No conozco este dispositivo»."
+          }
+        }
+      }
+    },
+    "Hier gibt es noch nichts zu bewachen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to guard here yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí todavía no hay nada que vigilar."
+          }
+        }
+      }
+    },
+    "Hinweis ausblenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide tip"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar sugerencia"
+          }
+        }
+      }
+    },
     "Hinzufügen" : {
       "localizations" : {
         "en" : {
@@ -871,18 +1918,210 @@
         }
       }
     },
-    "Ich nutze CardSafe schon auf einem anderen Gerät" : {
+    "Hinzugefügt" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I already use CardSafe on another device"
+            "value" : "Added"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya uso CardSafe en otro dispositivo"
+            "value" : "Añadido"
+          }
+        }
+      }
+    },
+    "Hol deine Einträge hierher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring your entries here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trae tus entradas aquí"
+          }
+        }
+      }
+    },
+    "Hol meine Einträge hierher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring my entries here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trae aquí mis entradas."
+          }
+        }
+      }
+    },
+    "Ich bin zum ersten Mal hier." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is my first time here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es mi primera vez aquí."
+          }
+        }
+      }
+    },
+    "Ich darf dich gerade nicht hereinlassen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can’t let you in right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no puedo dejarte entrar."
+          }
+        }
+      }
+    },
+    "Ich halte Ausschau nach deinen Einträgen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m looking out for your entries."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estoy buscando tus entradas."
+          }
+        }
+      }
+    },
+    "Ich halte mir die Augen zu. Versprochen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m covering my eyes. Promise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me tapo los ojos. Prometido."
+          }
+        }
+      }
+    },
+    "Ich kenne dieses Gerät nicht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don’t know this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No conozco este dispositivo"
+          }
+        }
+      }
+    },
+    "Ich nutze CardSafe schon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already use CardSafe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya uso CardSafe"
+          }
+        }
+      }
+    },
+    "Ich passe auch auf deinen anderen Geräten auf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can stand guard on your other devices too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También puedo vigilar en tus otros dispositivos."
+          }
+        }
+      }
+    },
+    "Ich schaue nicht hin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m not looking."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estoy mirando."
+          }
+        }
+      }
+    },
+    "In CardSafe auf dem anderen Gerät ist die Synchronisierung aus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is off in CardSafe on the other device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización está desactivada en CardSafe en el otro dispositivo."
+          }
+        }
+      }
+    },
+    "In drei Schritten bin ich auch auf deinem anderen Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three steps and I’m on your other device too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tres pasos estaré también en tu otro dispositivo."
           }
         }
       }
@@ -919,6 +2158,22 @@
         }
       }
     },
+    "Installiere CardSafe auf dem anderen Gerät, wähle „Ich nutze CardSafe schon“ und gib dein Passwort von hier ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install CardSafe on the other device, choose “I already use CardSafe” and enter the password you use here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instala CardSafe en el otro dispositivo, elige «Ya uso CardSafe» e introduce la contraseña que usas aquí."
+          }
+        }
+      }
+    },
     "Ist die Synchronisierung ausgeschaltet, werden deine Karten aus iCloud entfernt und bleiben nur auf diesem Gerät gespeichert." : {
       "localizations" : {
         "en" : {
@@ -931,6 +2186,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si la sincronización está desactivada, tus tarjetas se eliminan de iCloud y solo permanecen en este dispositivo."
+          }
+        }
+      }
+    },
+    "Ja, das war ich" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, that was me"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, he sido yo"
           }
         }
       }
@@ -979,6 +2250,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuota anual"
+          }
+        }
+      }
+    },
+    "Jemand kennt dein App-Passwort und hat Zugriff auf deinen Apple-Account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone knows your app password and has access to your Apple Account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien conoce tu contraseña de la app y tiene acceso a tu cuenta de Apple."
           }
         }
       }
@@ -1159,6 +2446,22 @@
         }
       }
     },
+    "Kenne ich nicht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lo conozco"
+          }
+        }
+      }
+    },
     "Konditionen" : {
       "localizations" : {
         "en" : {
@@ -1207,18 +2510,18 @@
         }
       }
     },
-    "Lass diese Seite geöffnet. Sobald deine Daten angekommen sind, fragt CardSafe nach deinem bisherigen Passwort." : {
+    "Lass diese Seite geöffnet. Sobald deine Daten da sind, gibst du das Passwort von deinem anderen Gerät ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep this page open. As soon as your data has arrived, CardSafe asks for your existing password."
+            "value" : "Keep this page open. Once your data is here, enter the password from your other device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja esta página abierta. En cuanto lleguen tus datos, CardSafe te pedirá tu contraseña actual."
+            "value" : "Deja esta página abierta. Cuando lleguen tus datos, introduce la contraseña de tu otro dispositivo."
           }
         }
       }
@@ -1239,18 +2542,18 @@
         }
       }
     },
-    "Lege hier kein neues Passwort fest. Deine Einträge kommen über iCloud auf dieses Gerät und lassen sich mit deinem bisherigen Passwort öffnen." : {
+    "Leg deine erste Karte oder Notiz an. Sie wird verschlüsselt gespeichert." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do not set a new password here. Your entries reach this device through iCloud and open with your existing password."
+            "value" : "Add your first card or note. It is stored encrypted."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No definas aquí una contraseña nueva. Tus entradas llegan a este dispositivo a través de iCloud y se abren con tu contraseña actual."
+            "value" : "Añade tu primera tarjeta o nota. Se guarda cifrada."
           }
         }
       }
@@ -1271,6 +2574,22 @@
         }
       }
     },
+    "Los geht’s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar"
+          }
+        }
+      }
+    },
     "Löschen" : {
       "localizations" : {
         "en" : {
@@ -1287,7 +2606,7 @@
         }
       }
     },
-    "Merke Dir das Passwort gut, denn es kann nicht wiederhergestellt werden." : {
+    "Merke dir das Passwort gut, denn es kann nicht wiederhergestellt werden." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1331,6 +2650,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entiendo que esta contraseña es fácil de adivinar y protege peor mis tarjetas."
+          }
+        }
+      }
+    },
+    "Mit deinem Passwort kommt es jederzeit zurück." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With your password it can come back at any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tu contraseña puede volver cuando quieras."
           }
         }
       }
@@ -1447,6 +2782,22 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        }
+      }
+    },
     "Name der Karte" : {
       "localizations" : {
         "en" : {
@@ -1463,6 +2814,22 @@
         }
       }
     },
+    "Name des Geräts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del dispositivo"
+          }
+        }
+      }
+    },
     "Name des Zahlungsanbieters" : {
       "localizations" : {
         "en" : {
@@ -1475,6 +2842,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del proveedor de pagos"
+          }
+        }
+      }
+    },
+    "Neu anfangen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start fresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de cero"
           }
         }
       }
@@ -1527,6 +2910,22 @@
         }
       }
     },
+    "Neues Schloss, neuer Schlüssel. Hier kommt es nicht mehr rein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New lock, new key. It can’t get in here anymore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerradura nueva, clave nueva. Aquí ya no entra."
+          }
+        }
+      }
+    },
     "Nichts ausgewählt" : {
       "localizations" : {
         "en" : {
@@ -1539,22 +2938,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada seleccionado"
-          }
-        }
-      }
-    },
-    "Noch keine Einträge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No entries yet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay entradas"
           }
         }
       }
@@ -1635,6 +3018,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notas"
+          }
+        }
+      }
+    },
+    "Nur noch dein Passwort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just your password left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo falta tu contraseña"
           }
         }
       }
@@ -1847,6 +3246,38 @@
         }
       }
     },
+    "Sag mir, was mit diesem Gerät ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell me about this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntame qué pasa con este dispositivo."
+          }
+        }
+      }
+    },
+    "Schalte die Synchronisierung ein, dann kommen deine Einträge verschlüsselt über iCloud dorthin. Wie du ein Gerät dazuholst, zeige ich dir gleich in der Übersicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on sync and your entries get there encrypted through iCloud. I’ll show you how to add a device on the overview in a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa la sincronización y tus entradas llegarán allí cifradas por iCloud. Enseguida te enseño en la pantalla principal cómo añadir un dispositivo."
+          }
+        }
+      }
+    },
     "Schließen" : {
       "localizations" : {
         "en" : {
@@ -1863,6 +3294,22 @@
         }
       }
     },
+    "Schritt %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso %lld"
+          }
+        }
+      }
+    },
     "Schwach" : {
       "localizations" : {
         "en" : {
@@ -1875,22 +3322,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Débil"
-          }
-        }
-      }
-    },
-    "Setze ein Passwort für die App. Das Passwort wird benötigt, um auf deine gespeicherten Karten zuzugreifen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set a password for the app. You need it to access your saved cards."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Define una contraseña para la app. La necesitas para acceder a tus tarjetas guardadas."
           }
         }
       }
@@ -1943,18 +3374,34 @@
         }
       }
     },
-    "So geht es" : {
+    "Sieh in den iOS-Einstellungen unter deinem Namen nach, welche Geräte bei deinem Apple-Account angemeldet sind. Entferne fremde und ändere dort das Passwort." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How it works"
+            "value" : "In the iOS Settings, tap your name to see which devices are signed in to your Apple Account. Remove any you don’t know and change the password there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo funciona"
+            "value" : "En los Ajustes de iOS, toca tu nombre para ver qué dispositivos usan tu cuenta de Apple. Elimina los que no conozcas y cambia allí la contraseña."
+          }
+        }
+      }
+    },
+    "So erscheint dieses Gerät auch auf deinen anderen Geräten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is how this device appears on your other devices too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así aparece este dispositivo también en tus otros dispositivos."
           }
         }
       }
@@ -2023,6 +3470,22 @@
         }
       }
     },
+    "Stopp! Das war zu oft falsch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop! Too many wrong tries."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Alto! Demasiados intentos fallidos."
+          }
+        }
+      }
+    },
     "Suche nach deinen Daten …" : {
       "localizations" : {
         "en" : {
@@ -2051,6 +3514,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronización"
+          }
+        }
+      }
+    },
+    "Synchronisierung einschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on sync"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa la sincronización"
           }
         }
       }
@@ -2087,6 +3566,22 @@
         }
       }
     },
+    "Über iCloud synchronisieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync with iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar con iCloud"
+          }
+        }
+      }
+    },
     "Verbergen" : {
       "localizations" : {
         "en" : {
@@ -2119,6 +3614,38 @@
         }
       }
     },
+    "Versuche es bitte noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Vor Kurzem aktiv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active recently"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo hace poco"
+          }
+        }
+      }
+    },
     "Wähle einen Eintrag aus, um die Details zu sehen" : {
       "localizations" : {
         "en" : {
@@ -2135,18 +3662,66 @@
         }
       }
     },
-    "Weiteres Gerät einrichten" : {
+    "Was dort schon zu sehen war, kann ich nicht zurückholen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set up another device"
+            "value" : "I can’t take back what was already visible there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurar otro dispositivo"
+            "value" : "No puedo recuperar lo que ya se haya visto allí."
+          }
+        }
+      }
+    },
+    "Weiter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "Weiteres Gerät hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add another device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir otro dispositivo"
+          }
+        }
+      }
+    },
+    "Wie heißt dieses Gerät?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is this device called?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo se llama este dispositivo?"
           }
         }
       }
@@ -2163,6 +3738,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clave de recuperación"
+          }
+        }
+      }
+    },
+    "Willkommen bei CardSafe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to CardSafe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te damos la bienvenida a CardSafe"
+          }
+        }
+      }
+    },
+    "Wir tauschen Passwort und Schlüssel aus. Danach öffnet es nichts mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We replace password and key. After that it can’t open anything."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiamos la contraseña y la clave. Después ya no podrá abrir nada."
           }
         }
       }
@@ -2247,6 +3854,22 @@
         }
       }
     },
+    "Zeig mir, wie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me how"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enséñame cómo"
+          }
+        }
+      }
+    },
     "Zu kurz" : {
       "localizations" : {
         "en" : {
@@ -2279,6 +3902,22 @@
         }
       }
     },
+    "Zuletzt aktiv %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last active %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última actividad: %@"
+          }
+        }
+      }
+    },
     "Zuletzt geändert" : {
       "localizations" : {
         "en" : {
@@ -2291,6 +3930,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última modificación"
+          }
+        }
+      }
+    },
+    "Zzz … Dein Passwort weckt mich." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zzz … Your password wakes me up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zzz … Tu contraseña me despierta."
           }
         }
       }

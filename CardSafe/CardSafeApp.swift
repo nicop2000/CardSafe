@@ -32,7 +32,7 @@ struct CardSafeApp: App {
             NavRoot()
                 .environmentObject(navigationModel)
                 .privacy()
-                .locked()
+                .locked(by: vault)
                 .environmentObject(settingsAccessor)
                 .environmentObject(vault)
         }
