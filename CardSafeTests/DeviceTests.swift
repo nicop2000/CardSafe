@@ -192,6 +192,17 @@ final class DeviceTests {
         #expect(phone.unacknowledgedDevices.map(\.id) == [tablet.thisDeviceID])
     }
 
+    @Test("Renaming does not bring an excluded device back without the password")
+    func renameWhileExcluded() async {
+        let (phone, tablet) = await makePair()
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed))
+
+        tablet.renameThisDevice("Back again")
+
+        #expect(tablet.state == .excluded)
+        #expect(phone.devices().map(\.name) == ["Phone"])
+    }
+
     @Test("An excluded device finds out at its next launch")
     func excludedAtLaunch() async {
         let defaults = makeDefaults()

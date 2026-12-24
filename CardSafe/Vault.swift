@@ -20,7 +20,7 @@ final class Vault: ObservableObject {
         case unknown(newPassword: String)
     }
 
-    static let minimumPasswordLength = 8
+    nonisolated static let minimumPasswordLength = 8
 
     @Published private(set) var state: State
     @Published private(set) var canUnlockWithBiometrics: Bool
@@ -395,6 +395,8 @@ final class Vault: ObservableObject {
         } else {
             defaults.set(trimmed, forKey: Self.deviceNameKey)
         }
+        // An excluded device would otherwise register as a new one here, without being asked for the password.
+        checkAccess()
         guard state == .unlocked else { return }
         objectWillChange.send()
         registerThisDevice()
