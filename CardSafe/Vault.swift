@@ -27,6 +27,13 @@ final class Vault: ObservableObject {
         case passwordReplacedOnly
     }
 
+    /// How the keys a device holds stand towards the key records that are stored.
+    private enum Standing {
+        case valid
+        /// Another key has taken over from them, or their records are gone.
+        case replaced
+    }
+
     nonisolated static let minimumPasswordLength = 8
 
     @Published private(set) var state: State
@@ -38,12 +45,15 @@ final class Vault: ObservableObject {
     @Published private(set) var lockedOutUntil: Date?
     /// Set when the keys this device held were replaced on another device, so only the password chosen there opens the vault.
     @Published private(set) var passwordChangedElsewhere = false
+    /// Set when the password opened a vault that is not the one this device used last and did not grow out of it.
+    /// Nothing but the user can tell a vault that was set up anew from one that somebody else put there.
+    @Published private(set) var foundDifferentVault = false
     /// Devices that joined since this one last looked and that nobody here has confirmed yet.
     @Published private(set) var unacknowledgedDevices: [DeviceRecord] = []
 
-    private var keys: [UUID: SymmetricKey] = [:]
-    /// Held keys that a newer key replaces: still needed to read what has not been moved yet, never used to write.
-    private var retiredKeyIDs: Set<UUID> = []
+    private var currentKeys: [UUID: SymmetricKey] = [:]
+    /// Keys that a current key replaced: they read what has not been moved yet and never write.
+    private var retiredKeys: [UUID: SymmetricKey] = [:]
     private let storage: KeychainAccessor
     private let syncEnabled: () -> Bool
     private let biometricsEnabled: () -> Bool
@@ -58,6 +68,8 @@ final class Vault: ObservableObject {
     private static let deviceIDKey = "vaultDeviceID"
     private static let deviceNameKey = "vaultDeviceName"
     private static let knownDevicesKey = "vaultKnownDeviceIDs"
+    private static let pinnedKeyKey = "vaultPinnedKeys"
+    private static let replacedKeysKey = "vaultReplacedKeyIDs"
     private static let lastSeenInterval: TimeInterval = 3600
     private var lockoutExpiry: Task<Void, Never>?
 
@@ -117,7 +129,7 @@ final class Vault: ObservableObject {
         if records.isEmpty, storage.legacyPasswordHash() == VaultCrypto.legacyHash(password) {
             unlocked = await makeRecord(password: password, id: UUID(), dataKey: SymmetricKey(size: .bits256)) ?? [:]
         }
-        guard !unlocked.isEmpty else {
+        guard !unlocked.isEmpty, admit(unlocked, records: records) else {
             storage.failedAttempts.save(storage.failedAttempts.load().adding(failureAtUptime: uptime()))
             refreshLockout()
             return false
@@ -161,12 +173,7 @@ final class Vault: ObservableObject {
         }
         // An exclusion can arrive while the prompt is on screen.
         checkAccess()
-        guard state == .locked else { return false }
-        guard !isSuperseded(Set(unlocked.keys)) else {
-            forgetBiometricCopy()
-            passwordChangedElsewhere = true
-            return false
-        }
+        guard state == .locked, settle(standing(of: unlocked)) else { return false }
         clearFailedAttempts()
         open(with: unlocked, refreshingBiometricCopy: false)
         return true
@@ -179,8 +186,8 @@ final class Vault: ObservableObject {
     }
 
     private func dropKeys() {
-        keys = [:]
-        retiredKeyIDs = []
+        currentKeys = [:]
+        retiredKeys = [:]
         unacknowledgedDevices = []
     }
 
@@ -199,19 +206,90 @@ final class Vault: ObservableObject {
             dropKeys()
             forgetBiometricCopy()
             state = .excluded
-        } else if state == .unlocked, isSuperseded(Set(keys.keys)) {
-            lock()
-            forgetBiometricCopy()
-            passwordChangedElsewhere = true
+        } else if state == .unlocked, settle(standing(of: currentKeys)) {
+            currentKeys = currentKeys.filter { !replacedKeyIDs.contains($0.key) }
         }
     }
 
-    /// True when the given keys are no longer the vault's: their records are gone,
-    /// or a key that is not among them has taken over from one of them.
-    private func isSuperseded(_ held: Set<UUID>) -> Bool {
+    private func standing(of held: [UUID: SymmetricKey]) -> Standing {
         let records = storage.vaultRecords()
-        return !records.contains { held.contains($0.id) }
-            || records.contains { !held.contains($0.id) && !held.isDisjoint(with: $0.replaces ?? []) }
+        noteHandovers(from: held, in: records)
+        let current = held.keys.filter { !replacedKeyIDs.contains($0) }
+        return records.contains { current.contains($0.id) } ? .valid : .replaced
+    }
+
+    /// Acts on what became of the held keys. True when they are still the vault's.
+    @discardableResult
+    private func settle(_ standing: Standing) -> Bool {
+        switch standing {
+            case .valid:
+                return true
+            case .replaced:
+                lock()
+                passwordChangedElsewhere = true
+        }
+        forgetBiometricCopy()
+        return false
+    }
+
+    /// Remembers which of the held keys another key has taken over from. Only a handover counts:
+    /// making one takes the replaced key itself, while a record that merely names a key as replaced
+    /// can be written by anyone who reaches the keychain.
+    private func noteHandovers(from held: [UUID: SymmetricKey], in records: [VaultKeyRecord]) {
+        let handovers = records.flatMap { $0.handovers ?? [] }
+        for (id, key) in held {
+            let handoverKey = VaultCrypto.handoverKey(for: key)
+            let successors = VaultCrypto.successors(of: id, handoverKey: handoverKey, in: handovers)
+            guard !successors.isEmpty else { continue }
+            if !replacedKeyIDs.contains(id) {
+                replacedKeyIDs.insert(id)
+            }
+            // Whoever holds the replaced key can add handovers of their own later on.
+            // Moving the pin to what took over when this device first saw it keeps those out.
+            if pinnedKeys[id] == handoverKey {
+                pinnedKeys = pinnedKeys.filter { $0.key != id }.merging(successors) { pinned, _ in pinned }
+            }
+        }
+    }
+
+    /// Decides whether keys that a password has opened may be used on this device.
+    private func admit(_ opened: [UUID: SymmetricKey], records: [VaultKeyRecord]) -> Bool {
+        noteHandovers(from: opened, in: records)
+        let current = opened.filter { !replacedKeyIDs.contains($0.key) }
+        guard !current.isEmpty else {
+            passwordChangedElsewhere = true
+            return false
+        }
+        guard isKnownVault(current, handovers: records.flatMap { $0.handovers ?? [] }) else {
+            foundDifferentVault = true
+            return false
+        }
+        // The password has opened these records, so what they name as replaced is authentic.
+        let succeeded = Set(records.filter { current[$0.id] != nil }.flatMap { $0.replaces ?? [] })
+        if !succeeded.isSubset(of: replacedKeyIDs) {
+            replacedKeyIDs.formUnion(succeeded)
+        }
+        return true
+    }
+
+    /// True when one of the keys is a pinned one or took over from it through genuine handovers.
+    /// The id alone would not do: a record with a pinned id can hold any key under any password.
+    private func isKnownVault(_ current: [UUID: SymmetricKey], handovers: [Handover]) -> Bool {
+        let pinned = pinnedKeys
+        guard !pinned.isEmpty else { return true }
+        var known = pinned
+        for (id, handoverKey) in pinned {
+            known.merge(VaultCrypto.successors(of: id, handoverKey: handoverKey, in: handovers)) { pinned, _ in pinned }
+        }
+        return current.contains { id, key in known[id] == VaultCrypto.handoverKey(for: key) }
+    }
+
+    /// The user confirms that the vault found here is theirs, for example after resetting the app on another device.
+    /// The password has to be entered once more afterwards.
+    func acceptDifferentVault() {
+        guard foundDifferentVault else { return }
+        defaults.removeObject(forKey: Self.pinnedKeyKey)
+        foundDifferentVault = false
     }
 
     func verify(password: String) async -> Bool {
@@ -221,13 +299,13 @@ final class Vault: ObservableObject {
 
     func changePassword(to newPassword: String) async -> Bool {
         guard state == .unlocked, newPassword.count >= Self.minimumPasswordLength else { return false }
-        return await rewrap(keys, password: newPassword)
-    }
-
-    private func rewrap(_ held: [UUID: SymmetricKey], password: String) async -> Bool {
-        let replaced = Dictionary(storage.vaultRecords().map { ($0.id, $0.replaces) }, uniquingKeysWith: { first, _ in first })
-        for (id, key) in held {
-            guard await makeRecord(password: password, id: id, dataKey: key, replaces: replaced[id] ?? nil) != nil else { return false }
+        // Handovers prove themselves to whoever can check them, so they are carried over as they are.
+        // What the new records name as replaced comes from this device's own knowledge, not from the stored records.
+        let handovers = storedHandovers()
+        for (id, key) in currentKeys {
+            guard await makeRecord(password: newPassword, id: id, dataKey: key, handovers: handovers) != nil else {
+                return false
+            }
         }
         return true
     }
@@ -241,7 +319,9 @@ final class Vault: ObservableObject {
         dropKeys()
         canUnlockWithBiometrics = false
         passwordChangedElsewhere = false
-        for key in [Self.openedHereKey, Self.deviceIDKey, Self.deviceNameKey, Self.knownDevicesKey] {
+        foundDifferentVault = false
+        for key in [Self.openedHereKey, Self.deviceIDKey, Self.deviceNameKey, Self.knownDevicesKey,
+                    Self.pinnedKeyKey, Self.replacedKeysKey] {
             defaults.removeObject(forKey: key)
         }
         awaitsFirstUnlockHere = true
@@ -249,11 +329,16 @@ final class Vault: ObservableObject {
         state = storage.hasPassword ? .locked : .setupRequired
     }
 
+    /// The record names every key this device knows to be replaced, and those in `replacing` on top.
     private func makeRecord(
-        password: String, id: UUID, dataKey: SymmetricKey, replaces: [UUID]? = nil) async -> [UUID: SymmetricKey]? {
+        password: String, id: UUID, dataKey: SymmetricKey,
+        replacing: Set<UUID> = [], handovers: [Handover] = []) async -> [UUID: SymmetricKey]? {
         let iterations = iterations
+        let replaces = replacedKeyIDs.union(replacing).subtracting([id]).sorted { $0.uuidString < $1.uuidString }
         let record = await Task.detached {
-            try? VaultCrypto.makeRecord(id: id, password: password, dataKey: dataKey, iterations: iterations, replaces: replaces)
+            try? VaultCrypto.makeRecord(
+                id: id, password: password, dataKey: dataKey, iterations: iterations,
+                replaces: replaces.isEmpty ? nil : replaces, handovers: handovers.isEmpty ? nil : handovers)
         }.value
         guard let record else { return nil }
         do {
@@ -265,16 +350,18 @@ final class Vault: ObservableObject {
         }
     }
 
-    private func open(with unlocked: [UUID: SymmetricKey], refreshingBiometricCopy: Bool) {
-        keys = unlocked
+    private func open(with opened: [UUID: SymmetricKey], refreshingBiometricCopy: Bool) {
+        currentKeys = opened.filter { !replacedKeyIDs.contains($0.key) }
         reconcileSync()
-        let droppedKeys = finishRotation()
+        moveEntriesFromReplacedKeys()
+        pinWriteKey()
         markOpenedHere()
         registerThisDevice()
         passwordChangedElsewhere = false
+        foundDifferentVault = false
         state = .unlocked
         refreshDevices()
-        if refreshingBiometricCopy || droppedKeys {
+        if refreshingBiometricCopy {
             applyBiometricSetting()
         }
     }
@@ -302,7 +389,7 @@ final class Vault: ObservableObject {
             return
         }
         guard state == .unlocked, Self.deviceHasBiometrics else { return }
-        canUnlockWithBiometrics = storage.biometricKeys.save(keys)
+        canUnlockWithBiometrics = storage.biometricKeys.save(currentKeys)
     }
 
     static var deviceHasBiometrics: Bool {
@@ -311,41 +398,94 @@ final class Vault: ObservableObject {
 
     // MARK: - Key rotation
 
-    /// The first step of replacing the data key. Once it has run, the old password opens nothing
-    /// and the new key's record names the keys it replaces, so whichever device opens the vault next
-    /// can finish the move, even if this one never gets to.
-    func beginRotation(newPassword: String) async -> Bool {
+    /// The newest key this device has written with, kept as its id and handover key. A vault that holds
+    /// neither it nor a key that took over from it is not the one this device knows, whatever password opens it.
+    /// Several are pinned only between learning that the key was replaced and opening what replaced it.
+    private var pinnedKeys: [UUID: SymmetricKey] {
+        get {
+            let stored = defaults.dictionary(forKey: Self.pinnedKeyKey) as? [String: Data] ?? [:]
+            return Dictionary(uniqueKeysWithValues: stored.compactMap { id, key in UUID(uuidString: id).map { ($0, SymmetricKey(data: key)) } })
+        }
+        set {
+            let stored = newValue.map { id, key in (id.uuidString, key.withUnsafeBytes { Data($0) }) }
+            defaults.set(Dictionary(uniqueKeysWithValues: stored), forKey: Self.pinnedKeyKey)
+        }
+    }
+
+    private func pinWriteKey() {
+        guard let writeKeyID, let key = currentKeys[writeKeyID] else { return }
+        let pin = [writeKeyID: VaultCrypto.handoverKey(for: key)]
+        if pinnedKeys != pin {
+            pinnedKeys = pin
+        }
+    }
+
+    private func storedHandovers() -> [Handover] {
+        var handovers: [Handover] = []
+        let own = storage.vaultRecords().filter { currentKeys[$0.id] != nil }
+        for handover in own.flatMap({ $0.handovers ?? [] }) where !handovers.contains(handover) {
+            handovers.append(handover)
+        }
+        return handovers
+    }
+
+    /// Every key this device has learned to be replaced. It never writes with one of them again,
+    /// even if its record turns up once more and the old password opens it.
+    private var replacedKeyIDs: Set<UUID> {
+        get { Set((defaults.stringArray(forKey: Self.replacedKeysKey) ?? []).compactMap(UUID.init)) }
+        set { defaults.set(newValue.map(\.uuidString), forKey: Self.replacedKeysKey) }
+    }
+
+    /// Replaces the password and the data key. The steps are ordered so that stopping after any of them
+    /// leaves a vault that the next unlock brings to the same end: the old keys are first sealed with the new one,
+    /// then the new key is stored under the new password, and only then do the old records go.
+    /// No record that the new password opens ever holds an old key, so bringing back a copy of any item
+    /// cannot make the new password open the vault with a key the excluded device knows.
+    /// True once the old password has stopped working.
+    private func replaceKeys(newPassword: String) async -> Bool {
+        checkAccess()
         guard state == .unlocked, newPassword.count >= Self.minimumPasswordLength else { return false }
-        let held = keys
-        guard await rewrap(held, password: newPassword) else { return false }
+        let old = currentKeys
         let id = UUID()
-        guard let created = await makeRecord(
-            password: newPassword, id: id, dataKey: SymmetricKey(size: .bits256), replaces: Array(held.keys)) else {
+        let key = SymmetricKey(size: .bits256)
+        var handovers = storedHandovers()
+        do {
+            for (oldID, oldKey) in old {
+                try storage.save(
+                    retired: VaultCrypto.retire(oldKey, id: oldID, at: now(), sealedBy: id, sealer: key), sync: syncEnabled())
+                handovers.append(try VaultCrypto.makeHandover(from: oldID, key: oldKey, to: id, key: key))
+            }
+        } catch {
+            print("Error retiring keys: \(error)")
             return false
         }
-        if state == .unlocked {
-            keys.merge(created) { _, new in new }
-            retiredKeyIDs.formUnion(held.keys)
+        guard await makeRecord(
+            password: newPassword, id: id, dataKey: key, replacing: Set(old.keys), handovers: handovers) != nil else {
+            return false
         }
+        replacedKeyIDs.formUnion(old.keys)
+        old.keys.forEach(storage.deleteRecord)
+        // The vault may have been locked while the new key was derived. The next unlock then does the rest.
+        guard state == .unlocked else { return true }
+        currentKeys = [id: key]
+        moveEntriesFromReplacedKeys()
+        pinWriteKey()
+        applyBiometricSetting()
         return true
     }
 
-    /// Moves everything still sealed with a replaced key to the current one and then deletes the replaced keys.
-    /// Runs on every open, because the device that began a rotation may have stopped anywhere.
-    /// Returns whether keys were let go of.
-    @discardableResult
-    private func finishRotation() -> Bool {
-        let heldRecords = storage.vaultRecords().filter { keys[$0.id] != nil }
-        retiredKeyIDs = Set(heldRecords.flatMap { record in (record.replaces ?? []).filter { $0 != record.id } })
-        // A replaced key that is not held stays where it is: nothing sealed with it could be moved.
-        let retired = keys.filter { retiredKeyIDs.contains($0.key) }
-        guard !retired.isEmpty, let newCardsKeyID, let key = keys[newCardsKeyID],
-              storage.reseal(from: retired, to: newCardsKeyID, key: key, sync: syncEnabled()) else {
-            return false
+    /// Finishes what replacing a key leaves to do and takes over entries that a device behind on sync
+    /// has saved with a replaced key since. Runs on every open and whenever the lists are loaded.
+    func moveEntriesFromReplacedKeys() {
+        guard let writeKeyID, let key = currentKeys[writeKeyID] else { return }
+        // A record of a replaced key has no business here: either its rotation stopped halfway or somebody put it back.
+        let replaced = replacedKeyIDs
+        for record in storage.vaultRecords() where replaced.contains(record.id) {
+            storage.deleteRecord(id: record.id)
         }
-        retired.keys.forEach(storage.deleteRecord)
-        keys = keys.filter { !retiredKeyIDs.contains($0.key) }
-        return true
+        retiredKeys = storage.retiredKeys(under: currentKeys, now: now())
+        guard !retiredKeys.isEmpty else { return }
+        storage.reseal(from: retiredKeys, to: writeKeyID, key: key, sync: syncEnabled())
     }
 
     // MARK: - Devices
@@ -377,7 +517,7 @@ final class Vault: ObservableObject {
     /// through iCloud and never entered the password is not among them: it cannot write a record.
     func devices() -> [DeviceRecord] {
         let own = storedDeviceID
-        return storage.deviceRecords(keys: keys).sorted { first, second in
+        return storage.deviceRecords(keys: readableKeys).sorted { first, second in
             if (first.id == own) != (second.id == own) {
                 return first.id == own
             }
@@ -420,8 +560,8 @@ final class Vault: ObservableObject {
             // The excluded id stays excluded. This device returns as a new entry that the others get to see.
             defaults.removeObject(forKey: Self.deviceIDKey)
         }
-        guard let newCardsKeyID, let key = keys[newCardsKeyID] else { return }
-        let present = storage.deviceRecords(keys: keys)
+        guard let writeKeyID, let key = currentKeys[writeKeyID] else { return }
+        let present = storage.deviceRecords(keys: readableKeys)
         if defaults.object(forKey: Self.knownDevicesKey) == nil {
             knownDeviceIDs = Set(present.map(\.id))
         }
@@ -438,7 +578,7 @@ final class Vault: ObservableObject {
         }
         guard record != stored else { return }
         do {
-            try storage.save(device: record, sync: syncEnabled(), keyID: newCardsKeyID, key: key)
+            try storage.save(device: record, sync: syncEnabled(), keyID: writeKeyID, key: key)
         } catch {
             print("Error saving device record: \(error)")
         }
@@ -451,7 +591,7 @@ final class Vault: ObservableObject {
         guard state == .unlocked, deviceID != storedDeviceID else { return .nothingChanged }
         var passwordReplaced = false
         if case .unknown(let newPassword) = exclusion {
-            guard await beginRotation(newPassword: newPassword) else { return .nothingChanged }
+            guard await replaceKeys(newPassword: newPassword) else { return .nothingChanged }
             passwordReplaced = true
         }
         do {
@@ -461,42 +601,43 @@ final class Vault: ObservableObject {
             return passwordReplaced ? .passwordReplacedOnly : .nothingChanged
         }
         storage.deleteDevice(id: deviceID)
-        // The vault may have been locked while the new key was derived. The next open then finishes the rotation.
-        guard state == .unlocked else { return .excluded }
-        if finishRotation() {
-            applyBiometricSetting()
+        if state == .unlocked {
+            refreshDevices()
         }
-        refreshDevices()
         return .excluded
     }
 
     // MARK: - Cards
 
     /// New cards use the same key on every device, whichever key records that device could open.
-    private var newCardsKeyID: UUID? {
-        keys.keys.filter { !retiredKeyIDs.contains($0) }.min { $0.uuidString < $1.uuidString }
+    private var writeKeyID: UUID? {
+        currentKeys.keys.min { $0.uuidString < $1.uuidString }
+    }
+
+    private var readableKeys: [UUID: SymmetricKey] {
+        currentKeys.merging(retiredKeys) { current, _ in current }
     }
 
     func cards() -> [Card] {
-        guard let newCardsKeyID else { return [] }
-        return storage.getAllCards(keys: keys, newCardsKeyID: newCardsKeyID, sync: syncEnabled())
+        guard let writeKeyID else { return [] }
+        return storage.getAllCards(keys: readableKeys, newCardsKeyID: writeKeyID, sync: syncEnabled())
     }
 
     func save(_ card: Card) throws {
-        // Sealed with a key that was replaced elsewhere, the card would be lost once that key's record is gone.
+        // Sealed with a key that was replaced elsewhere, the card would be readable by whoever was shut out.
         checkAccess()
-        guard let newCardsKeyID, let key = keys[newCardsKeyID] else { throw VaultError.locked }
-        try storage.save(card: card, sync: syncEnabled(), keyID: newCardsKeyID, key: key)
+        guard let writeKeyID, let key = currentKeys[writeKeyID] else { throw VaultError.locked }
+        try storage.save(card: card, sync: syncEnabled(), keyID: writeKeyID, key: key)
     }
 
     func notes() -> [SecureNote] {
-        storage.getAllNotes(keys: keys)
+        storage.getAllNotes(keys: readableKeys)
     }
 
     func save(_ note: SecureNote) throws {
         checkAccess()
-        guard let newCardsKeyID, let key = keys[newCardsKeyID] else { throw VaultError.locked }
-        try storage.save(note: note, sync: syncEnabled(), keyID: newCardsKeyID, key: key)
+        guard let writeKeyID, let key = currentKeys[writeKeyID] else { throw VaultError.locked }
+        try storage.save(note: note, sync: syncEnabled(), keyID: writeKeyID, key: key)
     }
 
     func delete(itemID: String) {

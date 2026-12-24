@@ -5,12 +5,15 @@ enum LockReason: CaseIterable {
     case routine
     case firstUnlock
     case passwordChangedElsewhere
+    case differentVault
     case excluded
 
     @MainActor
     init(vault: Vault) {
         self = if vault.state == .excluded {
             .excluded
+        } else if vault.foundDifferentVault {
+            .differentVault
         } else if vault.passwordChangedElsewhere {
             .passwordChangedElsewhere
         } else if vault.awaitsFirstUnlockHere {
@@ -55,6 +58,7 @@ enum LockMoment: Equatable {
             case .waiting(.routine): .asleep
             case .waiting(.firstUnlock): .waving
             case .waiting(.passwordChangedElsewhere): .watching
+            case .waiting(.differentVault): .worried
             case .waiting(.excluded): .worried
             case .typing: .shy
             case .rejected: .worried
@@ -68,6 +72,7 @@ enum LockMoment: Equatable {
             case .waiting(.routine): "Zzz … Dein Passwort weckt mich."
             case .waiting(.firstUnlock): "Hallo! Hier kennen wir uns noch nicht."
             case .waiting(.passwordChangedElsewhere): "Es gibt ein neues Passwort."
+            case .waiting(.differentVault): "Das hier kenne ich nicht."
             case .waiting(.excluded): "Ich darf dich gerade nicht hereinlassen."
             case .typing: "Ich schaue nicht hin."
             case .rejected: "Das war es nicht. Probier es noch einmal."

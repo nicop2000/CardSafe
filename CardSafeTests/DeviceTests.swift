@@ -262,46 +262,6 @@ final class DeviceTests {
         #expect(storage.deviceRecords(keys: [record.id: oldKey]).isEmpty)
     }
 
-    @Test("A rotation that stopped after its first step is finished by the next unlock")
-    func interruptedRotationIsFinished() async throws {
-        let defaults = makeDefaults()
-        let phone = makeVault("Phone", defaults: defaults)
-        _ = await phone.createPassword("secret-12")
-        try phone.save(Card.visa)
-        try phone.save(note)
-
-        #expect(await phone.beginRotation(newPassword: "secret-34"))
-        #expect(storage.vaultRecords().count == 2)
-
-        let relaunched = makeVault("Phone", defaults: defaults)
-        #expect(await relaunched.unlock(password: "secret-12") == false)
-        #expect(await relaunched.unlock(password: "secret-34"))
-
-        let records = storage.vaultRecords()
-        #expect(records.count == 1)
-        #expect(relaunched.cards() == [Card.visa])
-        #expect(relaunched.notes() == [note])
-        #expect(relaunched.devices().map(\.name) == ["Phone"])
-        let record = try #require(records.first)
-        let key = try #require(VaultCrypto.unwrap(record, password: "secret-34"))
-        #expect(storage.getAllCards(keys: [record.id: key], newCardsKeyID: record.id, sync: false) == [Card.visa])
-    }
-
-    @Test("A rotation begun on one device can be finished by another")
-    func rotationIsFinishedByAnotherDevice() async throws {
-        let (phone, tablet) = await makePair()
-        try phone.save(Card.visa)
-
-        #expect(await phone.beginRotation(newPassword: "secret-34"))
-        tablet.lock()
-        #expect(await tablet.unlock(password: "secret-34"))
-
-        #expect(storage.vaultRecords().count == 1)
-        #expect(tablet.cards() == [Card.visa])
-        try tablet.save(Card.amex)
-        #expect(Set(phone.cards()) == [Card.visa, Card.amex])
-    }
-
     @Test("A device still holding the replaced key is locked and told that the password changed")
     func staleKeysLockTheOtherDevice() async throws {
         let (phone, tablet) = await makePair()

@@ -257,6 +257,7 @@ struct NavRoot: View {
     }
 
     private func reload() {
+        vault.moveEntriesFromReplacedKeys()
         cards = vault.cards()
         notes = vault.notes()
         devices = vault.devices()

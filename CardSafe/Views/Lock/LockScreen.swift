@@ -11,6 +11,7 @@ struct LockScreen: View {
     @State private var attempt = UnlockAttempt.none
     @State private var rejections = 0
     @State private var showPasswordForgotten = false
+    @State private var showAdoptVault = false
 
     private var reason: LockReason { LockReason(vault: vault) }
 
@@ -56,6 +57,19 @@ struct LockScreen: View {
                 .buttonBorderShape(.circle)
                 .accessibilityIdentifier("faceid")
             }
+            if reason == .differentVault {
+                Button("Neues CardSafe übernehmen") {
+                    showAdoptVault = true
+                }
+                .font(.footnote.weight(.medium))
+                .tint(.accentInk)
+                .accessibilityIdentifier("lock.adoptVault")
+                .confirmationDialog("Neues CardSafe übernehmen?", isPresented: $showAdoptVault, titleVisibility: .visible) {
+                    Button("Ja, übernehmen", action: adoptVault)
+                } message: {
+                    Text("Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein.")
+                }
+            }
             Button("Passwort vergessen?") {
                 showPasswordForgotten = true
             }
@@ -92,6 +106,9 @@ struct LockScreen: View {
             case .passwordChangedElsewhere:
                 hintText("Auf einem anderen Gerät wurde das Passwort ersetzt. Gib hier das neue ein, das bisherige gilt nicht mehr.")
                     .accessibilityIdentifier("lock.passwordChangedHint")
+            case .differentVault:
+                hintText("Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
+                    .accessibilityIdentifier("lock.differentVaultHint")
             case .excluded:
                 hintText("Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue.")
                     .accessibilityIdentifier("lock.excludedHint")
@@ -148,6 +165,14 @@ struct LockScreen: View {
                 AccessibilityNotification.Announcement(String(localized: "Falsches Passwort")).post()
             }
             password = ""
+        }
+    }
+
+    private func adoptVault() {
+        passwordFocused = false
+        Task {
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
+            vault.acceptDifferentVault()
         }
     }
 

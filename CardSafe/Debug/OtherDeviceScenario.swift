@@ -11,6 +11,8 @@ enum OtherDeviceScenario {
     case joins(password: String)
     /// Another device opens the vault and excludes this one.
     case excludesThisDevice(password: String)
+    /// Another device deletes the vault this one has open and sets up a new one.
+    case replacesVault(password: String)
 
     static let launched = OtherDeviceScenario(arguments: ProcessInfo().arguments)
 
@@ -24,6 +26,8 @@ enum OtherDeviceScenario {
             self = .joins(password: password)
         } else if let password = password(after: "--other-device-excludes-this") {
             self = .excludesThisDevice(password: password)
+        } else if let password = password(after: "--other-device-replaces-vault") {
+            self = .replacesVault(password: password)
         } else {
             return nil
         }
@@ -50,6 +54,13 @@ enum OtherDeviceScenario {
                 let other = Self.makeOtherVault()
                 _ = await other.unlock(password: password)
                 _ = await other.exclude(deviceID: vault.thisDeviceID, .noLongerUsed)
+            case .replacesVault(let password):
+                guard vault.state == .unlocked else { return }
+                Self.hasPlayed = true
+                try? await Task.sleep(for: .seconds(6))
+                let other = Self.makeOtherVault()
+                other.wipe()
+                _ = await other.createPassword(password)
         }
     }
 

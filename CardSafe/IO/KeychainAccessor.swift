@@ -7,6 +7,7 @@ enum VaultItemKind: CaseIterable {
     case card
     case note
     case keyRecord
+    case retiredKey
     case device
     case revocation
     case legacyPassword
@@ -22,19 +23,20 @@ enum VaultItemKind: CaseIterable {
             case .card, .legacyPassword: nil
             case .note: SecureNote.idPrefix
             case .keyRecord: "vaultKey."
+            case .retiredKey: "retiredKey."
             case .device: "device."
             case .revocation: "revoked."
         }
     }
 
-    /// The keychain key of the key record, device record or revocation that belongs to `id`.
+    /// The keychain key of the key record, retired key, device record or revocation that belongs to `id`.
     func key(for id: UUID) -> String {
         (prefix ?? "") + id.uuidString
     }
 }
 
-/// Reads and writes the vault's keychain items: key records, encrypted cards, notes and device records,
-/// revocations and the legacy password hash.
+/// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes
+/// and device records, revocations and the legacy password hash.
 class KeychainAccessor {
     static let legacyPasswordKey = "lockPassword"
 
@@ -81,15 +83,53 @@ class KeychainAccessor {
         try? items.deleteItem(key: VaultItemKind.keyRecord.key(for: id))
     }
 
+    // MARK: - Retired keys
+
+    // Entries sealed with a replaced key are taken over for this long and no longer. Without an end,
+    // whoever holds the replaced key could keep adding entries to the vault for good.
+    static let retiredKeyLifetime: TimeInterval = 30 * 24 * 3600
+
+    func save(retired: RetiredKey, sync: Bool) throws {
+        try store(try JSONEncoder().encode(retired), key: VaultItemKind.retiredKey.key(for: retired.keyID), sync: sync)
+    }
+
+    /// The replaced keys that the given keys lead to, each through the key that replaced it.
+    /// Those whose time is over are deleted on the way, together with the keys only they lead to.
+    func retiredKeys(under current: [UUID: SymmetricKey], now: Date) -> [UUID: SymmetricKey] {
+        let stored: [RetiredKey] = itemKeys(of: .retiredKey).compactMap { key in
+            guard let data: Data = try? items.fetchItem(key: key),
+                  let retired = try? JSONDecoder().decode(RetiredKey.self, from: data),
+                  VaultItemKind.retiredKey.key(for: retired.keyID) == key else {
+                return nil
+            }
+            return retired
+        }
+        var usable: [UUID: SymmetricKey] = [:]
+        var reached = Set(current.keys)
+        var sealers = current.map { (id: $0.key, key: $0.value, isExpired: false) }
+        while let sealer = sealers.popLast() {
+            for retired in stored where retired.sealedBy == sealer.id && !reached.contains(retired.keyID) {
+                guard let key = VaultCrypto.open(retired, with: sealer.key) else { continue }
+                reached.insert(retired.keyID)
+                let isExpired = sealer.isExpired || now.timeIntervalSince(retired.retiredAt) >= Self.retiredKeyLifetime
+                if isExpired {
+                    try? items.deleteItem(key: VaultItemKind.retiredKey.key(for: retired.keyID))
+                } else {
+                    usable[retired.keyID] = key
+                }
+                sealers.append((retired.keyID, key, isExpired))
+            }
+        }
+        return usable
+    }
+
     /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key.
-    /// False when an item could not be written, in which case the retired keys are still needed.
-    func reseal(from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool) -> Bool {
-        var movedAll = true
+    /// What cannot be read or written now stays as it is and is moved by a later call.
+    func reseal(from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool) {
         for itemID in items.allKeys() where [.card, .note, .device].contains(VaultItemKind(key: itemID)) {
             guard let data: Data = try? items.fetchItem(key: itemID),
                   let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
                   let oldKey = retired[encrypted.keyID],
-                  // An item its own key cannot open is unreadable either way and must not hold the rotation up.
                   let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else {
                 continue
             }
@@ -97,10 +137,8 @@ class KeychainAccessor {
                 try store(try JSONEncoder().encode(moved), key: itemID, sync: sync)
             } catch {
                 print("Could not move item \(itemID) to the new key: \(error)")
-                movedAll = false
             }
         }
-        return movedAll
     }
 
     func legacyPasswordHash() -> String? {
@@ -239,7 +277,7 @@ class KeychainAccessor {
         try store(current, key: key, sync: sync)
     }
 
-    private func store<T: Encodable>(_ item: T, key: String, sync: Bool) throws {
+    func store<T: Encodable>(_ item: T, key: String, sync: Bool) throws {
         try items.saveItem(item: item, key: key, synchronize: sync, updateWhenExists: true)
         do {
             try items.deleteItem(key: key, synchronize: !sync)

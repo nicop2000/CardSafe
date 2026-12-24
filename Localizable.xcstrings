@@ -622,6 +622,22 @@
         }
       }
     },
+    "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that this device should adopt the new CardSafe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que este dispositivo debe adoptar el nuevo CardSafe"
+          }
+        }
+      }
+    },
     "Bestätige, um den Eintrag zu bearbeiten" : {
       "localizations" : {
         "en" : {
@@ -842,6 +858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El dispositivo se bloquea en cuanto vuelva a tener conexión."
+          }
+        }
+      }
+    },
+    "Das hier kenne ich nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don’t know this one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este no lo conozco."
           }
         }
       }
@@ -1934,6 +1966,22 @@
         }
       }
     },
+    "Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is no longer the CardSafe this device last opened. If you reset CardSafe on another device and set it up again, you can adopt it here. If not, someone else created it: do not adopt it then."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ya no es el CardSafe que este dispositivo abrió por última vez. Si restableciste CardSafe en otro dispositivo y lo configuraste de nuevo, puedes adoptarlo aquí. Si no, lo ha creado otra persona: en ese caso no lo adoptes."
+          }
+        }
+      }
+    },
     "Hinweis ausblenden" : {
       "localizations" : {
         "en" : {
@@ -2266,6 +2314,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sí, restablecer contraseña"
+          }
+        }
+      }
+    },
+    "Ja, übernehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, adopt it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, adoptarlo"
           }
         }
       }
@@ -2942,6 +3006,38 @@
         }
       }
     },
+    "Neues CardSafe übernehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt the new CardSafe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adoptar el nuevo CardSafe"
+          }
+        }
+      }
+    },
+    "Neues CardSafe übernehmen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt the new CardSafe?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Adoptar el nuevo CardSafe?"
+          }
+        }
+      }
+    },
     "Neues Passwort" : {
       "localizations" : {
         "en" : {
@@ -3610,6 +3706,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Título"
+          }
+        }
+      }
+    },
+    "Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only do this if you reset CardSafe yourself and set it up again. Afterwards you enter the password once more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazlo solo si tú mismo restableciste CardSafe y lo configuraste de nuevo. Después introduces la contraseña una vez más."
           }
         }
       }
