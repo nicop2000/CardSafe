@@ -9,6 +9,9 @@ enum GuardianMood: CaseIterable {
     case alarmed
     case searching
     case waving
+    case defending
+    case ducking
+    case blocking
 }
 
 struct GuardianPose {
@@ -19,6 +22,12 @@ struct GuardianPose {
         var width: CGFloat
         var top: CGFloat
         var bottom: CGFloat
+    }
+
+    struct Shield {
+        var center: CGPoint
+        var scale: CGFloat = 1
+        var angle: Double = 0
     }
 
     var tint: Tint = .accent
@@ -37,6 +46,7 @@ struct GuardianPose {
     var lean: Double = 0
     var squash: CGFloat = 1
     var accessory: Accessory = .none
+    var shield: Shield?
 }
 
 extension GuardianMood {
@@ -77,6 +87,23 @@ extension GuardianMood {
                          mouth: .init(width: 6, top: 0.5, bottom: 6.5),
                          rightHand: CGPoint(x: 87, y: 33),
                          lean: -5, accessory: .hello)
+        case .defending:
+            GuardianPose(browTilt: -14, blush: 0.6,
+                         mouth: .init(width: 4, top: -1.5, bottom: -1.5),
+                         leftHand: CGPoint(x: 27, y: 71), rightHand: CGPoint(x: 73, y: 71),
+                         shield: .init(center: CGPoint(x: 50, y: 76), angle: -4))
+        case .ducking:
+            GuardianPose(eyeOpen: 0, eyeArc: 0.6, blush: 0.9,
+                         mouth: .init(width: 3.5, top: 2, bottom: 2),
+                         leftHand: CGPoint(x: 25, y: 56), rightHand: CGPoint(x: 75, y: 56),
+                         squash: 0.94,
+                         shield: .init(center: CGPoint(x: 50, y: 59), scale: 1.08))
+        case .blocking:
+            GuardianPose(eyeScale: 1.12, gaze: CGSize(width: 0, height: -3), browTilt: -24, blush: 0.3,
+                         mouth: .init(width: 4, top: -2, bottom: -2),
+                         leftHand: CGPoint(x: 21, y: 68), rightHand: CGPoint(x: 79, y: 68),
+                         squash: 1.05,
+                         shield: .init(center: CGPoint(x: 50, y: 73), scale: 1.16))
         }
     }
 }
@@ -126,6 +153,7 @@ struct GuardianView: View {
                     .frame(width: 7, height: 10)
                     .position(x: 50, y: 75)
                 face(pose)
+                shield(pose.shield)
                 hand(tint).rotationEffect(.degrees(-22)).position(pose.leftHand)
                 hand(tint).rotationEffect(.degrees(22)).position(pose.rightHand)
             }
@@ -138,7 +166,7 @@ struct GuardianView: View {
         .frame(width: 100, height: 100)
         .scaleEffect(size / 100)
         .frame(width: size, height: size)
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.68),
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.68),
                    value: mood)
         .task(id: idles) { await idle() }
         .accessibilityHidden(true)
@@ -180,6 +208,46 @@ struct GuardianView: View {
                 .frame(width: 1, height: 1)
                 .position(x: 50 + pose.gaze.width * 0.4, y: 57)
         }
+    }
+
+    /// Without a shield it stays in the tree, small and out of sight, so that it comes up and goes down.
+    private func shield(_ shield: GuardianPose.Shield?) -> some View {
+        let place = shield ?? .init(center: CGPoint(x: 50, y: 92), scale: 0.4, angle: 14)
+        let violet = Color(.displayP3, red: 0.5, green: 0.36, blue: 0.9)
+        return ZStack {
+            ShieldShape()
+                .fill(LinearGradient(colors: [violet.mix(with: .white, by: 0.35), violet],
+                                     startPoint: .top, endPoint: .bottom))
+                .overlay { if idles { glint } }
+                .clipShape(ShieldShape())
+            ShieldShape()
+                .stroke(violet.mix(with: .white, by: 0.75), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+            Keyhole()
+                .fill(.white.opacity(0.9))
+                .frame(width: 10, height: 15)
+                .offset(y: -1)
+        }
+        .frame(width: 44, height: 42)
+        .compositingGroup()
+        .shadow(color: Self.ink.opacity(0.3), radius: 2, y: 1)
+        .scaleEffect(place.scale)
+        .rotationEffect(.degrees(place.angle))
+        .opacity(shield == nil ? 0 : 1)
+        .position(place.center)
+    }
+
+    /// A streak of light that crosses the shield once whenever Bo moves.
+    private var glint: some View {
+        Rectangle()
+            .fill(.white.opacity(0.55))
+            .frame(width: 9, height: 80)
+            .rotationEffect(.degrees(24))
+            .keyframeAnimator(initialValue: -50.0, trigger: mood) { streak, x in
+                streak.offset(x: x)
+            } keyframes: { _ in
+                LinearKeyframe(-50, duration: 0.25)
+                CubicKeyframe(50, duration: 0.55)
+            }
     }
 
     private func hand(_ tint: Color) -> some View {
@@ -292,6 +360,22 @@ private struct Keyhole: Shape {
         path.addLine(to: CGPoint(x: rect.midX + rect.width * 0.16, y: rect.minY + rect.width * 0.7))
         path.addLine(to: CGPoint(x: rect.midX + rect.width * 0.34, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.midX - rect.width * 0.34, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct ShieldShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + rect.width * x, y: rect.minY + rect.height * y)
+        }
+        var path = Path()
+        path.move(to: point(0.5, 0))
+        path.addQuadCurve(to: point(1, 0.1), control: point(0.75, 0.12))
+        path.addCurve(to: point(0.5, 1), control1: point(1.02, 0.6), control2: point(0.86, 0.86))
+        path.addCurve(to: point(0, 0.1), control1: point(0.14, 0.86), control2: point(-0.02, 0.6))
+        path.addQuadCurve(to: point(0.5, 0), control: point(0.25, 0.12))
         path.closeSubpath()
         return path
     }

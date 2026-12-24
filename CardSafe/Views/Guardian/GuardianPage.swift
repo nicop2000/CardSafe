@@ -58,6 +58,8 @@ struct GuardianSpeech: View {
     let mood: GuardianMood
     var size: CGFloat = 120
     let line: LocalizedStringKey
+    /// For VoiceOver, where the line alone would make no sense without seeing Bo.
+    var spokenLine: LocalizedStringKey?
 
     var body: some View {
         VStack(spacing: 6) {
@@ -70,6 +72,7 @@ struct GuardianSpeech: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Color(.secondarySystemGroupedBackground), in: SpeechBubble())
+                .accessibilityLabel(Text(spokenLine ?? line))
                 .accessibilityIdentifier("guardian.line")
         }
         .animation(.smooth(duration: 0.25), value: mood)
