@@ -135,6 +135,12 @@ class KeychainAccessor {
         try store(try JSONEncoder().encode(record), key: VaultItemKind.keyRecord.key(for: record.id), sync: sync)
     }
 
+    /// The ids that key records are stored under, whether the records can be read or not.
+    func keyRecordIDs() -> [UUID] {
+        let prefix = VaultItemKind.keyRecord.key(for: UUID()).dropLast(UUID().uuidString.count)
+        return itemKeys(of: .keyRecord).compactMap { UUID(uuidString: String($0.dropFirst(prefix.count))) }
+    }
+
     func deleteRecord(id: UUID) {
         try? items.deleteItem(key: VaultItemKind.keyRecord.key(for: id))
     }

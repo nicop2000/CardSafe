@@ -796,6 +796,36 @@ final class KeyReplacementTests {
         #expect(holder.canRead(itemID: Card.amex.id) == false)
     }
 
+    @Test("A device that started out on a planted key does not go on writing with it after the exclusion")
+    func deviceThatStartedOnAPlantedKey() async throws {
+        let (phone, oldID, oldKey) = try await makePhone()
+        let holder = holder(oldID, oldKey)
+        let tabletDefaults = makeDefaults()
+        let planted = try holder.plantKey(id: Holder.id(sortingBefore: oldID, true))
+        let tablet = makeVault("Tablet", defaults: tabletDefaults, biometricKey: { planted })
+        // Only the planted record has reached the tablet when the password is first entered there.
+        let genuine = holder.copyOfEverything().filter { $0.key.hasPrefix("vaultKey.") && !$0.key.hasSuffix(planted.id.uuidString) }
+        try holder.delete(recordOf: oldID)
+        #expect(await tablet.unlock(password: "secret-12"))
+        try holder.put(genuine)
+        try tablet.save(Card.amex)
+        #expect(holder.canRead(itemID: Card.amex.id))
+
+        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+        tablet.checkAccess()
+
+        #expect(storage.vaultRecords().count == 1)
+        #expect(tablet.state == .locked)
+        #expect(throws: VaultError.self) { try tablet.save(Card.mastercard) }
+        #expect(await tablet.unlockWithBiometrics(reason: "") == false)
+        #expect(await tablet.unlock(password: "secret-34") == false)
+        #expect(tablet.foundDifferentVault)
+        tablet.acceptDifferentVault()
+        #expect(await tablet.unlock(password: "secret-34"))
+        try tablet.save(Card.mastercard)
+        #expect(holder.canRead(itemID: Card.mastercard.id) == false)
+    }
+
     @Test("After a password change the old password opens nothing this device goes by", arguments: [true, false])
     func passwordChangeWithAnotherKeyAround(sortsFirst: Bool) async throws {
         let (phone, oldID, oldKey) = try await makePhone()

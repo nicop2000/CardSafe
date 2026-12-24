@@ -532,7 +532,11 @@ final class Vault: ObservableObject {
         replacedKeyIDs.insert(old.id)
         pin = Pin(key: new.identity)
         writeKey = new
-        storage.deleteRecord(id: old.id)
+        // No other record stays: whatever the old password still opens, the excluded device opens too,
+        // and a device that started out on such a key would go on writing with it.
+        for id in storage.keyRecordIDs() where id != new.id {
+            storage.deleteRecord(id: id)
+        }
         moveEntriesToWriteKey()
         applyBiometricSetting()
         return true
