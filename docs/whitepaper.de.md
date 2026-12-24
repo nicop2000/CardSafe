@@ -1,0 +1,227 @@
+# CardSafe: Whitepaper zur Sicherheit
+
+Dieses Papier beschreibt CardSafe 0.2.0 im Stand des Commits `1be986d` vom Dezember 2026. Die englische Fassung steht in [whitepaper.en.md](whitepaper.en.md).
+
+## Zusammenfassung
+
+CardSafe speichert Zahlungskarten und sichere Notizen auf iPhone und iPad. Die App verschlüsselt jeden Eintrag mit einem zufälligen Datenschlüssel. Diesen Datenschlüssel verschlüsselt sie mit einem Schlüssel, den sie aus dem App-Passwort ableitet. Beides liegt im Schlüsselbund von Apple. Ist die Synchronisierung eingeschaltet, bringt der iCloud-Schlüsselbund die Daten auf deine anderen Geräte. CardSafe hat keinen eigenen Server und kein eigenes Benutzerkonto.
+
+Wenn du entscheiden willst, ob du der App vertraust, sind diese Grenzen am wichtigsten:
+
+- Jedes Gerät, das den Schlüsselbund deines Apple-Accounts synchronisiert, kann die verschlüsselten Daten lesen, ändern und löschen. Daran ändert es nichts, wenn du das Gerät in CardSafe ausschließt.
+- Schließt du ein unbekanntes Gerät aus, schützt das nur, was du danach speicherst oder änderst.
+- Wer an die verschlüsselten Daten kommt, kann beliebig viele Passwörter durchprobieren. Dann hängt alles davon ab, wie stark dein App-Passwort ist.
+- Niemand außerhalb des Projekts hat die App geprüft.
+
+Die vollständige Liste steht unter [Grenzen und offene Risiken](#grenzen-und-offene-risiken).
+
+## Was CardSafe ist und was nicht
+
+CardSafe bewahrt Daten auf, die du nachschlagen willst, zum Beispiel Kartennummern, Prüfziffern, PINs, Ausweisnummern und Wiederherstellungsschlüssel. Die App bezahlt nicht und füllt keine Formulare aus. Ihr Code stellt keine eigenen Netzwerkanfragen. Daten verlassen das Gerät nur über Dienste von Apple: über den iCloud-Schlüsselbund, über den iCloud-Speicher für die Einstellung zur Synchronisierung und über Backups des Geräts.
+
+Ein vergessenes Passwort lässt sich nicht wiederherstellen. **Passwort vergessen?** löscht den Tresor. Bei eingeschalteter Synchronisierung löscht es ihn auf allen Geräten.
+
+"Tresor" meint hier den Datenschlüssel samt allen Einträgen, die mit ihm versiegelt sind. "Versiegelt" heißt verschlüsselt und gegen unbemerkte Änderungen geschützt.
+
+## Bedrohungsmodell
+
+CardSafe richtet sich gegen drei Angreifer. Der erste hat dein entsperrtes Telefon, aber nicht das App-Passwort. Der zweite hat die verschlüsselten Daten kopiert, etwa aus einem Backup. Der dritte besitzt ein Gerät, das du ausgeschlossen hast. Er kennt das alte Passwort und den alten Datenschlüssel und kann alle synchronisierten Daten lesen, schreiben und löschen.
+
+CardSafe schützt nicht vor einem kompromittierten Betriebssystem, vor einer veränderten App auf deinem eigenen Gerät oder vor jemandem, der dir beim Tippen des Passworts zusieht. Die App verlässt sich darauf, dass iOS, die Secure Enclave, Apples Kryptobibliotheken und der iCloud-Schlüsselbund so arbeiten, wie sie dokumentiert sind.
+
+| Situation | Ergebnis |
+| --- | --- |
+| Ein Fremder öffnet CardSafe auf deinem entsperrten Telefon | Er sieht den Sperrbildschirm. Nach fünf falschen Passwörtern muss er warten. |
+| Ein Fremder kennt auch den Gerätecode | Er kann über **Passwort vergessen?** den ganzen Tresor löschen. Lesen kann er ihn ohne App-Passwort oder biometrischen Treffer nicht. |
+| Jemand kopiert die verschlüsselten Daten | Er kann das App-Passwort offline erraten. Jeder Versuch kostet 600.000 PBKDF2-Iterationen. |
+| Das Passwort deines Apple-Accounts wird gestohlen | Laut Apple bleibt der Inhalt des iCloud-Schlüsselbunds dann geschützt [19]. Bringt der Angreifer trotzdem ein Gerät in den Synchronisierungskreis, bleibt das App-Passwort als Hürde. |
+| Jemand kennt das App-Passwort und hat ein Gerät im Synchronisierungskreis | Er kann alles lesen, bis du den Schlüssel ersetzt. |
+| Du schließt dieses Gerät als unbekannt aus | Solange der Besitzer das neue Passwort nicht errät, kann er nichts lesen, was deine aktualisierten Geräte danach speichern. Er kann weiterhin löschen, stören und in den unten genannten Grenzen Einträge einschleusen. |
+
+## Gespeicherte Daten
+
+### Zwei Schichten von Schlüsseln
+
+CardSafe erzeugt den Datenschlüssel mit CryptoKit als zufälligen Schlüssel von 256 Bit [9]. Er versiegelt die Einträge. Aus dem App-Passwort entsteht nur der Schlüssel, der den Datenschlüssel verpackt. NIST SP 800-132 beschreibt diesen Aufbau in Abschnitt 5.4 als Option 2a [2].
+
+Änderst du das Passwort, schreibt die App deshalb nur einen neuen Schlüsseldatensatz. Der Datenschlüssel bleibt gleich. Wer eine alte Kopie des Schlüsseldatensatzes behalten hat und das alte Passwort kennt, hat damit weiterhin den aktuellen Datenschlüssel. Ersetzt wird er nur, wenn du ein unbekanntes Gerät ausschließt.
+
+| Zweck | Verfahren und Parameter |
+| --- | --- |
+| Vom Passwort zum Verpackungsschlüssel | PBKDF2 mit HMAC-SHA-256, 600.000 Iterationen, zufälliges Salt von 16 Byte, 32 Byte Ausgabe |
+| Verpacken des Datenschlüssels | AES-256-GCM. Die IDs dieses Schlüssels und der von ihm abgelösten Schlüssel sind mit authentifiziert. |
+| Einträge und Gerätedatensätze | AES-256-GCM mit dem Datenschlüssel. Die ID des Eintrags ist mit authentifiziert. |
+| Signaturschlüssel für eine Übergabe | HKDF-SHA-256 aus dem Datenschlüssel, mit eigenem `info`-Text, 32 Byte Ausgabe |
+| Signatur der Übergabe | Ed25519 |
+
+AES-GCM verschlüsselt und erkennt Änderungen in einem Schritt [1]. Weil die ID mit authentifiziert ist, lässt sich ein Chiffrat nicht öffnen, das jemand an die Stelle eines anderen Eintrags kopiert hat. GCM braucht für jeden Vorgang mit demselben Schlüssel eine neue Nonce. CryptoKit erzeugt eine zufällige, wenn der Aufrufer keine angibt [8]. So nutzt CardSafe die Funktion. Bei zufälligen Nonces erlaubt das NIST höchstens 2^32 Vorgänge pro Schlüssel [1, Abschnitt 8.3]. Die App zählt sie nicht mit.
+
+### Die Parameter im Vergleich mit Empfehlungen
+
+RFC 8018 und SP 800-132 nennen übereinstimmend mindestens 1.000 PBKDF2-Iterationen [2, 3]. OWASP empfiehlt für HMAC-SHA-256 derzeit 600.000, und genau diesen Wert verwendet CardSafe [4]. Die erste Wahl von OWASP ist allerdings Argon2id, das zusätzlich einstellbar viel Speicher verlangt. PBKDF2 kann das nicht.
+
+Das Salt hat 128 Bit, das Minimum aus SP 800-132 [2], und stammt aus dem Zufallsgenerator des Systems, den Swift bereitstellt [10]. Die Zahl der Iterationen steht im Schlüsseldatensatz. Erhöht eine spätere Version den Standardwert, behält ein vorhandener Datensatz den alten, bis du das Passwort änderst oder der Schlüssel ersetzt wird.
+
+### Was ohne Schlüssel lesbar bleibt
+
+CardSafe versiegelt Kartendaten, Notizen und Gerätenamen. Wer die Daten im Schlüsselbund lesen kann, sieht auch ohne Passwort einige Metadaten: Anzahl, Art und ungefähre Länge der Einträge, Salts und Iterationszahlen, Schlüssel-IDs und öffentliche Schlüssel sowie die Zeitpunkte von Schlüsselwechseln und Ausschlüssen.
+
+### Einstellungen im Schlüsselbund
+
+Die Daten haben die Zugriffsklasse `whenUnlocked`. Das System gibt sie nur bei entsperrtem Gerät heraus, und über verschlüsselte Backups ziehen sie auf ein neues Gerät um [12]. Ein Backup ist deshalb ein möglicher Weg zu den Chiffraten. Daten im Schlüsselbund können sich unter iOS nur Apps desselben Entwicklers teilen [11]. Die einzige externe Abhängigkeit von CardSafe ist das Paket KeychainManager 3.3.0, das die Aufrufe des Schlüsselbunds kapselt.
+
+## Entsperren
+
+### Passwort
+
+Ein neues Passwort braucht mindestens acht Zeichen. CardSafe schätzt seine Stärke anhand der Länge, der Zeichenarten und einiger häufiger Muster. Die Schätzung ist grob. Ein als schwach eingestuftes Passwort nimmt die App nur an, wenn du bestätigst, dass es leicht zu erraten ist.
+
+NIST SP 800-63B-4 ist strenger. Das Dokument verlangt 15 Zeichen, wenn das Passwort der einzige Faktor ist, und den Abgleich mit einer Liste häufiger und bekannt gewordener Passwörter [5]. Es behandelt die Anmeldung bei Onlinediensten und gilt hier also nicht unmittelbar. Allerdings bremst einen Angreifer mit einer Kopie des Tresors auch keine Begrenzung der Versuche. Nimm am besten mehrere zufällig gewählte Wörter.
+
+### Begrenzung der Versuche
+
+Die ersten vier falschen Passwörter in Folge bleiben ohne Wirkung. Nach dem fünften wartet man 1 Minute, nach dem sechsten 5 Minuten, nach dem siebten 15 Minuten und nach jedem weiteren 60 Minuten. In dieser Zeit lehnt die App auch das richtige Passwort ab.
+
+Die App misst die Wartezeit mit einer Uhr, die mit dem Gerät startet und im Ruhezustand weiterläuft [18]. Das Datum in den Einstellungen zu verstellen, verkürzt die Wartezeit nicht. Nach einem Neustart beginnt sie von vorn. Der Zähler liegt im Schlüsselbund und wandert nicht auf ein anderes Gerät [13].
+
+Die Begrenzung gilt nur für das Passwortfeld auf dem Sperrbildschirm. Vor einer Passwortänderung fragt die App das bisherige Passwort ohne Begrenzung ab. Dorthin kommt man aber nur in der entsperrten App.
+
+### Face ID und Touch ID
+
+Ist das biometrische Entsperren eingeschaltet, legt CardSafe eine zweite Kopie des Datenschlüssels im Schlüsselbund ab. Sie bleibt auf dem Gerät [13]. Sie trägt das Merkmal `biometryCurrentSet`. Das System macht sie deshalb ungültig, sobald jemand einen Finger hinzufügt oder entfernt oder Face ID neu einrichtet [15]. Die Bedingung prüft die Secure Enclave [11]. Der Gerätecode öffnet diese Kopie nicht.
+
+Apple gibt die Wahrscheinlichkeit, dass eine zufällige Person durchkommt, für Face ID mit weniger als 1 zu 1.000.000 an und für Touch ID mit weniger als 1 zu 50.000. Bei Zwillingen, ähnlich aussehenden Geschwistern und Kindern unter 13 Jahren ist sie höher [16]. Du kannst das biometrische Entsperren in den Einstellungen abschalten.
+
+### Während die App offen ist
+
+Solange der Tresor entsperrt ist, liegt der Datenschlüssel im Arbeitsspeicher. Ist die App nicht im Vordergrund, zeigt sie ihren Inhalt unscharf. Die automatische Sperre greift nach null Sekunden bis fünf Minuten, voreingestellt sind fünf Sekunden. Diese Frist prüft CardSafe erst, wenn du zur App zurückkehrst. Bis dahin kann der Schlüssel im Speicher der angehaltenen App bleiben, auch bei der Einstellung **Sofort**.
+
+Um eine Prüfziffer, eine PIN oder den Inhalt einer Notiz anzuzeigen oder zu kopieren, brauchst du Face ID, Touch ID oder den Gerätecode [17]. Dasselbe gilt, wenn du einen Eintrag bearbeitest. Die volle Kartennummer erscheint ohne weitere Bestätigung. Auf einem Gerät ohne Code entfallen diese Bestätigungen. Kopierte Werte bleiben auf dem Gerät und verfallen nach 60 Sekunden.
+
+## Synchronisierung und die Rolle von Apple
+
+Anfangs ist die Synchronisierung aus. Schaltest du sie ein, kennzeichnet CardSafe seine Daten als synchronisierbar, und der iCloud-Schlüsselbund verteilt sie. Findet ein Gerät beim Entsperren des Tresors synchronisierte Daten vor, schaltet es die Einstellung selbst ein. Laut Apple sind diese Daten Ende-zu-Ende-verschlüsselt, Apple kann sie also nicht lesen [19]. Die Verschlüsselung von CardSafe kommt als zweite Schicht hinzu.
+
+Ein neues Gerät kommt in den Synchronisierungskreis, wenn ein vorhandenes es zulässt oder wenn der iCloud-Schlüsselbund wiederhergestellt wird [20]. Bei Accounts mit Zwei-Faktor-Authentifizierung braucht die Wiederherstellung einen Gerätecode [21]. Apple begrenzt sie auf zehn Versuche [22]. Wer die verschlüsselten Daten erhält, hängt also davon ab, wie gut der Apple-Account und die Gerätecodes geschützt sind.
+
+Wird ein synchronisierter Eintrag geändert oder gelöscht, betrifft das alle Kopien [14]. CardSafe kann einem einzelnen Gerät diese Möglichkeit nicht nehmen. Schaltest du die Synchronisierung aus, behält die App die Daten auf diesem Gerät und entfernt sie aus iCloud und damit von den anderen Geräten.
+
+Im Vordergrund sucht die App alle fünf Sekunden nach Neuigkeiten. Ein Gerät, das offline ist oder auf dem niemand CardSafe öffnet, erfährt nichts.
+
+## Geräte und Ausschluss
+
+Jedes Gerät, auf dem das Passwort den Tresor geöffnet hat, schreibt einen versiegelten Gerätedatensatz. Er enthält den Namen, die Art des Geräts und die Zeitpunkte, zu denen es hinzukam und zuletzt gesehen wurde. Die anderen Geräte weisen auf ein neues hin. Eine veränderte App könnte die Daten lesen, ohne sich einzutragen.
+
+Du kannst ein Gerät auf zwei Arten ausschließen. Beide brauchen die Synchronisierung, weil der Ausschluss über iCloud zum Gerät gelangt.
+
+**Es ist meins, aber ausgedient** nimmt das Gerät von der Liste. Sobald die App dort den Vermerk findet, sperrt sie sich und löscht ihre biometrische Kopie. Passwort und Datenschlüssel bleiben gleich. Mit dem Passwort kommt das Gerät als neuer Eintrag zurück. Gegen jemanden, der das Passwort kennt, schützt diese Wahl nicht.
+
+**Ich kenne dieses Gerät nicht** ersetzt das Passwort und den Datenschlüssel.
+
+### So wird ein Schlüssel ersetzt
+
+```mermaid
+sequenceDiagram
+    participant A as Dein Gerät
+    participant K as Synchronisierter Schlüsselbund
+    participant B as Dein zweites Gerät
+    participant X as Ausgeschlossenes Gerät
+    A->>A: Verpackungsschlüssel aus neuem Passwort ableiten
+    A->>A: Neuen Datenschlüssel erzeugen
+    A->>K: Alter Datenschlüssel, mit dem neuen versiegelt
+    A->>K: Neuer Schlüsseldatensatz mit signierter Übergabe
+    A->>A: Pin auf den neuen Schlüssel setzen
+    A->>K: Alle anderen Schlüsseldatensätze löschen
+    A->>K: Einträge mit dem neuen Schlüssel versiegeln
+    A->>K: Ausschlussvermerk für X
+    K->>B: Übergabe, gegen den Pin geprüft
+    B->>B: Pin versetzen, sperren, neues Passwort verlangen
+    K->>X: Ausschlussvermerk
+    X->>X: Die unveränderte App sperrt sich
+```
+
+Zwei Mechanismen halten deine Geräte beim richtigen Schlüssel.
+
+**Der Pin.** Jedes Gerät merkt sich den einen Schlüssel, mit dem es schreibt, und zwar als ID und öffentlichen Schlüssel. Den Pin setzt es, wenn es selbst einen Tresor anlegt oder wenn das Passwort dort zum ersten Mal einen Tresor öffnet. Öffnet ein Passwort später nur einen Tresor mit einem anderen Schlüssel, lehnt das Gerät ihn ab.
+
+**Die Übergabe.** Das ersetzende Gerät signiert die Aussage "auf Schlüssel A folgt Schlüssel B" mit einem Schlüssel, den es aus A ableitet. Die Ableitung ist HKDF [6], die Signatur Ed25519 [7]. Andere Geräte können sie auch gesperrt prüfen, denn dafür reicht der öffentliche Schlüssel im Pin. Der Pin wandert nur entlang gültiger Übergaben. Ein Gerät, das bei B angekommen ist, akzeptiert keine mit A signierte Übergabe mehr.
+
+Auch der Besitzer des alten Schlüssels kann eine Übergabe von A signieren. Findet ein Gerät zwei verschiedene Nachfolger, wählt es keinen aus. Es bleibt gesperrt und bietet **Neues CardSafe übernehmen** an. Dasselbe Angebot erscheint, wenn es einen Tresor ohne Verbindung zum eigenen findet. Stimme nur zu, wenn du CardSafe selbst zurückgesetzt oder den Schlüssel selbst ersetzt hast. Gib danach nur das neue Passwort ein. Kennt ein Angreifer es nicht, lässt sich ein von ihm untergeschobener Tresor damit nicht öffnen.
+
+Bricht der Vorgang ab, hat sich entweder nichts geändert, oder das nächste Entsperren bringt ihn zu Ende. Einträge gehen dabei nicht verloren, weil die App zuerst den alten Datenschlüssel unter dem neuen ablegt.
+
+### Die Frist von 30 Tagen
+
+Ein Gerät, das offline war, speichert vielleicht noch Einträge mit dem alten Schlüssel. Deine Geräte nehmen sie 30 Tage lang an und versiegeln sie mit dem neuen Schlüssel. Der Beginn der Frist ist authentifiziert und lässt sich nicht verschieben. Was später eintrifft, übergeht die App. Auch der Besitzer des alten Schlüssels kann diese Frist nutzen.
+
+## Grenzen und offene Risiken
+
+**Apple-Account und Synchronisierung**
+
+1. Jedes Gerät im Synchronisierungskreis kann die verschlüsselten Daten lesen, schreiben und löschen. Ein ausgeschlossenes Gerät kann den Tresor löschen oder Datensätze beschädigen und so deine Geräte aussperren. Entferne es aus deinem Apple-Account und ändere dort das Passwort. Ein eigenes Backup legt CardSafe nicht an.
+2. Auch ein ausgeschlossenes Gerät erhält den neuen Schlüsseldatensatz und kann das neue Passwort offline erraten. Ein schwaches neues Passwort macht den Ausschluss wertlos.
+
+**Ausschluss**
+
+3. Der Ausschluss wirkt nur nach vorn. Was das Gerät vorher lesen konnte, kennt sein Besitzer weiterhin. Waren Kartendaten darunter, lass die Karten sperren.
+4. Der Vermerk, der ein ausgeschlossenes Gerät sperrt, ist weder verschlüsselt noch signiert. Die unveränderte App befolgt ihn, eine veränderte ignoriert ihn. Wer in den Schlüsselbund schreiben kann, kann ihn auch fälschen oder löschen.
+5. Ein Gerät, das den Wechsel noch nicht gesehen hat, lässt sich täuschen. Ein Angreifer kann den alten Schlüsseldatensatz zurücklegen. Er kann auch eine falsche Übergabe signieren und die echte entfernen. Tippst du dort das alte Passwort ein, schreibt das Gerät Einträge, die der Angreifer lesen kann.
+6. Dasselbe gilt für ein Gerät ohne Pin, etwa nach dem Zurücksetzen oder einer Neuinstallation. Es vertraut dem ersten Tresor, den das Passwort öffnet.
+7. Der Besitzer des alten Schlüssels kann 30 Tage lang Einträge einschleusen und vorhandene überschreiben, und deine Geräte übernehmen sie. Wann die Frist endet, bestimmt die Uhr des jeweiligen Geräts.
+8. Ersetzen zwei Geräte den Schlüssel gleichzeitig, kann sich der Tresor spalten. Jedes akzeptiert dann nur seinen eigenen Schlüssel, und du musst dich für einen entscheiden. Einträge, die nur mit dem anderen versiegelt sind, bleiben unter Umständen unlesbar.
+
+**Integrität**
+
+9. Die App nimmt Karten im unverschlüsselten Format früher Versionen weiterhin an, um sie umzustellen. Wer in den synchronisierten Schlüsselbund schreiben kann, kann deshalb ganz ohne Schlüssel eine Karte einschleusen oder überschreiben, auch nach den 30 Tagen. Einträge werden dadurch nicht lesbar, aber eine gespeicherte Kartennummer könnte falsch sein.
+10. CardSafe bemerkt nicht, wenn ein Eintrag gelöscht oder durch eine ältere Fassung seiner selbst ersetzt wurde.
+11. Die App liest die Iterationszahl aus dem Schlüsseldatensatz, bevor sie deren Echtheit prüfen kann. Ein manipulierter Datensatz mit einem extremen Wert kann das Entsperren stark verzögern oder die App abstürzen lassen.
+
+**Passwort und Gerät**
+
+12. Alles beruht auf dem App-Passwort, dem Apple-Account und dem Gerätecode.
+13. Eine gewöhnliche Passwortänderung ersetzt den Datenschlüssel nicht. Kennt womöglich jemand dein Passwort, schließe stattdessen das Gerät als unbekannt aus.
+14. Wer dein entsperrtes Gerät und seinen Code hat, kann den Tresor ohne das App-Passwort löschen.
+
+**Prüfung**
+
+15. Eine externe Prüfung gab es nicht. Das Übergabeprotokoll wurde für diese App entworfen und nicht formal analysiert.
+
+## Wie getestet wurde
+
+Das Projekt hat 111 Unit-Tests. Für dieses Papier liefen sie auf einem iPhone-Simulator mit Xcode 27.3 und waren alle erfolgreich. Dazu kommen 40 Tests der Oberfläche, die für dieses Papier nicht ausgeführt wurden.
+
+36 der Unit-Tests befassen sich mit dem Ersetzen des Schlüssels. Viele davon stellen einen Angreifer nach, der das alte Passwort und den alten Datenschlüssel hat und gespeicherte Daten beliebig verändert. Acht festgelegte Angriffsfolgen prüfen, dass er nichts lesen kann, was ein Gerät mit dem neuen Schlüssel speichert. Andere Tests brechen den Wechsel an vier Stellen ab und prüfen, dass kein Eintrag verloren geht.
+
+Diese Lücken bleiben:
+
+- Kein automatischer Test gleicht zwei echte Geräte über iCloud ab. Die Tests bilden mehrere Geräte auf einem gemeinsamen Schlüsselbund nach, ohne die Verzögerungen und Konflikte von iCloud.
+- Der Simulator setzt den biometrischen Schutz der Schlüsselkopie nicht durch.
+- Kein automatischer Test deckt VoiceOver, große Schrift oder reduzierte Bewegung ab.
+- Die Unit-Tests für den Tresor rechnen aus Zeitgründen mit 10 PBKDF2-Iterationen.
+
+## Quellen
+
+Alle Quellen wurden am 24. Dezember 2026 geöffnet und geprüft.
+
+1. NIST, SP 800-38D, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, 2007. <https://csrc.nist.gov/pubs/sp/800/38/d/final>
+2. NIST, SP 800-132, *Recommendation for Password-Based Key Derivation, Part 1: Storage Applications*, 2010. <https://csrc.nist.gov/pubs/sp/800/132/final>
+3. IETF, RFC 8018, *PKCS #5: Password-Based Cryptography Specification Version 2.1*, 2017. <https://www.rfc-editor.org/rfc/rfc8018.html>
+4. OWASP, *Password Storage Cheat Sheet*. <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
+5. NIST, SP 800-63B-4, *Digital Identity Guidelines: Authentication and Authenticator Management*, 2025. <https://pages.nist.gov/800-63-4/sp800-63b.html>
+6. IETF, RFC 5869, *HMAC-based Extract-and-Expand Key Derivation Function (HKDF)*, 2010. <https://www.rfc-editor.org/rfc/rfc5869.html>
+7. IRTF, RFC 8032, *Edwards-Curve Digital Signature Algorithm (EdDSA)*, 2017. <https://www.rfc-editor.org/rfc/rfc8032.html>
+8. Apple Developer Documentation, CryptoKit, *AES.GCM seal(_:using:nonce:authenticating:)*. <https://developer.apple.com/documentation/cryptokit/aes/gcm/seal(_:using:nonce:authenticating:)>
+9. Apple Developer Documentation, CryptoKit, *SymmetricKey init(size:)*. <https://developer.apple.com/documentation/cryptokit/symmetrickey/init(size:)>
+10. Apple Developer Documentation, Swift, *SystemRandomNumberGenerator*. <https://developer.apple.com/documentation/swift/systemrandomnumbergenerator>
+11. Apple Platform Security, *Keychain data protection*, 2024. <https://support.apple.com/guide/security/keychain-data-protection-secb0694df1a/web>
+12. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenUnlocked*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlocked>
+13. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenUnlockedThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlockedthisdeviceonly>
+14. Apple Developer Documentation, Security, *kSecAttrSynchronizable*. <https://developer.apple.com/documentation/security/ksecattrsynchronizable>
+15. Apple Developer Documentation, Security, *SecAccessControlCreateFlags.biometryCurrentSet*. <https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/biometrycurrentset>
+16. Apple Platform Security, *Optic ID, Face ID, Touch ID, passcodes, and passwords*, 2024. <https://support.apple.com/guide/security/sec9479035f1/web>
+17. Apple Developer Documentation, LocalAuthentication, *LAPolicy.deviceOwnerAuthentication*. <https://developer.apple.com/documentation/localauthentication/lapolicy/deviceownerauthentication>
+18. Apple Developer Documentation, Kernel, *mach_continuous_time*. <https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time>
+19. Apple Platform Security, *iCloud Keychain security overview*, 2024. <https://support.apple.com/guide/security/icloud-keychain-security-overview-sec1c89c6f3b/web>
+20. Apple Platform Security, *Secure keychain syncing*, 2024. <https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web>
+21. Apple Platform Security, *Secure iCloud Keychain recovery*, 2022. <https://support.apple.com/guide/security/secure-icloud-keychain-recovery-secdeb202947/web>
+22. Apple Platform Security, *Escrow security for iCloud Keychain*, 2024. <https://support.apple.com/guide/security/escrow-security-for-icloud-keychain-sec3e341e75d/web>

@@ -1,0 +1,227 @@
+# CardSafe security white paper
+
+This paper describes CardSafe 0.2.0 at commit `1be986d`, December 2026. A German version is in [whitepaper.de.md](whitepaper.de.md).
+
+## Summary
+
+CardSafe stores payment cards and secure notes on iPhone and iPad. It encrypts every entry with a random data key and encrypts that key with a key derived from the app password. The results are stored in the Apple keychain. If you turn on sync, iCloud Keychain carries them to your other devices. CardSafe has no server and no account of its own.
+
+These limits matter most when you decide whether to trust the app:
+
+- Every device that syncs the keychain of your Apple Account can read, change and delete the encrypted items. Excluding a device in CardSafe does not change that.
+- Excluding an unknown device protects only what you save or change afterwards.
+- Whoever obtains the encrypted items can guess passwords without a limit on attempts. Everything then depends on the strength of your app password.
+- Nobody outside the project has audited the app.
+
+The section [Limits and open risks](#limits-and-open-risks) has the full list.
+
+## What CardSafe is and is not
+
+CardSafe stores data you want to look up, such as card numbers, CVVs, PINs, identity numbers and recovery keys. It does not make payments or fill in forms. The app's code contains no network requests of its own. Data leaves the device only through Apple's services, that is iCloud Keychain, the iCloud key-value store for the sync setting, and device backups.
+
+There is no recovery path for a forgotten password. **Forgot password?** deletes the vault. If sync is on, it deletes the vault on all devices.
+
+In this paper, "vault" means the data key together with all entries sealed with it. "Sealed" means encrypted and protected against undetected changes.
+
+## Threat model
+
+CardSafe is built against three attackers. The first has your unlocked phone but not the app password. The second has copied the encrypted items, for example from a backup. The third holds a device you have excluded, knows the old password and the old data key, and can read, write and delete every synced item.
+
+CardSafe does not defend against a compromised operating system, a modified copy of the app on your own device, or someone who watches you type the password. It relies on iOS, the Secure Enclave, Apple's cryptographic libraries and iCloud Keychain to work as documented.
+
+| Situation | Outcome |
+| --- | --- |
+| A stranger opens CardSafe on your unlocked phone | They see the lock screen. After five wrong passwords, they have to wait. |
+| A stranger also knows your device passcode | They can delete the whole vault through **Forgot password?**, but cannot read it without the app password or a biometric match. |
+| Someone copies the encrypted items | They can guess the app password offline, at 600,000 PBKDF2 iterations per guess. |
+| Your Apple Account password is stolen | Apple states that iCloud Keychain contents stay protected in this case [19]. If the attacker still gets a device into the sync group, the app password is the remaining barrier. |
+| Someone knows the app password and has a device in your sync group | They can read everything until you replace the key. |
+| You exclude that device as unknown | Unless its holder guesses the new password, it can read nothing that your updated devices save afterwards. It can still delete, disrupt and, within the limits below, insert. |
+
+## Data at rest
+
+### Two layers of keys
+
+CardSafe generates the data key with CryptoKit as a random 256-bit key [9]. The data key seals the entries. The app password only produces the key that wraps the data key. NIST SP 800-132 describes this arrangement as option 2a in section 5.4 [2].
+
+A password change therefore writes a new key record and keeps the data key. Someone who kept an old copy of the key record and knows the old password still has the current data key. Only the exclusion of an unknown device replaces it.
+
+| Purpose | Method and parameters |
+| --- | --- |
+| Password to wrapping key | PBKDF2 with HMAC-SHA-256, 600,000 iterations, 16-byte random salt, 32-byte output |
+| Wrapping the data key | AES-256-GCM. The ids of this key and of the keys it replaced are authenticated. |
+| Entries and device records | AES-256-GCM with the data key. The item id is authenticated. |
+| Signing key for a handover | HKDF-SHA-256 from the data key, with its own `info` string, 32-byte output |
+| Handover signature | Ed25519 |
+
+AES-GCM encrypts and detects changes in one step [1]. Because the item id is authenticated, a ciphertext moved to another entry's place does not open. GCM requires a fresh nonce for every operation under the same key. CryptoKit generates a random one when the caller passes none [8], and CardSafe passes none. For random nonces, NIST allows at most 2^32 operations per key [1, section 8.3]. The app does not count them.
+
+### How the parameters compare with recommendations
+
+RFC 8018 and SP 800-132 both name 1,000 PBKDF2 iterations as a minimum [2, 3]. OWASP currently recommends 600,000 for HMAC-SHA-256, which is the value CardSafe uses [4]. OWASP's first choice, however, is Argon2id, which also has a configurable memory cost. PBKDF2 has none.
+
+The salt has 128 bits, the minimum in SP 800-132 [2], and comes from Swift's system random number generator [10]. The iteration count is stored in the key record. If a later version raises the default, an existing record keeps its old count until you change the password or replace the key.
+
+### What stays readable without a key
+
+CardSafe seals card data, notes and device names. Whoever reads the keychain items can still see some metadata without the password: the number, kind and approximate length of entries, the salts and iteration counts, key ids and public keys, and the dates of key replacements and exclusions.
+
+### Keychain settings
+
+The items use the accessibility class `whenUnlocked`. The system releases them only while the device is unlocked, and they move to a new device through encrypted backups [12]. Backups are therefore one way to obtain the ciphertext. iOS lets only apps from the same developer share keychain items [11]. CardSafe's only external dependency is the package KeychainManager 3.3.0, which wraps the keychain calls.
+
+## Unlocking
+
+### Password
+
+A new password needs at least eight characters. CardSafe estimates its strength from its length, its character types and a few common patterns. The estimate is rough. CardSafe accepts a password it rates as weak only after you confirm that it is easy to guess.
+
+NIST SP 800-63B-4 is stricter. It requires 15 characters where a password is the only factor, and a comparison with a list of common and compromised passwords [5]. That document addresses logins to online services, so it does not apply here directly. An attacker with a copy of the vault faces no attempt limit at all, though. Choose a passphrase of several random words.
+
+### Attempt limit
+
+The first four wrong passwords in a row cost nothing. The fifth causes a wait of 1 minute, the sixth 5 minutes, the seventh 15 minutes, and every further one 60 minutes. During the wait, the app refuses the right password too.
+
+The app measures the wait with a clock that starts with the device and keeps running during sleep [18]. Changing the date in the settings does not shorten the wait. A restart begins the current wait again. The counter is a keychain item that does not move to another device [13].
+
+The limit covers only the password field on the lock screen. The prompt for the current password before a password change has no limit, but it appears only in an unlocked app.
+
+### Face ID and Touch ID
+
+If biometric unlock is on, CardSafe keeps a second copy of the data key in the keychain. This copy stays on the device [13]. It carries the flag `biometryCurrentSet`, so the system invalidates it when someone adds or removes a finger or enrolls Face ID again [15]. The Secure Enclave evaluates the condition [11]. The device passcode does not open this copy.
+
+Apple gives the chance that a random person passes as less than 1 in 1,000,000 for Face ID and less than 1 in 50,000 for Touch ID. The chance is higher for twins, for siblings who look alike and for children under 13 [16]. You can turn biometric unlock off in the settings.
+
+### While the app is open
+
+The data key is in memory while the vault is unlocked. The app blurs its content when it is not in the foreground. The automatic lock has a delay from zero to five minutes, with five seconds as the default. CardSafe checks this delay when you return to the app. Until then the key can stay in the memory of the suspended app, even with the setting **Immediately**.
+
+Showing or copying a CVV, a PIN or the content of a note requires Face ID, Touch ID or the device passcode [17]. Editing an entry requires the same. The full card number needs no extra confirmation. On a device without a passcode, these confirmations are skipped. Copied values stay on the device and expire after 60 seconds.
+
+## Sync and the role of Apple
+
+Sync is off at first. When you turn it on, CardSafe marks its items as synchronizable, and iCloud Keychain distributes them. A device that finds synced items when it unlocks the vault turns the setting on by itself. According to Apple, these items are end-to-end encrypted, so Apple cannot read them [19]. CardSafe's own encryption is a second layer under that.
+
+A new device joins the sync group when an existing device approves it or through iCloud Keychain recovery [20]. For accounts with two-factor authentication, recovery uses a device passcode [21], and Apple limits it to ten attempts [22]. The security of the Apple Account and of the device passcodes therefore decides who receives the encrypted items.
+
+Changing or deleting a synced item affects all copies [14]. CardSafe cannot take this ability away from a single device. When you turn sync off, the app keeps the items on that device and removes them from iCloud, and thereby from the other devices.
+
+While the app is in the foreground, it looks for changes every five seconds. A device that is offline, or on which nobody opens CardSafe, learns nothing.
+
+## Devices and exclusion
+
+Each device that has opened the vault with the password writes a sealed device record with its name, its type, and the times it was added and last seen. The other devices show a notice about a new one. A modified app could read the items without registering.
+
+You can exclude a device in two ways. Both need sync, because the exclusion reaches the device through iCloud.
+
+**It's mine, but retired** takes the device off the list. When the app on that device finds the note, it locks and deletes its biometric copy. The password and the data key stay the same. With the password, the device comes back as a new entry. This choice gives no protection against someone who knows the password.
+
+**I don't know this device** replaces the password and the data key.
+
+### How a key is replaced
+
+```mermaid
+sequenceDiagram
+    participant A as Your device
+    participant K as Synced keychain
+    participant B as Your second device
+    participant X as Excluded device
+    A->>A: Derive wrapping key from new password
+    A->>A: Generate new data key
+    A->>K: Old data key, sealed with the new one
+    A->>K: New key record with signed handover
+    A->>A: Move the pin to the new key
+    A->>K: Delete all other key records
+    A->>K: Seal entries again with the new key
+    A->>K: Exclusion note for X
+    K->>B: Handover, checked against the pin
+    B->>B: Move the pin, lock, ask for new password
+    K->>X: Exclusion note
+    X->>X: The unmodified app locks
+```
+
+Two mechanisms keep your devices on the right key.
+
+**The pin.** Each device remembers the one key it writes with, as the key's id and public key. It takes the pin from the vault it creates or from the first vault that the password opens. If a password later opens only a vault with another key, the device refuses it.
+
+**The handover.** The replacing device signs the statement "key A is followed by key B" with a key derived from A. The derivation is HKDF [6], the signature Ed25519 [7]. Other devices can check it while locked, because the public key in the pin is enough. The pin moves only along valid handovers. A device on key B no longer accepts handovers signed with A.
+
+The holder of the old key can also sign a handover away from A. If a device finds two different successors, it does not choose. It stays locked and offers **Adopt the new CardSafe**. It shows the same offer when it finds a vault without a connection to its own. Agree only if you reset CardSafe or replaced the key yourself. Then type only the new password. A vault planted by an attacker who does not know the new password does not open with it.
+
+If the replacement is interrupted, either nothing has changed or the next unlock finishes it. No entries are lost, because the old data key is stored under the new one first.
+
+### The 30-day period
+
+A device that was offline may still save entries with the old key. For 30 days, your devices accept these entries and seal them again with the new key. The start date is authenticated and cannot be moved. Entries that arrive later are skipped. The holder of the old key can use the same period.
+
+## Limits and open risks
+
+**Apple Account and sync**
+
+1. Every device in the sync group can read, write and delete the encrypted items. An excluded device can delete the vault, damage records and so lock your devices out. Remove the device from your Apple Account and change that password. CardSafe keeps no backup of its own.
+2. An excluded device still receives the new key record and can guess the new password offline. A weak new password undoes the exclusion.
+
+**Exclusion**
+
+3. Exclusion works only forwards. What the device could read before remains known to its holder. If they had card details, block the cards.
+4. The note that locks an excluded device is unencrypted and unsigned. The unmodified app obeys it. A modified app ignores it, and anyone who can write to the keychain can forge or delete it.
+5. A device that has not yet seen the replacement can be misled. An attacker can put the old key record back or sign a false handover and remove the genuine one. If you type the old password on such a device, it writes entries that the attacker can read.
+6. The same applies to a device without a pin, for example after a reset or a reinstall. It trusts the first vault that the password opens.
+7. For 30 days, the holder of the old key can insert entries, and overwrite existing ones, and your devices take them over. The device's own clock decides when the period ends.
+8. If two devices replace the key at the same time, the vault can split. Each device then accepts only its own key, and you have to choose one. Entries sealed only with the other key may stay unreadable.
+
+**Integrity**
+
+9. The app still accepts cards in the unencrypted format of early versions, so that they can be migrated. Anyone who can write to the synced keychain can therefore insert or overwrite a card without a key, also after the 30 days. This does not reveal any entries, but a stored card number could be false.
+10. CardSafe does not detect that an entry was deleted or replaced by an older version of itself.
+11. The iteration count in a key record is read before anything can authenticate it. A manipulated record with an extreme value can make unlocking very slow or crash the app.
+
+**Password and device**
+
+12. Everything rests on the app password, the Apple Account and the device passcode.
+13. A normal password change does not replace the data key. If someone may know your password, exclude the device as unknown instead.
+14. Someone with your unlocked device and its passcode can delete the vault without the app password.
+
+**Verification**
+
+15. No external audit has taken place. The handover protocol was designed for this app and has not been formally analysed.
+
+## How it was tested
+
+The project has 111 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 40 user interface tests, which were not run for this paper.
+
+Of the unit tests, 36 deal with key replacement. Many of them model an attacker who holds the old password and the old data key and changes stored items at will. Eight scripted attack sequences check that this attacker cannot read anything saved by a device that uses the new key. Other tests stop the replacement at four points and check that no entry is lost.
+
+The tests leave these gaps:
+
+- No automated test syncs two real devices through iCloud. The tests simulate several devices on one shared keychain, without the delays and conflicts of iCloud.
+- The simulator does not enforce the biometric protection of the key copy.
+- No automated test covers VoiceOver, large text or the reduced motion setting.
+- The unit tests for the vault use 10 PBKDF2 iterations to save time.
+
+## References
+
+All sources were opened and checked on 24 December 2026.
+
+1. NIST, SP 800-38D, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, 2007. <https://csrc.nist.gov/pubs/sp/800/38/d/final>
+2. NIST, SP 800-132, *Recommendation for Password-Based Key Derivation, Part 1: Storage Applications*, 2010. <https://csrc.nist.gov/pubs/sp/800/132/final>
+3. IETF, RFC 8018, *PKCS #5: Password-Based Cryptography Specification Version 2.1*, 2017. <https://www.rfc-editor.org/rfc/rfc8018.html>
+4. OWASP, *Password Storage Cheat Sheet*. <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
+5. NIST, SP 800-63B-4, *Digital Identity Guidelines: Authentication and Authenticator Management*, 2025. <https://pages.nist.gov/800-63-4/sp800-63b.html>
+6. IETF, RFC 5869, *HMAC-based Extract-and-Expand Key Derivation Function (HKDF)*, 2010. <https://www.rfc-editor.org/rfc/rfc5869.html>
+7. IRTF, RFC 8032, *Edwards-Curve Digital Signature Algorithm (EdDSA)*, 2017. <https://www.rfc-editor.org/rfc/rfc8032.html>
+8. Apple Developer Documentation, CryptoKit, *AES.GCM seal(_:using:nonce:authenticating:)*. <https://developer.apple.com/documentation/cryptokit/aes/gcm/seal(_:using:nonce:authenticating:)>
+9. Apple Developer Documentation, CryptoKit, *SymmetricKey init(size:)*. <https://developer.apple.com/documentation/cryptokit/symmetrickey/init(size:)>
+10. Apple Developer Documentation, Swift, *SystemRandomNumberGenerator*. <https://developer.apple.com/documentation/swift/systemrandomnumbergenerator>
+11. Apple Platform Security, *Keychain data protection*, 2024. <https://support.apple.com/guide/security/keychain-data-protection-secb0694df1a/web>
+12. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenUnlocked*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlocked>
+13. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenUnlockedThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlockedthisdeviceonly>
+14. Apple Developer Documentation, Security, *kSecAttrSynchronizable*. <https://developer.apple.com/documentation/security/ksecattrsynchronizable>
+15. Apple Developer Documentation, Security, *SecAccessControlCreateFlags.biometryCurrentSet*. <https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/biometrycurrentset>
+16. Apple Platform Security, *Optic ID, Face ID, Touch ID, passcodes, and passwords*, 2024. <https://support.apple.com/guide/security/sec9479035f1/web>
+17. Apple Developer Documentation, LocalAuthentication, *LAPolicy.deviceOwnerAuthentication*. <https://developer.apple.com/documentation/localauthentication/lapolicy/deviceownerauthentication>
+18. Apple Developer Documentation, Kernel, *mach_continuous_time*. <https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time>
+19. Apple Platform Security, *iCloud Keychain security overview*, 2024. <https://support.apple.com/guide/security/icloud-keychain-security-overview-sec1c89c6f3b/web>
+20. Apple Platform Security, *Secure keychain syncing*, 2024. <https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web>
+21. Apple Platform Security, *Secure iCloud Keychain recovery*, 2022. <https://support.apple.com/guide/security/secure-icloud-keychain-recovery-secdeb202947/web>
+22. Apple Platform Security, *Escrow security for iCloud Keychain*, 2024. <https://support.apple.com/guide/security/escrow-security-for-icloud-keychain-sec3e341e75d/web>
