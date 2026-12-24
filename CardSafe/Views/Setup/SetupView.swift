@@ -1,0 +1,133 @@
+import SwiftUI
+
+struct SetupView: View {
+    @Binding var step: SetupStep
+
+    var body: some View {
+        NavigationStack(path: Binding(
+            get: { step == .welcome ? [] : [step] },
+            set: { step = $0.last ?? .welcome }
+        )) {
+            WelcomeView()
+                .navigationDestination(for: SetupStep.self) { step in
+                    switch step {
+                        case .welcome: WelcomeView()
+                        case .newPassword: PasswordSetupView(purpose: .firstPassword)
+                        case .otherDevice: DeviceGuideView(perspective: .newDevice)
+                    }
+                }
+        }
+    }
+}
+
+private struct WelcomeView: View {
+    var body: some View {
+        GuardianPage(spacing: 24) {
+            GuardianSpeech(mood: .waving, size: 168, line: "Hallo, ich bin Bo, dein Schlossgeist.")
+            PageTitle(
+                title: "Willkommen bei CardSafe",
+                message: "Deine Karten und Notizen, sicher verschlüsselt. Und ich passe auf sie auf."
+            )
+            VStack(spacing: 12) {
+                NavigationLink(value: SetupStep.newPassword) {
+                    ChoiceLabel(title: "Neu anfangen", message: "Ich bin zum ersten Mal hier.", systemImage: "sparkles")
+                }
+                .accessibilityIdentifier("setup.new")
+                NavigationLink(value: SetupStep.otherDevice) {
+                    ChoiceLabel(
+                        title: "Ich nutze CardSafe schon",
+                        message: "Hol meine Einträge hierher.",
+                        systemImage: "iphone.and.arrow.forward.inward"
+                    )
+                }
+                .accessibilityIdentifier("setup.otherDevice")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct VaultFoundView: View {
+    let onContinue: () -> Void
+    @State private var hasArrived = false
+
+    var body: some View {
+        GuardianPage(spacing: 24) {
+            GuardianSpeech(mood: .happy, size: 150, line: "Gefunden! Deine Daten sind da.")
+            PageTitle(
+                title: "Nur noch dein Passwort",
+                message: "Es ist dasselbe wie auf deinem anderen Gerät. Ein neues brauchst du nicht."
+            )
+            MainActionButton(title: "Weiter", action: onContinue)
+                .accessibilityIdentifier("setup.foundContinue")
+        }
+        .sensoryFeedback(.success, trigger: hasArrived)
+        .onAppear { hasArrived = true }
+    }
+}
+
+/// The closing page: the vault is open, the entries come next.
+struct SetupFinishedView: View {
+    let onFinish: () -> Void
+    @EnvironmentObject private var vault: Vault
+    @State private var name = ""
+    @State private var suggestedName = ""
+
+    var body: some View {
+        GuardianPage(alignment: .top) {
+            GuardianSpeech(mood: .happy, size: 110, line: "Geschafft! Ab jetzt passe ich hier auf.")
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Wie heißt dieses Gerät?")
+                    .font(.headline)
+                TextField("Name des Geräts", text: $name)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .padding(12)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityIdentifier("setup.deviceName")
+                Text("Daran erkennst du es später in deiner Geräteliste.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .panel()
+            VStack(alignment: .leading, spacing: 12) {
+                Label {
+                    Text("CardSafe läuft auch auf deinen anderen Geräten")
+                } icon: {
+                    Image(systemName: "macbook.and.iphone")
+                        .foregroundStyle(.tint)
+                }
+                .font(.headline)
+                Text("Schalte die Synchronisierung ein, dann kommen deine Einträge verschlüsselt über iCloud dorthin. Wie du ein Gerät dazuholst, zeige ich dir gleich in der Übersicht.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Divider()
+                SyncToggle()
+                    .accessibilityIdentifier("setup.sync")
+            }
+            .panel()
+            MainActionButton(title: "Los geht’s", action: finish)
+                .accessibilityIdentifier("setup.finish")
+        }
+        .onAppear {
+            suggestedName = vault.devices().first?.name ?? ""
+            name = suggestedName
+        }
+    }
+
+    private func finish() {
+        if name != suggestedName {
+            vault.renameThisDevice(name)
+        }
+        onFinish()
+    }
+}
+
+struct SyncToggle: View {
+    @EnvironmentObject private var settingsAccessor: SettingsAccessor
+
+    var body: some View {
+        Toggle("Über iCloud synchronisieren", isOn: $settingsAccessor.globalSyncIndicator)
+            .tint(.green)
+    }
+}

@@ -37,12 +37,10 @@ struct CardEditView: View {
                     }
                 }
                 Section {
-                    FieldRow(label: "Kartennummer", text: $draft.cardNumber, prompt: "1234 5678 9012 3456")
-                        .keyboardType(.numberPad)
+                    FieldRow(label: "Kartennummer", text: $draft.cardNumber, digits: .cardNumber)
                         .font(.body.monospaced())
                         .accessibilityIdentifier("card.number")
-                        .onChange(of: draft.cardNumber) { _, newValue in
-                            draft.cardNumber = PaymentInfo.formattedCardNumber(newValue)
+                        .onChange(of: draft.cardNumber) {
                             if brandingFollowsNumber {
                                 draft.cardBranding = CardBranding.from(number: draft.cardNumber)
                             }
@@ -56,11 +54,7 @@ struct CardEditView: View {
                         FieldRow(label: "Name des Zahlungsanbieters", text: $draft.customBranding)
                     }
                     expirationRow
-                    FieldRow(label: "CVV", text: $draft.cvv, isSecret: true)
-                        .keyboardType(.numberPad)
-                        .onChange(of: draft.cvv) { _, newValue in
-                            draft.cvv = String(newValue.filter(\.isWholeNumber).prefix(4))
-                        }
+                    FieldRow(label: "CVV", text: $draft.cvv, isSecret: true, digits: .cvv)
                     FieldRow(label: "PIN", text: $draft.pin, isSecret: true)
                         .keyboardType(.numberPad)
                 } header: {
@@ -155,6 +149,7 @@ private struct FieldRow: View {
     @Binding var text: String
     var prompt: LocalizedStringKey = ""
     var isSecret = false
+    var digits: DigitFormat?
     @State private var isRevealed = false
 
     var body: some View {
@@ -163,7 +158,9 @@ private struct FieldRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
-                if isSecret && !isRevealed {
+                if let digits {
+                    DigitField(text: $text, format: digits, isSecure: isSecret && !isRevealed)
+                } else if isSecret && !isRevealed {
                     SecureField("", text: $text)
                 } else {
                     TextField("", text: $text, prompt: Text(prompt))

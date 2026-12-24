@@ -1,0 +1,205 @@
+import LocalAuthentication
+import SwiftUI
+
+struct LockScreen: View {
+    /// Whether the app was opened while locked, as opposed to locked by hand just now.
+    let wasOpened: Bool
+    let authenticate: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @EnvironmentObject private var vault: Vault
+    @FocusState private var passwordFocused: Bool
+    @State private var password = ""
+    @State private var attempt = UnlockAttempt.none
+    @State private var rejections = 0
+    @State private var showPasswordForgotten = false
+    @State private var showAdoptVault = false
+
+    private var reason: LockReason { LockReason(vault: vault) }
+
+    private var moment: LockMoment {
+        LockMoment(state: vault.state, reason: reason, isLockedOut: vault.lockedOutUntil != nil,
+                   attempt: attempt, hasInput: !password.isEmpty,
+                   isOnGuard: wasOpened || rejections > 0)
+    }
+
+    var body: some View {
+        GuardianPage(alignment: .top) {
+            GuardianSpeech(mood: moment.mood, size: 132, line: moment.line, spokenLine: moment.spokenLine)
+                .modifier(Shake(progress: reduceMotion ? 0 : CGFloat(rejections)))
+            VStack(spacing: 10) {
+                PageTitle(title: title)
+                hint
+            }
+            VStack(spacing: 12) {
+                SecureField("Passwort eingeben", text: $password)
+                    .textContentType(.password)
+                    .submitLabel(.go)
+                    .focused($passwordFocused)
+                    .disabled(vault.lockedOutUntil != nil)
+                    .onSubmit(unlock)
+                    .privacySensitive()
+                    .inputField()
+                    .accessibilityIdentifier("lock.password")
+                // Keeps its place while there is nothing to say, so the button does not move under the finger.
+                ZStack {
+                    Text(verbatim: " ").font(.footnote).accessibilityHidden(true)
+                    feedback
+                }
+                MainActionButton(title: "Entsperren", systemImage: "lock.open.fill", isBusy: attempt == .checking, action: unlock)
+                    .disabled(password.isEmpty || vault.lockedOutUntil != nil)
+                    .accessibilityIdentifier("lock.unlock")
+            }
+            if vault.canUnlockWithBiometrics {
+                Button(action: authenticate) {
+                    Image(systemName: Self.biometrySymbol)
+                        .font(.title)
+                        .padding(8)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .accessibilityIdentifier("faceid")
+            }
+            if reason == .differentVault {
+                Button("Neues CardSafe übernehmen") {
+                    showAdoptVault = true
+                }
+                .font(.footnote.weight(.medium))
+                .tint(.accentInk)
+                .accessibilityIdentifier("lock.adoptVault")
+                .confirmationDialog("Neues CardSafe übernehmen?", isPresented: $showAdoptVault, titleVisibility: .visible) {
+                    Button("Ja, übernehmen", action: adoptVault)
+                } message: {
+                    Text("Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein.")
+                }
+            }
+            // Resetting deletes the entries on every device and asks for no more than this device's code.
+            // An excluded device must not be able to do that.
+            if vault.state != .excluded {
+                Button("Passwort vergessen?") {
+                    showPasswordForgotten = true
+                }
+                .font(.footnote.weight(.medium))
+                .tint(.accentInk)
+                .accessibilityIdentifier("lock.forgotPassword")
+                .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
+                    Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
+                } message: {
+                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.25), value: moment)
+        .sensoryFeedback(.error, trigger: rejections)
+        .sensoryFeedback(.success, trigger: vault.state) { _, new in new == .unlocked }
+        .onAppear {
+            passwordFocused = !vault.canUnlockWithBiometrics && vault.state != .excluded
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        if vault.state == .unlocked { return "Entsperrt" }
+        return reason == .excluded ? "Dieses Gerät wurde ausgeschlossen" : "Gesperrt"
+    }
+
+    @ViewBuilder
+    private var hint: some View {
+        switch reason {
+            case .routine:
+                EmptyView()
+            case .firstUnlock:
+                hintText("Du richtest CardSafe auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast.")
+                    .accessibilityIdentifier("lock.firstUnlockHint")
+            case .passwordChangedElsewhere:
+                hintText("Auf einem anderen Gerät wurde das Passwort ersetzt. Gib hier das neue ein, das bisherige gilt nicht mehr.")
+                    .accessibilityIdentifier("lock.passwordChangedHint")
+            case .differentVault:
+                hintText("Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
+                    .accessibilityIdentifier("lock.differentVaultHint")
+            case .excluded:
+                hintText("Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue.")
+                    .accessibilityIdentifier("lock.excludedHint")
+        }
+    }
+
+    private func hintText(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var feedback: some View {
+        if let lockedOutUntil = vault.lockedOutUntil {
+            Label {
+                Text("Zu viele Fehlversuche. Neuer Versuch möglich in \(Text(timerInterval: Date.now...max(lockedOutUntil, .now)))")
+            } icon: {
+                Image(systemName: "hourglass")
+            }
+            .font(.footnote)
+            .foregroundStyle(.red)
+            .multilineTextAlignment(.center)
+            .accessibilityIdentifier("lock.lockout")
+        } else if case .rejected = moment {
+            Label("Falsches Passwort", systemImage: "exclamationmark.circle.fill")
+                .font(.footnote)
+                .foregroundStyle(.red)
+                .accessibilityIdentifier("lock.error")
+        }
+    }
+
+    private static var biometrySymbol: String {
+        switch LAContext().biometryType {
+            case .touchID: "touchid"
+            case .opticID: "opticid"
+            default: "faceid"
+        }
+    }
+
+    private func unlock() {
+        guard !password.isEmpty, attempt != .checking else { return }
+        attempt = .checking
+        Task {
+            if await vault.unlock(password: password) {
+                attempt = .none
+            } else {
+                attempt = .rejected
+                withAnimation(.linear(duration: 0.45)) {
+                    rejections += 1
+                }
+                AccessibilityNotification.Announcement(String(localized: "Falsches Passwort")).post()
+            }
+            password = ""
+        }
+    }
+
+    private func adoptVault() {
+        passwordFocused = false
+        Task {
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
+            vault.acceptDifferentVault()
+        }
+    }
+
+    private func resetEverything() {
+        passwordFocused = false
+        Task {
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
+            vault.wipe()
+        }
+    }
+}
+
+private struct Shake: GeometryEffect {
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 9 * sin(progress * .pi * 6), y: 0))
+    }
+}

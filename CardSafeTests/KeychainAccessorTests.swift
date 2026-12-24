@@ -72,6 +72,52 @@ final class KeychainAccessorTests {
         #expect(manager.genericItems.allKeys().contains("bad"))
     }
 
+    @Test("Each kind of item is told from its key, and a key without a prefix is a card")
+    func itemKinds() {
+        let id = UUID()
+
+        #expect(VaultItemKind(key: Card.visa.id) == .card)
+        #expect(VaultItemKind(key: SecureNote.idPrefix + id.uuidString) == .note)
+        #expect(VaultItemKind(key: "vaultKey." + id.uuidString) == .keyRecord)
+        #expect(VaultItemKind(key: KeychainAccessor.legacyPasswordKey) == .legacyPassword)
+        #expect(VaultItemKind(key: VaultItemKind.device.key(for: id)) == .device)
+        #expect(VaultItemKind(key: VaultItemKind.revocation.key(for: id)) == .revocation)
+    }
+
+    @Test("Device records and revocations are not listed as cards or notes")
+    func devicesAreNotCards() throws {
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        try accessor.save(device: device, sync: false, keyID: keyID, key: key)
+        try accessor.revoke(deviceID: UUID(), at: .distantPast, sync: false)
+
+        #expect(allCards().isEmpty)
+        #expect(accessor.getAllNotes(keys: [keyID: key]).isEmpty)
+        #expect(accessor.deviceRecords(keys: [keyID: key]) == [device])
+        #expect(accessor.isRevoked(deviceID: device.id) == false)
+    }
+
+    @Test("A device record moved to another device's slot is rejected")
+    func swappedDeviceRecordIsRejected() throws {
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        try accessor.save(device: device, sync: false, keyID: keyID, key: key)
+        let stored: Data = try manager.genericItems.fetchItem(key: VaultItemKind.device.key(for: device.id))
+        try manager.genericItems.saveItem(item: stored, key: VaultItemKind.device.key(for: UUID()), synchronize: false)
+
+        #expect(accessor.deviceRecords(keys: [keyID: key]) == [device])
+    }
+
+    @Test("A revocation can be read without any key")
+    func revocation() throws {
+        let id = UUID()
+        #expect(accessor.isRevoked(deviceID: id) == false)
+
+        try accessor.revoke(deviceID: id, at: Date(timeIntervalSince1970: 5), sync: false)
+
+        #expect(accessor.isRevoked(deviceID: id))
+        let stored: Data = try manager.genericItems.fetchItem(key: "revoked." + id.uuidString)
+        #expect(try JSONDecoder().decode(DeviceRevocation.self, from: stored).deviceID == id)
+    }
+
     @Test("Deleting a card removes every copy")
     func deleteRemovesAllCopies() throws {
         let data = try JSONEncoder().encode(Card.discover)

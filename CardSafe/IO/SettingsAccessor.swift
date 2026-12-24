@@ -7,6 +7,7 @@ enum GlobalSettingsKeys: String {
 enum LocalSettingsKeys: String {
     case autoLockDelay
     case biometricUnlockDisabled
+    case addDeviceHintDismissed
 }
 
 /// How long the app may be out of sight before it locks.
@@ -64,6 +65,14 @@ class SettingsAccessor: ObservableObject {
         }
     }
 
+    var addDeviceHintDismissed: Bool {
+        get { defaults.bool(forKey: LocalSettingsKeys.addDeviceHintDismissed.rawValue) }
+        set {
+            objectWillChange.send()
+            defaults.set(newValue, forKey: LocalSettingsKeys.addDeviceHintDismissed.rawValue)
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         externalChangeObserver = NotificationCenter.default.addObserver(
@@ -86,6 +95,7 @@ class SettingsAccessor: ObservableObject {
         globalSyncIndicator = false
         defaults.removeObject(forKey: LocalSettingsKeys.autoLockDelay.rawValue)
         defaults.removeObject(forKey: LocalSettingsKeys.biometricUnlockDisabled.rawValue)
+        defaults.removeObject(forKey: LocalSettingsKeys.addDeviceHintDismissed.rawValue)
         objectWillChange.send()
     }
 }

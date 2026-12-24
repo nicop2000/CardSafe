@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var vault: Vault
     @StateObject private var navigationModel: NavigationModel = NavigationModel()
     @State private var showDeleteConfirmation = false
+    @State private var devices: [DeviceRecord] = []
 
     var body: some View {
         NavigationStack(path: $navigationModel.path) {
@@ -30,6 +31,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Die App sperrt sich, wenn sie länger als eingestellt im Hintergrund war.")
                 }
+                DevicesSection(devices: devices)
                 Section {
                     Toggle("Synchronisierung für die ganze App", isOn: $accessor.globalSyncIndicator)
                         .accessibilityIdentifier("settings.sync")
@@ -57,7 +59,26 @@ struct SettingsView: View {
             .navigationDestination(for: SecuredDestination.self) { destination in
                 switch destination {
                     case .setNewPassword:
-                        SetNewPasswordView(navPath: $navigationModel.path)
+                        PasswordSetupView(purpose: .change) {
+                            navigationModel.path.removeLast()
+                        }
+                }
+            }
+            .navigationDestination(for: DeviceDestination.self) { destination in
+                switch destination {
+                    case .detail(let device):
+                        DeviceDetailView(device: devices.first { $0.id == device.id } ?? device,
+                                         isThisDevice: device.id == vault.thisDeviceID) {
+                            leaveDetailIfGone(device)
+                        }
+                    case .guide:
+                        DeviceGuideView(perspective: .establishedDevice)
+                }
+            }
+            .task {
+                while !Task.isCancelled {
+                    devices = vault.devices()
+                    try? await Task.sleep(for: .seconds(5))
                 }
             }
             .navigationTitle("Einstellungen")
@@ -73,6 +94,13 @@ struct SettingsView: View {
         }
     }
 
+    private func leaveDetailIfGone(_ device: DeviceRecord) {
+        devices = vault.devices()
+        if !devices.contains(where: { $0.id == device.id }), !navigationModel.path.isEmpty {
+            navigationModel.path.removeLast()
+        }
+    }
+
     private func deleteEverything() {
         Task {
             guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
@@ -81,19 +109,6 @@ struct SettingsView: View {
         }
     }
 }
-struct SetNewPasswordView: View {
-    @Binding var navPath: NavigationPath
-    @State private var changedPassword = false
-    var body: some View {
-        PasswordSetupView(passwordSet: $changedPassword, isSetUp: false)
-            .onChange(of: changedPassword) { _, changed in
-                if changed {
-                    navPath.removeLast()
-                }
-            }
-    }
-}
-
 #Preview {
     SettingsView()
 }
