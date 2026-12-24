@@ -13,7 +13,7 @@ enum DeviceKind: String, Codable {
 }
 
 /// One device that has opened the vault. Each device writes only its own record.
-struct DeviceRecord: Codable, Identifiable, Equatable {
+struct DeviceRecord: Codable, Identifiable, Hashable {
     let id: UUID
     var name: String
     var kind: DeviceKind
