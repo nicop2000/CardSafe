@@ -254,6 +254,20 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
+    func testCardNumberIsGroupedWhileTyping() {
+        let app = launchUnlocked()
+        app.buttons["list.add"].tap()
+        app.buttons["list.addCard"].tap()
+        let field = app.textFields["card.number"]
+
+        type("4539148803436467", into: field)
+        XCTAssertEqual(field.value as? String, "4539 1488 0343 6467")
+
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + "371449635398431")
+        XCTAssertEqual(field.value as? String, "3714 496353 98431")
+    }
+
+    @MainActor
     func testCancelDiscardsNewCard() {
         let app = launchUnlocked()
         app.buttons["list.add"].tap()
