@@ -392,6 +392,20 @@ final class KeyReplacementTests {
         #expect(cards(readableWith: oldID, oldKey).isEmpty)
     }
 
+    @Test("A record stored under another record's name is ignored")
+    func recordUnderAnotherName() async throws {
+        let (phone, keyID, _) = try await makePhone()
+        let impostor = try VaultCrypto.makeRecord(id: keyID, password: "attacker", dataKey: SymmetricKey(size: .bits256), iterations: 10)
+        for _ in 0..<8 {
+            try manager.genericItems.saveItem(item: try JSONEncoder().encode(impostor), key: "vaultKey." + UUID().uuidString, synchronize: false)
+        }
+
+        #expect(storage.vaultRecords().count == 1)
+        phone.lock()
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(phone.cards() == [Card.visa])
+    }
+
     @Test("A password change does not take over what a tampered record names as replaced")
     func passwordChangeDropsForgedClaims() async throws {
         let (phone, keyID, _) = try await makePhone()
@@ -407,6 +421,32 @@ final class KeyReplacementTests {
 
         #expect(storage.vaultRecords().first { $0.id == keyID }?.replaces == nil)
         #expect(storage.vaultRecords().count == 2)
+    }
+
+    // MARK: - A vault that is gone
+
+    @Test("When the vault was deleted elsewhere the device returns to setup without a word about a new password")
+    func vaultDeletedElsewhere() async throws {
+        let (phone, _, _) = try await makePhone()
+
+        try manager.wipeKeychain()
+        phone.checkAccess()
+
+        #expect(phone.state == .setupRequired)
+        #expect(phone.passwordChangedElsewhere == false)
+        #expect(phone.cards().isEmpty)
+    }
+
+    @Test("When only this device's key record is gone it locks without claiming that the password was replaced")
+    func ownRecordDeleted() async throws {
+        let (phone, keyID, _) = try await makePhone()
+        try storage.save(record: try VaultCrypto.makeRecord(password: "other-pass", dataKey: SymmetricKey(size: .bits256), iterations: 10), sync: false)
+
+        try manager.genericItems.deleteItem(key: "vaultKey." + keyID.uuidString)
+        phone.checkAccess()
+
+        #expect(phone.state == .locked)
+        #expect(phone.passwordChangedElsewhere == false)
     }
 
     // MARK: - Face ID

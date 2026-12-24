@@ -60,10 +60,28 @@ class KeychainAccessor {
 
     // MARK: - Key records
 
+    /// A record that sits under another key's name is left out: a copy of a real record's id written
+    /// under a made-up name would otherwise stand in for the real one.
     func vaultRecords() -> [VaultKeyRecord] {
         itemKeys(of: .keyRecord).compactMap { key in
-            guard let data: Data = try? items.fetchItem(key: key) else { return nil }
-            return try? JSONDecoder().decode(VaultKeyRecord.self, from: data)
+            guard let data: Data = try? items.fetchItem(key: key),
+                  let record = try? JSONDecoder().decode(VaultKeyRecord.self, from: data),
+                  VaultItemKind.keyRecord.key(for: record.id) == key else {
+                return nil
+            }
+            return record
+        }
+    }
+
+    /// Whether the key record is stored. Nil when the keychain could not be read, which says nothing either way.
+    func hasRecord(id: UUID) -> Bool? {
+        do {
+            let _: Data = try items.fetchItem(key: VaultItemKind.keyRecord.key(for: id))
+            return true
+        } catch KeychainError.itemNotFound {
+            return false
+        } catch {
+            return nil
         }
     }
 

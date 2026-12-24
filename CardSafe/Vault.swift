@@ -30,8 +30,14 @@ final class Vault: ObservableObject {
     /// How the keys a device holds stand towards the key records that are stored.
     private enum Standing {
         case valid
-        /// Another key has taken over from them, or their records are gone.
+        /// Another key has provably taken over from them.
         case replaced
+        /// No vault is stored any more.
+        case vaultGone
+        /// Their records are gone and other records are there, without proof that those took over.
+        case orphaned
+        /// The records could not be read.
+        case unknown
     }
 
     nonisolated static let minimumPasswordLength = 8
@@ -215,7 +221,14 @@ final class Vault: ObservableObject {
         let records = storage.vaultRecords()
         noteHandovers(from: held, in: records)
         let current = held.keys.filter { !replacedKeyIDs.contains($0) }
-        return records.contains { current.contains($0.id) } ? .valid : .replaced
+        if current.isEmpty {
+            return .replaced
+        }
+        if records.contains(where: { current.contains($0.id) }) {
+            return .valid
+        }
+        guard current.allSatisfy({ storage.hasRecord(id: $0) == false }) else { return .unknown }
+        return storage.hasPassword ? .orphaned : .vaultGone
     }
 
     /// Acts on what became of the held keys. True when they are still the vault's.
@@ -224,9 +237,18 @@ final class Vault: ObservableObject {
         switch standing {
             case .valid:
                 return true
+            case .unknown:
+                // The biometric copy stays: once the keychain can be read again it may well still fit.
+                return false
             case .replaced:
                 lock()
                 passwordChangedElsewhere = true
+            case .orphaned:
+                lock()
+            case .vaultGone:
+                dropKeys()
+                passwordChangedElsewhere = false
+                state = .setupRequired
         }
         forgetBiometricCopy()
         return false
