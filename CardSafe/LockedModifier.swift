@@ -7,6 +7,7 @@ struct LockedModifier: ViewModifier {
     @ObservedObject var vault: Vault
     @State private var stage: AppStage
     @State private var faceIdFailed = false
+    @State private var wasOpened = false
     @State private var leftActiveAt: ContinuousClock.Instant?
 
     init(vault: Vault) {
@@ -30,7 +31,7 @@ struct LockedModifier: ViewModifier {
                     SetupFinishedView { stage = .open }
                         .transition(.opacity)
                 case .lock:
-                    LockScreen(authenticate: authenticate)
+                    LockScreen(wasOpened: wasOpened, authenticate: authenticate)
                         .transition(.opacity)
                 case .content:
                     // Fading the entries out would leave them readable for a moment after locking.
@@ -43,11 +44,12 @@ struct LockedModifier: ViewModifier {
             stage = stage.following(from: old, to: new)
             if new == .unlocked || new == .setupRequired {
                 faceIdFailed = false
+                wasOpened = false
             }
         }
         .task(id: vault.state) {
             guard vault.state == .unlocked, stage == .lockScreen else { return }
-            try? await Task.sleep(for: .seconds(0.6))
+            try? await Task.sleep(for: .seconds(0.35))
             guard !Task.isCancelled else { return }
             stage = .open
         }
@@ -68,6 +70,7 @@ struct LockedModifier: ViewModifier {
                 if wasAwayTooLong {
                     vault.lock()
                 }
+                wasOpened = vault.state == .locked
                 if vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed {
                     authenticate()
                 }

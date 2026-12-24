@@ -2,6 +2,8 @@ import LocalAuthentication
 import SwiftUI
 
 struct LockScreen: View {
+    /// Whether the app was opened while locked, as opposed to locked by hand just now.
+    let wasOpened: Bool
     let authenticate: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,12 +19,13 @@ struct LockScreen: View {
 
     private var moment: LockMoment {
         LockMoment(state: vault.state, reason: reason, isLockedOut: vault.lockedOutUntil != nil,
-                   attempt: attempt, hasInput: !password.isEmpty)
+                   attempt: attempt, hasInput: !password.isEmpty,
+                   isOnGuard: wasOpened || rejections > 0)
     }
 
     var body: some View {
         GuardianPage(alignment: .top) {
-            GuardianSpeech(mood: moment.mood, size: 132, line: moment.line)
+            GuardianSpeech(mood: moment.mood, size: 132, line: moment.line, spokenLine: moment.spokenLine)
                 .modifier(Shake(progress: reduceMotion ? 0 : CGFloat(rejections)))
             VStack(spacing: 10) {
                 PageTitle(title: title)
@@ -139,7 +142,7 @@ struct LockScreen: View {
             .foregroundStyle(.red)
             .multilineTextAlignment(.center)
             .accessibilityIdentifier("lock.lockout")
-        } else if moment == .rejected {
+        } else if case .rejected = moment {
             Label("Falsches Passwort", systemImage: "exclamationmark.circle.fill")
                 .font(.footnote)
                 .foregroundStyle(.red)

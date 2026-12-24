@@ -34,20 +34,27 @@ enum UnlockAttempt {
 /// What is happening on the lock screen right now. Bo's mood and words both follow from it.
 enum LockMoment: Equatable {
     case waiting(LockReason)
-    case typing
-    case rejected
+    /// Someone opened the app and has not shown yet who they are.
+    case guarding
+    case typing(behindShield: Bool)
+    case rejected(behindShield: Bool)
     case lockedOut
     case opened
 
-    init(state: Vault.State, reason: LockReason, isLockedOut: Bool, attempt: UnlockAttempt, hasInput: Bool) {
+    init(state: Vault.State, reason: LockReason, isLockedOut: Bool, attempt: UnlockAttempt, hasInput: Bool,
+         isOnGuard: Bool = false) {
+        // The other reasons call for an explanation, not for a shield.
+        let hasShield = isOnGuard && reason == .routine
         self = if state == .unlocked {
             .opened
         } else if isLockedOut {
             .lockedOut
         } else if attempt == .checking || hasInput {
-            .typing
+            .typing(behindShield: hasShield)
         } else if attempt == .rejected {
-            .rejected
+            .rejected(behindShield: hasShield)
+        } else if hasShield {
+            .guarding
         } else {
             .waiting(reason)
         }
@@ -60,8 +67,9 @@ enum LockMoment: Equatable {
             case .waiting(.passwordChangedElsewhere): .watching
             case .waiting(.differentVault): .worried
             case .waiting(.excluded): .worried
-            case .typing: .shy
-            case .rejected: .worried
+            case .guarding: .defending
+            case .typing(let behindShield): behindShield ? .ducking : .shy
+            case .rejected(let behindShield): behindShield ? .blocking : .worried
             case .lockedOut: .alarmed
             case .opened: .happy
         }
@@ -74,10 +82,16 @@ enum LockMoment: Equatable {
             case .waiting(.passwordChangedElsewhere): "Es gibt ein neues Passwort."
             case .waiting(.differentVault): "Das hier kenne ich nicht."
             case .waiting(.excluded): "Ich darf dich gerade nicht hereinlassen."
+            case .guarding: "Halt! Wer da?"
             case .typing: "Ich schaue nicht hin."
-            case .rejected: "Das war es nicht. Probier es noch einmal."
+            case .rejected(behindShield: true): "Halt! So kommst du hier nicht vorbei."
+            case .rejected(behindShield: false): "Das war es nicht. Probier es noch einmal."
             case .lockedOut: "Stopp! Das war zu oft falsch."
             case .opened: "Da bist du ja!"
         }
+    }
+
+    var spokenLine: LocalizedStringKey? {
+        self == .guarding ? "Bo bewacht deine Karten. Entsperre CardSafe, um sie zu sehen." : nil
     }
 }

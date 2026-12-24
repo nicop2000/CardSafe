@@ -41,8 +41,9 @@ struct AppStageTests {
 @Suite("Lock screen")
 struct LockMomentTests {
     private func mood(state: Vault.State = .locked, reason: LockReason = .routine, lockedOut: Bool = false,
-                      attempt: UnlockAttempt = .none, hasInput: Bool = false) -> GuardianMood {
-        LockMoment(state: state, reason: reason, isLockedOut: lockedOut, attempt: attempt, hasInput: hasInput).mood
+                      attempt: UnlockAttempt = .none, hasInput: Bool = false, onGuard: Bool = false) -> GuardianMood {
+        LockMoment(state: state, reason: reason, isLockedOut: lockedOut, attempt: attempt, hasInput: hasInput,
+                   isOnGuard: onGuard).mood
     }
 
     @Test("Bo shows what is going on")
@@ -59,6 +60,21 @@ struct LockMomentTests {
     @Test("Typing again after a wrong password clears the complaint")
     func typingAfterRejection() {
         #expect(mood(attempt: .rejected, hasInput: true) == .shy)
+    }
+
+    @Test("Opening the app brings up the shield until the user is known")
+    func guarding() {
+        #expect(mood(onGuard: true) == .defending)
+        #expect(mood(hasInput: true, onGuard: true) == .ducking)
+        #expect(mood(attempt: .rejected, onGuard: true) == .blocking)
+        #expect(mood(lockedOut: true, onGuard: true) == .alarmed)
+        #expect(mood(state: .unlocked, onGuard: true) == .happy)
+    }
+
+    @Test("Bo raises no shield where the user needs an explanation", arguments: LockReason.allCases.filter { $0 != .routine })
+    func noShield(reason: LockReason) {
+        #expect(mood(reason: reason, onGuard: true) == mood(reason: reason))
+        #expect(mood(reason: reason, attempt: .rejected, onGuard: true) == .worried)
     }
 }
 

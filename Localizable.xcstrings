@@ -686,6 +686,22 @@
         }
       }
     },
+    "Bo bewacht deine Karten. Entsperre CardSafe, um sie zu sehen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo is guarding your cards. Unlock CardSafe to see them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bo vigila tus tarjetas. Desbloquea CardSafe para verlas."
+          }
+        }
+      }
+    },
     "CardSafe" : {
       "localizations" : {
         "en" : {
@@ -1930,6 +1946,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Hola! Aquí aún no nos conocemos."
+          }
+        }
+      }
+    },
+    "Halt! So kommst du hier nicht vorbei." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halt! You won’t get past me like that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Alto! Así no pasas."
+          }
+        }
+      }
+    },
+    "Halt! Wer da?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halt! Who goes there?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Alto! ¿Quién va?"
           }
         }
       }
