@@ -93,7 +93,7 @@ final class Vault: ObservableObject {
          device: @escaping @MainActor () -> DeviceDescription = { .current },
          now: @escaping () -> Date = { .now },
          promptForBiometricKey: @escaping (BiometricKeyStore, String) async -> DataKey? = { store, reason in
-             await Task.detached { store.load(reason: reason) }.value
+             await store.load(reason: reason)
          },
          stretch: @escaping (String, Int) async -> PasswordKey = { password, iterations in
              await Task.detached { VaultCrypto.stretch(password, iterations: iterations) }.value

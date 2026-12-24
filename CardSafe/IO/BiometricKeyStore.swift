@@ -1,57 +1,29 @@
 import CryptoKit
 import Foundation
-import LocalAuthentication
-import Security
+import KeychainManager
 
-/// Keeps a copy of the data key this device writes with on this device only, readable solely after a biometric match.
+/// Keeps a copy of the data key this device writes with behind Face ID or Touch ID.
 /// Enrolling a new face or finger invalidates the copy, so the app password is needed again.
 struct BiometricKeyStore {
-    let service: String
-    private let account = "dataKeys"
+    private let items: BiometricItemsManager
+    private let itemKey = "dataKeys"
+
+    init(service: String) {
+        items = BiometricItemsManager(serviceName: service)
+    }
 
     @discardableResult
     func save(_ key: DataKey) -> Bool {
-        delete()
-        guard let accessControl = SecAccessControlCreateWithFlags(
-                nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .biometryCurrentSet, nil),
-              let data = try? JSONEncoder().encode([key.id: key.key.withUnsafeBytes { Data($0) }]) else {
-            return false
-        }
-        var query = baseQuery
-        query[kSecAttrAccessControl as String] = accessControl
-        query[kSecValueData as String] = data
-        return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
+        (try? items.saveItem(item: [key.id: key.key.withUnsafeBytes { Data($0) }], key: itemKey)) != nil
     }
 
     var hasKeys: Bool {
-        let context = LAContext()
-        context.interactionNotAllowed = true
-        var query = baseQuery
-        query[kSecUseAuthenticationContext as String] = context
-        let status = SecItemCopyMatching(query as CFDictionary, nil)
-        return status == errSecSuccess || status == errSecInteractionNotAllowed
+        items.hasItem(key: itemKey)
     }
 
-    /// Blocks while the system asks for Face ID or Touch ID. Call it off the main thread.
-    func load(reason: String) -> DataKey? {
-        // The match is checked here first and the same context then opens the item, so there is one prompt.
-        // The keychain's own check is what protects the keys on a device; the simulator does not enforce it.
-        let context = LAContext()
-        let matched = DispatchSemaphore(value: 0)
-        var didMatch = false
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, _ in
-            didMatch = success
-            matched.signal()
-        }
-        matched.wait()
-        guard didMatch else { return nil }
-        var query = baseQuery
-        query[kSecReturnData as String] = true
-        query[kSecUseAuthenticationContext as String] = context
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data,
-              let stored = try? JSONDecoder().decode([UUID: Data].self, from: data),
+    /// Returns once the system has asked for Face ID or Touch ID.
+    func load(reason: String) async -> DataKey? {
+        guard let stored: [UUID: Data] = try? await items.fetchItem(key: itemKey, reason: reason),
               stored.count == 1, let (id, key) = stored.first else {
             return nil
         }
@@ -59,15 +31,6 @@ struct BiometricKeyStore {
     }
 
     func delete() {
-        SecItemDelete(baseQuery as CFDictionary)
-    }
-
-    private var baseQuery: [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecAttrSynchronizable as String: false,
-        ]
+        try? items.deleteItem(key: itemKey)
     }
 }
