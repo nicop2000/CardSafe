@@ -152,6 +152,7 @@ struct LockScreen: View {
     }
 
     private func resetEverything() {
+        passwordFocused = false
         Task {
             guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
             vault.wipe()
