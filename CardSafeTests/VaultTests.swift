@@ -13,13 +13,16 @@ final class VaultTests {
     init() {
         try? manager.wipeKeychain()
         storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "VaultTests.biometric"),
-                                  failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"))
+                                  failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"),
+                                  secret: VaultSecretStore(service: "VaultTests.secret"))
         storage.failedAttempts.reset()
+        storage.secret.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
+        storage.secret.delete()
     }
 
     private lazy var defaults = freshDefaults()
@@ -100,7 +103,8 @@ final class VaultTests {
         vault.lock()
 
         let foreignKey = SymmetricKey(size: .bits256)
-        let foreign = try VaultCrypto.makeRecord(password: "secret-12", dataKey: foreignKey, iterations: 10)
+        let foreign = try VaultCrypto.makeRecord(
+            password: "secret-12", secret: try #require(storage.secret.load()), dataKey: foreignKey, iterations: 10)
         try storage.save(record: foreign, sync: false)
         try storage.save(card: Card.amex, sync: false, keyID: foreign.id, key: foreignKey)
 
@@ -177,11 +181,13 @@ final class VaultTests {
           arguments: [Int.max, 10_000_001, 0, -1])
     func roundsOutOfRange(iterations: Int) throws {
         let key = SymmetricKey(size: .bits256)
-        let genuine = try VaultCrypto.makeRecord(password: "secret-12", dataKey: key, iterations: 10)
-        let planted = VaultKeyRecord(id: genuine.id, salt: genuine.salt, iterations: iterations, wrappedKey: genuine.wrappedKey)
+        let secret = VaultSecret()
+        let genuine = try VaultCrypto.makeRecord(password: "secret-12", secret: secret, dataKey: key, iterations: 10)
+        let planted = VaultKeyRecord(
+            id: genuine.id, secretID: genuine.secretID, salt: genuine.salt, iterations: iterations, wrappedKey: genuine.wrappedKey)
 
-        #expect(VaultCrypto.unwrap(planted, password: "secret-12") == nil)
-        #expect(VaultCrypto.unwrap(genuine, password: "secret-12") != nil)
+        #expect(VaultCrypto.unwrap(planted, password: "secret-12", secret: secret) == nil)
+        #expect(VaultCrypto.unwrap(genuine, password: "secret-12", secret: secret) != nil)
     }
 
     @Test("Away from the screen the lock happens at the deadline, and not at all once the user is back")

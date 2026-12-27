@@ -17,7 +17,15 @@ struct CardSafeApp: App {
         }
         #endif
         _settingsAccessor = StateObject(wrappedValue: settingsAccessor)
+        let storage = KeychainAccessor()
+        #if DEBUG
+        // Stands for a device that got the vault through iCloud and was not shown its secret yet.
+        if ProcessInfo().arguments.contains("--device-lacks-secret") {
+            storage.secret.delete()
+        }
+        #endif
         let vault = Vault(
+            storage: storage,
             syncEnabled: { settingsAccessor.globalSyncIndicator },
             adoptSync: { settingsAccessor.globalSyncIndicator = true },
             biometricsEnabled: { settingsAccessor.biometricUnlockEnabled }

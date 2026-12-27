@@ -15,13 +15,16 @@ final class DeviceTests {
     init() {
         try? manager.wipeKeychain()
         storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "DeviceTests.biometric"),
-                                  failedAttempts: FailedAttemptStore(service: "DeviceTests.attempts"))
+                                  failedAttempts: FailedAttemptStore(service: "DeviceTests.attempts"),
+                                  secret: VaultSecretStore(service: "DeviceTests.secret"))
         storage.failedAttempts.reset()
+        storage.secret.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
+        storage.secret.delete()
     }
 
     private func makeDefaults() -> UserDefaults {
@@ -253,7 +256,8 @@ final class DeviceTests {
         try phone.save(Card.visa)
         try phone.save(note)
         let record = try #require(storage.vaultRecords().first)
-        let oldKey = try #require(VaultCrypto.unwrap(record, password: "secret-12"))
+        let secret = try #require(storage.secret.load())
+        let oldKey = try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret))
 
         #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
@@ -312,13 +316,15 @@ final class DeviceTests {
 
     // MARK: - Compatibility
 
-    @Test("Key records and cards written by the previous version still open and take part in a rotation")
-    func previousVersionItems() async throws {
+    @Test("A key record that names no replaced keys and carries no handovers opens and takes part in a rotation")
+    func recordWithoutHistory() async throws {
         let keyID = UUID()
         let key = SymmetricKey(size: .bits256)
-        let record = try VaultCrypto.makeRecord(id: keyID, password: "secret-12", dataKey: key, iterations: 10)
+        let secret = VaultSecret()
+        try storage.secret.save(secret)
+        let record = try VaultCrypto.makeRecord(id: keyID, password: "secret-12", secret: secret, dataKey: key, iterations: 10)
         let fields = try #require(try JSONSerialization.jsonObject(with: try JSONEncoder().encode(record)) as? [String: Any])
-        #expect(Set(fields.keys) == ["id", "salt", "iterations", "wrappedKey"])
+        #expect(Set(fields.keys) == ["id", "secretID", "salt", "iterations", "wrappedKey"])
         try manager.genericItems.saveItem(
             item: try JSONSerialization.data(withJSONObject: fields), key: "vaultKey." + keyID.uuidString, synchronize: false)
         try storage.save(card: Card.visa, sync: false, keyID: keyID, key: key)

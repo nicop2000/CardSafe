@@ -3,6 +3,7 @@ import Foundation
 
 /// Lets a UI test see what another device does. A second vault with its own defaults works on the
 /// same keychain items, so everything it does is what a real second device would do.
+/// The two also share the vault's secret, as devices do once one has scanned the other's code.
 /// The launch argument is followed by the password the other device uses.
 enum OtherDeviceScenario {
     /// Another device sets up the vault while this one is still in its setup.

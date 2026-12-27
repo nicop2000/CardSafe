@@ -64,14 +64,17 @@ private final class Holder {
 
     let manager: KeychainManager
     let password: String
+    /// The device they hold was shown the vault's secret like every other.
+    let secret: VaultSecret
     let keyID: UUID
     let key: SymmetricKey
     /// The keys they made themselves.
     private(set) var ownKeys: [UUID: SymmetricKey] = [:]
 
-    init(manager: KeychainManager, password: String, keyID: UUID, key: SymmetricKey) {
+    init(manager: KeychainManager, password: String, secret: VaultSecret, keyID: UUID, key: SymmetricKey) {
         self.manager = manager
         self.password = password
+        self.secret = secret
         self.keyID = keyID
         self.key = key
     }
@@ -155,7 +158,7 @@ private final class Holder {
         let stored = records.flatMap { $0.handovers ?? [] }
         ownKeys[id] = key
         try write(try VaultCrypto.makeRecord(
-            id: id, password: password, dataKey: key, iterations: 10, replaces: replaced, handovers: stored + (try handovers(id, key))))
+            id: id, password: password, secret: secret, dataKey: key, iterations: 10, replaces: replaced, handovers: stored + (try handovers(id, key))))
         return (id, key)
     }
 
@@ -163,7 +166,7 @@ private final class Holder {
     /// nothing sets it apart from the record of a device that set up the vault separately.
     func plantKey(id: UUID, key: SymmetricKey = SymmetricKey(size: .bits256)) throws -> DataKey {
         ownKeys[id] = key
-        try write(try VaultCrypto.makeRecord(id: id, password: password, dataKey: key, iterations: 10))
+        try write(try VaultCrypto.makeRecord(id: id, password: password, secret: secret, dataKey: key, iterations: 10))
         return DataKey(id: id, key: key)
     }
 
@@ -194,18 +197,30 @@ final class KeyReplacementTests {
     /// Runs once, the next time a vault stretches a password for a record it is about to write.
     private var whileStretching: (() async -> Void)?
     private let day: TimeInterval = 24 * 3600
+    /// For a device that set up a vault of its own and so holds another secret than the rest.
+    private let tabletSecrets = VaultSecretStore(service: "KeyReplacementTests.secret.tablet")
 
     init() {
         try? manager.wipeKeychain()
         storage = ObservedStorage(
             keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeyReplacementTests.biometric"),
-            failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"))
+            failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"),
+            secret: VaultSecretStore(service: "KeyReplacementTests.secret"))
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        tabletSecrets.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        tabletSecrets.delete()
+    }
+
+    /// The secret of the vault the devices in a test share.
+    private var secret: VaultSecret {
+        storage.secret.load()!
     }
 
     private func makeDefaults() -> UserDefaults {
@@ -216,9 +231,9 @@ final class KeyReplacementTests {
     }
 
     private func makeVault(
-        _ name: String, defaults: UserDefaults? = nil,
+        _ name: String, defaults: UserDefaults? = nil, storage: KeychainAccessor? = nil,
         biometricKey: (() async -> DataKey?)? = nil) -> Vault {
-        Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults ?? makeDefaults(),
+        Vault(storage: storage ?? self.storage, iterations: 10, syncEnabled: { false }, defaults: defaults ?? makeDefaults(),
               device: { DeviceDescription(name: name, kind: .phone) }, now: { [unowned self] in clock },
               promptForBiometricKey: { _, _ in await biometricKey?() },
               stretch: { [unowned self] password, iterations in
@@ -237,7 +252,7 @@ final class KeyReplacementTests {
         try phone.save(Card.visa)
         try phone.save(note)
         let record = try #require(storage.vaultRecords().first)
-        return (phone, record.id, try #require(VaultCrypto.unwrap(record, password: "secret-12")))
+        return (phone, record.id, try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret)))
     }
 
     private func joined(_ name: String, defaults: UserDefaults? = nil) async -> Vault {
@@ -251,7 +266,7 @@ final class KeyReplacementTests {
     }
 
     private func holder(_ keyID: UUID, _ key: SymmetricKey) -> Holder {
-        Holder(manager: manager, password: "secret-12", keyID: keyID, key: key)
+        Holder(manager: manager, password: "secret-12", secret: secret, keyID: keyID, key: key)
     }
 
     private func itemKeys(_ prefix: String) -> [String] {
@@ -281,7 +296,7 @@ final class KeyReplacementTests {
 
         for copy in copies where copy.key.hasPrefix("vaultKey.") {
             let record = try JSONDecoder().decode(VaultKeyRecord.self, from: copy.data)
-            let opened = VaultCrypto.unwrap(record, password: "secret-34")
+            let opened = VaultCrypto.unwrap(record, password: "secret-34", secret: secret)
             #expect(opened == nil || record.id == newID, "No record that the new password opens may hold a replaced key")
         }
 
@@ -308,7 +323,7 @@ final class KeyReplacementTests {
         phone.lock()
         try manager.genericItems.deleteItem(key: "vaultKey." + keyID.uuidString)
         let planted = SymmetricKey(size: .bits256)
-        try storage.save(record: try VaultCrypto.makeRecord(password: "secret-12", dataKey: planted, iterations: 10), sync: false)
+        try storage.save(record: try VaultCrypto.makeRecord(password: "secret-12", secret: secret, dataKey: planted, iterations: 10), sync: false)
 
         #expect(await phone.unlock(password: "secret-12") == false)
         #expect(phone.state == .locked)
@@ -679,7 +694,7 @@ final class KeyReplacementTests {
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         let newID = try #require(storage.vaultRecords().first?.id)
         phone.lock()
-        try storage.save(record: try VaultCrypto.makeRecord(id: newID, password: "secret-12", dataKey: oldKey, iterations: 10), sync: false)
+        try storage.save(record: try VaultCrypto.makeRecord(id: newID, password: "secret-12", secret: secret, dataKey: oldKey, iterations: 10), sync: false)
 
         #expect(await phone.unlock(password: "secret-12") == false)
         #expect(phone.foundDifferentVault)
@@ -690,7 +705,7 @@ final class KeyReplacementTests {
     @Test("A record stored under another record's name is ignored")
     func recordUnderAnotherName() async throws {
         let (phone, keyID, _) = try await makePhone()
-        let impostor = try VaultCrypto.makeRecord(id: keyID, password: "attacker", dataKey: SymmetricKey(size: .bits256), iterations: 10)
+        let impostor = try VaultCrypto.makeRecord(id: keyID, password: "attacker", secret: secret, dataKey: SymmetricKey(size: .bits256), iterations: 10)
         for _ in 0..<8 {
             try manager.genericItems.saveItem(item: try JSONEncoder().encode(impostor), key: "vaultKey." + UUID().uuidString, synchronize: false)
         }
@@ -705,7 +720,7 @@ final class KeyReplacementTests {
     func passwordChangeDropsForgedClaims() async throws {
         let (phone, keyID, _) = try await makePhone()
         let otherKey = SymmetricKey(size: .bits256)
-        let other = try VaultCrypto.makeRecord(password: "secret-12", dataKey: otherKey, iterations: 10)
+        let other = try VaultCrypto.makeRecord(password: "secret-12", secret: secret, dataKey: otherKey, iterations: 10)
         try storage.save(record: other, sync: false)
         try storage.save(card: Card.amex, sync: false, keyID: other.id, key: otherKey)
         var tampered = try #require(storage.vaultRecords().first { $0.id == keyID })
@@ -735,7 +750,7 @@ final class KeyReplacementTests {
     @Test("When only this device's key record is gone it locks without claiming that the password was replaced")
     func ownRecordDeleted() async throws {
         let (phone, keyID, _) = try await makePhone()
-        try storage.save(record: try VaultCrypto.makeRecord(password: "other-pass", dataKey: SymmetricKey(size: .bits256), iterations: 10), sync: false)
+        try storage.save(record: try VaultCrypto.makeRecord(password: "other-pass", secret: secret, dataKey: SymmetricKey(size: .bits256), iterations: 10), sync: false)
 
         try manager.genericItems.deleteItem(key: "vaultKey." + keyID.uuidString)
         phone.checkAccess()
@@ -747,7 +762,7 @@ final class KeyReplacementTests {
     @Test("Key records that cannot be read are not taken for a deleted vault")
     func unreadableRecordsAreNotAMissingVault() async throws {
         let (phone, keyID, _) = try await makePhone()
-        let other = try VaultCrypto.makeRecord(password: "other-pass", dataKey: SymmetricKey(size: .bits256), iterations: 10)
+        let other = try VaultCrypto.makeRecord(password: "other-pass", secret: secret, dataKey: SymmetricKey(size: .bits256), iterations: 10)
         try storage.save(record: other, sync: false)
         storage.cannotRead = { $0 == "vaultKey." + other.id.uuidString }
         try manager.genericItems.deleteItem(key: "vaultKey." + keyID.uuidString)
@@ -837,7 +852,7 @@ final class KeyReplacementTests {
 
         #expect(await phone.changePassword(to: "secret-34"))
 
-        #expect(storage.vaultRecords().filter { VaultCrypto.unwrap($0, password: "secret-34") != nil }.map(\.id) == [oldID])
+        #expect(storage.vaultRecords().filter { VaultCrypto.unwrap($0, password: "secret-34", secret: secret) != nil }.map(\.id) == [oldID])
         phone.lock()
         #expect(await phone.unlock(password: "secret-12") == false)
         #expect(phone.state == .locked)
@@ -847,48 +862,32 @@ final class KeyReplacementTests {
         #expect(cards(readableWith: planted.id, planted.key).isEmpty)
     }
 
-    @Test("Two devices that each set up a vault with the same password end up with one key and every entry", arguments: [true, false])
-    func separateVaultsMerge(lowerOpensFirst: Bool) async throws {
+    @Test("Two devices that each set up a vault keep opening their own, and neither takes anything from the other")
+    func separateVaultsStayApart() async throws {
         let (phone, phoneID, phoneKey) = try await makePhone()
         phone.lock()
         let phoneItems = holder(phoneID, phoneKey).copyOfEverything()
         try manager.wipeKeychain()
-        let tablet = makeVault("Tablet")
+        let tabletStorage = KeychainAccessor(
+            keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeyReplacementTests.biometric"),
+            failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"), secret: tabletSecrets)
+        let tablet = makeVault("Tablet", storage: tabletStorage)
         #expect(await tablet.createPassword("secret-12"))
         try tablet.save(Card.amex)
         tablet.lock()
         // Only now does each vault reach the other device.
         try holder(phoneID, phoneKey).put(phoneItems)
-        let keys = try storage.vaultRecords().map { DataKey(id: $0.id, key: try #require(VaultCrypto.unwrap($0, password: "secret-12"))) }
-        let (lowerKey, higherKey) = (try #require(keys.first), try #require(keys.last))
-        let (lower, higher) = lowerKey.id == phoneID ? (phone, tablet) : (tablet, phone)
 
-        if !lowerOpensFirst {
-            #expect(await higher.unlock(password: "secret-12"))
-            #expect(Set(higher.cards()) == [Card.visa, Card.amex])
-            #expect(storage.vaultRecords().count == 2)
-            try higher.save(Card.discover)
-        }
-        #expect(await lower.unlock(password: "secret-12"))
-        #expect(Set(lower.cards()) == (lowerOpensFirst ? [Card.visa, Card.amex] : [Card.visa, Card.amex, Card.discover]))
-        #expect(lower.notes() == [note])
-        #expect(storage.vaultRecords().map(\.id) == [lowerKey.id])
-        #expect(cards(readableWith: higherKey.id, higherKey.key).isEmpty)
-
-        // What the other device saves before it finds out is not lost.
-        try storage.save(card: Card.mastercard, sync: false, keyID: higherKey.id, key: higherKey.key)
-        higher.checkAccess()
-        #expect(higher.state == .locked)
-        #expect(throws: VaultError.self) { try higher.save(Card.discover) }
-        #expect(await higher.unlock(password: "secret-12") == false)
-        #expect(higher.foundDifferentVault)
-        higher.acceptDifferentVault()
-        #expect(await higher.unlock(password: "secret-12"))
-        #expect(Set(higher.cards()).isSuperset(of: [Card.visa, Card.amex, Card.mastercard]))
-        #expect(higher.notes() == [note])
-        try higher.save(Card.discover)
-        #expect(cards(readableWith: higherKey.id, higherKey.key).isEmpty)
-        #expect(cards(readableWith: lowerKey.id, lowerKey.key).count == 4)
+        // Each holds the secret of its own vault only, so the shared password opens the other's key for neither.
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(await tablet.unlock(password: "secret-12"))
+        #expect(phone.cards() == [Card.visa])
+        #expect(tablet.cards() == [Card.amex])
+        #expect(storage.vaultRecords().count == 2)
+        try phone.save(Card.discover)
+        try tablet.save(Card.mastercard)
+        #expect(Set(phone.cards()) == [Card.visa, Card.discover])
+        #expect(Set(tablet.cards()) == [Card.amex, Card.mastercard])
     }
 
     // MARK: - While the new password is stretched
@@ -930,7 +929,7 @@ final class KeyReplacementTests {
 
         #expect(phone.state == .locked)
         #expect(storage.vaultRecords().count == 2)
-        #expect(storage.vaultRecords().allSatisfy { VaultCrypto.unwrap($0, password: "secret-34") == nil })
+        #expect(storage.vaultRecords().allSatisfy { VaultCrypto.unwrap($0, password: "secret-34", secret: secret) == nil })
         #expect(itemKeys("retiredKey.").isEmpty)
         #expect(throws: VaultError.self) { try phone.save(Card.amex) }
         #expect(await phone.unlock(password: "secret-34") == false)

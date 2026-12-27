@@ -38,13 +38,16 @@ class KeychainAccessor {
     private let keychainManager: KeychainManager
     let biometricKeys: BiometricKeyStore
     let failedAttempts: FailedAttemptStore
+    let secret: VaultSecretStore
 
     init(keychainManager: KeychainManager = KeychainManager(serviceName: "CardSafe", accessGroup: nil),
          biometricKeys: BiometricKeyStore = BiometricKeyStore(service: "CardSafe.biometric"),
-         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts")) {
+         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts"),
+         secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret")) {
         self.keychainManager = keychainManager
         self.biometricKeys = biometricKeys
         self.failedAttempts = failedAttempts
+        self.secret = secret
     }
 
     private var items: GenericItemsManager { keychainManager.genericItems }
@@ -315,6 +318,7 @@ class KeychainAccessor {
     func resetEverything() throws {
         biometricKeys.delete()
         failedAttempts.reset()
+        secret.delete()
         try keychainManager.wipeKeychain()
     }
 }

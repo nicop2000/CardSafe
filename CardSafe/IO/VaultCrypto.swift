@@ -2,9 +2,13 @@ import CommonCrypto
 import CryptoKit
 import Foundation
 
-/// A data key wrapped with a key derived from the app password. Stored next to the cards and notes.
+/// A data key wrapped with a key derived from the app password and the vault's secret.
+/// Stored next to the cards and notes.
 struct VaultKeyRecord: Codable, Equatable {
     let id: UUID
+    /// Which secret the key was wrapped with, as `VaultSecret.id` names it. A device that does not hold
+    /// that secret need not try a password on the record.
+    let secretID: Data
     let salt: Data
     let iterations: Int
     let wrappedKey: Data
@@ -57,6 +61,7 @@ struct DataKey {
 }
 
 /// The key a password was stretched to, with the salt and the rounds that lead to it again.
+/// It wraps nothing by itself: the vault's secret is mixed in first.
 struct PasswordKey: Sendable {
     let salt: Data
     let iterations: Int
@@ -87,12 +92,14 @@ enum VaultCrypto {
     static func makeRecord(
         id: UUID = UUID(),
         password: String,
+        secret: VaultSecret,
         dataKey: SymmetricKey,
         iterations: Int = defaultIterations,
         replaces: [UUID]? = nil,
         handovers: [Handover]? = nil) throws -> VaultKeyRecord {
             try makeRecord(
-                id: id, wrappedWith: stretch(password, iterations: iterations), dataKey: dataKey, replaces: replaces, handovers: handovers)
+                id: id, wrappedWith: stretch(password, iterations: iterations), secret: secret, dataKey: dataKey,
+                replaces: replaces, handovers: handovers)
         }
 
     /// The slow part of making a record. Everything after it is quick, so it can be done first
@@ -105,40 +112,53 @@ enum VaultCrypto {
     static func makeRecord(
         id: UUID,
         wrappedWith passwordKey: PasswordKey,
+        secret: VaultSecret,
         dataKey: SymmetricKey,
         replaces: [UUID]? = nil,
         handovers: [Handover]? = nil) throws -> VaultKeyRecord {
             let sealed = try AES.GCM.seal(
-                dataKey.withUnsafeBytes { Data($0) }, using: passwordKey.key, authenticating: authenticatedData(id: id, replaces: replaces))
+                dataKey.withUnsafeBytes { Data($0) }, using: wrappingKey(stretched: passwordKey.key, secret: secret),
+                authenticating: authenticatedData(id: id, replaces: replaces, secretID: secret.id))
             guard let wrappedKey = sealed.combined else { throw VaultError.sealingFailed }
             return VaultKeyRecord(
-                id: id, salt: passwordKey.salt, iterations: passwordKey.iterations, wrappedKey: wrappedKey,
+                id: id, secretID: secret.id, salt: passwordKey.salt, iterations: passwordKey.iterations, wrappedKey: wrappedKey,
                 replaces: replaces, handovers: handovers)
         }
 
-    /// The replaced keys are authenticated along with the id, but only the password can check that.
-    /// To everybody else `replaces` is a claim anyone with access to the keychain could have written,
-    /// which is why a device without the password goes by the handovers instead. Those are left out here:
-    /// they carry their own signatures.
-    private static func authenticatedData(id: UUID, replaces: [UUID]?) -> Data {
-        Data(([id] + (replaces ?? [])).map(\.uuidString).joined().utf8)
+    /// The key that wraps a data key. The stretched password alone does not lead to it: the secret is
+    /// 256 random bits that are not stored with the record, so a record gives nothing to guess passwords against.
+    private static func wrappingKey(stretched: SymmetricKey, secret: VaultSecret) -> SymmetricKey {
+        let material = stretched.withUnsafeBytes { Data($0) } + secret.bytes
+        return HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: material), info: Data("CardSafe key wrapping".utf8), outputByteCount: 32)
     }
 
-    /// Returns the data key, or nil when the password does not fit this record.
-    static func unwrap(_ record: VaultKeyRecord, password: String) -> SymmetricKey? {
-        guard acceptedIterations.contains(record.iterations) else { return nil }
-        let wrappingKey = deriveKey(password: password, salt: record.salt, iterations: record.iterations)
+    /// The replaced keys and the secret's id are authenticated along with the id, but only the password
+    /// can check that. To everybody else `replaces` is a claim anyone with access to the keychain could
+    /// have written, which is why a device without the password goes by the handovers instead.
+    /// Those are left out here: they carry their own signatures.
+    private static func authenticatedData(id: UUID, replaces: [UUID]?, secretID: Data) -> Data {
+        Data(([id] + (replaces ?? [])).map(\.uuidString).joined().utf8) + secretID
+    }
+
+    /// Returns the data key, or nil when the password or the secret does not fit this record.
+    static func unwrap(_ record: VaultKeyRecord, password: String, secret: VaultSecret) -> SymmetricKey? {
+        // A record of another secret is not worth the rounds.
+        guard record.secretID == secret.id, acceptedIterations.contains(record.iterations) else { return nil }
+        let stretched = deriveKey(password: password, salt: record.salt, iterations: record.iterations)
         guard let box = try? AES.GCM.SealedBox(combined: record.wrappedKey),
-              let keyData = try? AES.GCM.open(box, using: wrappingKey, authenticating: authenticatedData(id: record.id, replaces: record.replaces)) else {
+              let keyData = try? AES.GCM.open(
+                box, using: wrappingKey(stretched: stretched, secret: secret),
+                authenticating: authenticatedData(id: record.id, replaces: record.replaces, secretID: record.secretID)) else {
             return nil
         }
         return SymmetricKey(data: keyData)
     }
 
-    static func unwrapAll(_ records: [VaultKeyRecord], password: String) -> [UUID: SymmetricKey] {
+    static func unwrapAll(_ records: [VaultKeyRecord], password: String, secret: VaultSecret) -> [UUID: SymmetricKey] {
         var keys: [UUID: SymmetricKey] = [:]
         for record in records {
-            keys[record.id] = unwrap(record, password: password)
+            keys[record.id] = unwrap(record, password: password, secret: secret)
         }
         return keys
     }

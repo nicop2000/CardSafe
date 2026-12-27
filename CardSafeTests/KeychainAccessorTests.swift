@@ -60,7 +60,7 @@ final class KeychainAccessorTests {
 
     @Test("Key records and unreadable entries are not listed as cards")
     func onlyCardsAreListed() throws {
-        try accessor.save(record: try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10), sync: false)
+        try accessor.save(record: try VaultCrypto.makeRecord(password: "secret", secret: VaultSecret(), dataKey: key, iterations: 10), sync: false)
         try manager.genericItems.saveItem(item: Data("not json".utf8), key: "bad", synchronize: false)
 
         #expect(allCards().isEmpty)
@@ -149,7 +149,7 @@ final class KeychainAccessorTests {
 
     @Test("setSync moves key records along with the cards")
     func setSyncMovesEverything() throws {
-        let record = try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10)
+        let record = try VaultCrypto.makeRecord(password: "secret", secret: VaultSecret(), dataKey: key, iterations: 10)
         try accessor.save(record: record, sync: false)
         try accessor.save(card: Card.visa, sync: false, keyID: keyID, key: key)
 
