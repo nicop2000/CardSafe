@@ -260,7 +260,7 @@ final class KeyReplacementTests {
 
     private func cards(readableWith keyID: UUID, _ key: SymmetricKey) -> [Card] {
         // A separate accessor, so reading as the attacker does not go through the vault under test.
-        KeychainAccessor(keychainManager: manager).getAllCards(keys: [keyID: key], newCardsKeyID: UUID(), sync: false)
+        KeychainAccessor(keychainManager: manager).getAllCards(keys: [keyID: key])
     }
 
     // MARK: - Bringing old items back
@@ -968,28 +968,6 @@ final class KeyReplacementTests {
         #expect(cards(readableWith: planted.id, planted.key).isEmpty)
     }
 
-    @Test("An old password hash put in place of the vault makes a device that knows the vault write nothing")
-    func legacyHashOnADeviceThatKnowsTheVault() async throws {
-        let defaults = makeDefaults()
-        let (phone, oldID, oldKey) = try await makePhone(defaults: defaults)
-        phone.lock()
-        try holder(oldID, oldKey).replaceEverything(with: [:])
-        try manager.genericItems.saveItem(item: VaultCrypto.legacyHash("secret-12"), key: KeychainAccessor.legacyPasswordKey, synchronize: false)
-        try manager.genericItems.saveItem(item: try JSONEncoder().encode(Card.mastercard), key: Card.mastercard.id, synchronize: false)
-
-        let relaunched = makeVault("Phone", defaults: defaults)
-        #expect(await relaunched.unlock(password: "secret-12") == false)
-
-        #expect(relaunched.state == .locked)
-        #expect(relaunched.foundDifferentVault)
-        #expect(storage.vaultRecords().isEmpty)
-        #expect(storage.legacyPasswordHash() != nil)
-
-        relaunched.acceptDifferentVault()
-        #expect(await relaunched.unlock(password: "secret-12"))
-        #expect(relaunched.cards() == [Card.mastercard])
-    }
-
     // MARK: - Whatever the holder does
 
     enum HolderMove: CaseIterable {
@@ -999,7 +977,6 @@ final class KeyReplacementTests {
         case swapsTheNewRecord
         case deletesTheNewRecord
         case removesTheHandovers
-        case plantsAnOldPasswordHash
         case putsBackEverythingFromAfter
     }
 
@@ -1009,8 +986,8 @@ final class KeyReplacementTests {
         [.swapsTheNewRecord, .putsBackEverythingFromAfter, .swapsTheNewRecord, .plantsASuccessor],
         [.putsBackEverythingFromBefore, .plantsASuccessor, .putsBackEverythingFromAfter],
         [.removesTheHandovers, .putsBackTheOldRecord, .swapsTheNewRecord],
-        [.deletesTheNewRecord, .plantsAnOldPasswordHash, .putsBackEverythingFromAfter, .plantsASuccessor],
-        [.putsBackEverythingFromBefore, .deletesTheNewRecord, .plantsAnOldPasswordHash, .plantsASuccessor],
+        [.deletesTheNewRecord, .putsBackEverythingFromAfter, .plantsASuccessor],
+        [.putsBackEverythingFromBefore, .deletesTheNewRecord, .plantsASuccessor],
         HolderMove.allCases,
     ]
 
@@ -1055,9 +1032,6 @@ final class KeyReplacementTests {
                     try? holder.delete(recordOf: newID)
                 case .removesTheHandovers:
                     try holder.removeHandovers()
-                case .plantsAnOldPasswordHash:
-                    try manager.genericItems.saveItem(
-                        item: VaultCrypto.legacyHash("secret-12"), key: KeychainAccessor.legacyPasswordKey, synchronize: false)
                 case .putsBackEverythingFromAfter:
                     try holder.replaceEverything(with: after)
             }

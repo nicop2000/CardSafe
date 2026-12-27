@@ -244,11 +244,6 @@ enum VaultCrypto {
         return try AES.GCM.open(box, using: key, authenticating: Data(id.utf8))
     }
 
-    /// The unsalted SHA-512 hash that versions before the encrypted vault stored. Only used to migrate.
-    static func legacyHash(_ password: String) -> String {
-        SHA512.hash(data: Data(password.utf8)).map { String(format: "%02x", $0) }.joined()
-    }
-
     private static func deriveKey(password: String, salt: Data, iterations: Int) -> SymmetricKey {
         var derived = [UInt8](repeating: 0, count: 32)
         let status = salt.withUnsafeBytes { saltBytes in

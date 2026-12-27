@@ -172,15 +172,14 @@ Ein Gerät, das offline war, speichert vielleicht noch Einträge mit dem alten S
 
 **Integrität**
 
-9. Die App nimmt Karten im unverschlüsselten Format früher Versionen weiterhin an, um sie umzustellen. Wer in den synchronisierten Schlüsselbund schreiben kann, kann deshalb ganz ohne Schlüssel eine Karte einschleusen oder überschreiben, auch nach den 30 Tagen. Einträge werden dadurch nicht lesbar, aber eine gespeicherte Kartennummer könnte falsch sein.
-10. CardSafe bemerkt nicht, wenn ein Eintrag gelöscht oder durch eine ältere Fassung seiner selbst ersetzt wurde.
-11. Die App liest die Iterationszahl aus dem Schlüsseldatensatz, bevor sie deren Echtheit prüfen kann. Ein manipulierter Datensatz mit einem extremen Wert kann das Entsperren stark verzögern oder die App abstürzen lassen.
+9. CardSafe bemerkt nicht, wenn ein Eintrag gelöscht oder durch eine ältere Fassung seiner selbst ersetzt wurde.
+10. Die App liest die Iterationszahl aus dem Schlüsseldatensatz, bevor sie deren Echtheit prüfen kann. Ein manipulierter Datensatz mit einem extremen Wert kann das Entsperren stark verzögern oder die App abstürzen lassen.
 
 **Passwort und Gerät**
 
-12. Alles beruht auf dem App-Passwort, dem Apple-Account und dem Gerätecode.
-13. Eine gewöhnliche Passwortänderung ersetzt den Datenschlüssel nicht. Kennt womöglich jemand dein Passwort, schließe stattdessen das Gerät als unbekannt aus.
-14. Wer dein entsperrtes Gerät und seinen Code hat, kann den Tresor ohne das App-Passwort löschen.
+11. Alles beruht auf dem App-Passwort, dem Apple-Account und dem Gerätecode.
+12. Eine gewöhnliche Passwortänderung ersetzt den Datenschlüssel nicht. Kennt womöglich jemand dein Passwort, schließe stattdessen das Gerät als unbekannt aus.
+13. Wer dein entsperrtes Gerät und seinen Code hat, kann den Tresor ohne das App-Passwort löschen.
 
 **Prüfung**
 

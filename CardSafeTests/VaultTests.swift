@@ -92,27 +92,6 @@ final class VaultTests {
         #expect(vault.cards() == [Card.amex])
     }
 
-    @Test("An install from before encryption unlocks with its old password and gets migrated")
-    func legacyMigration() async throws {
-        try manager.genericItems.saveItem(item: VaultCrypto.legacyHash("old"), key: KeychainAccessor.legacyPasswordKey, synchronize: false)
-        try manager.genericItems.saveItem(item: try JSONEncoder().encode(Card.mastercard), key: Card.mastercard.id, synchronize: false)
-        let vault = makeVault()
-        #expect(vault.state == .locked)
-
-        #expect(await vault.unlock(password: "nope") == false)
-        #expect(await vault.unlock(password: "old"))
-
-        #expect(vault.cards() == [Card.mastercard])
-        #expect(storage.legacyPasswordHash() == nil)
-        #expect(storage.vaultRecords().count == 1)
-        let stored: Data = try manager.genericItems.fetchItem(key: Card.mastercard.id)
-        #expect((try? JSONDecoder().decode(Card.self, from: stored)) == nil)
-
-        vault.lock()
-        #expect(await vault.unlock(password: "old"))
-        #expect(vault.cards() == [Card.mastercard])
-    }
-
     @Test("A second key record from another device does not make existing cards unreadable")
     func secondRecordKeepsCards() async throws {
         let vault = makeVault()
