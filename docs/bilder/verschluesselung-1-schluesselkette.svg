@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 880" width="1180" height="880" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Vom Passwort zur Karte: Passwort, Passwortschlüssel, Datenschlüssel, Eintrag">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
+<rect width="1180" height="880" fill="#ffffff"/>
+<text x="40" y="42" font-size="22" font-weight="600" fill="#1f2328" text-anchor="start">Bild 1 · Vom Passwort zur Karte</text>
+<text x="40" y="66" font-size="14" fill="#57606a" text-anchor="start">Von oben nach unten gelesen: so wird beim Entsperren aus dem Passwort eine lesbare Karte.</text>
+<text x="60" y="104" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Im Arbeitsspeicher · wird nie gespeichert</text>
+<text x="680" y="104" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Im Schlüsselbund · dauerhaft gespeichert</text>
+<line x1="640" y1="88" x2="640" y2="812" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 5"/>
+<rect x="60" y="120" width="440" height="64" rx="8" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.5"/>
+<text x="74" y="147.5" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Dein App-Passwort</text>
+<text x="74" y="166.5" font-size="12.5" fill="#57606a" text-anchor="start">nur während der Eingabe im Speicher</text>
+<polyline points="280,184 280,213" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="214" width="440" height="84" rx="22" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="74" y="242.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PBKDF2-HMAC-SHA256, 600.000 Runden</text>
+<text x="74" y="261.0" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultCrypto.deriveKey</text>
+<text x="74" y="280.0" font-size="12.5" fill="#57606a" text-anchor="start">Salt und Rundenzahl stehen im Schlüsseldatensatz</text>
+<polyline points="280,298 280,327" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="328" width="440" height="64" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="74" y="355.5" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Passwortschlüssel · 256 Bit</text>
+<text x="74" y="374.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">PasswordKey</text>
+<polyline points="280,392 280,421" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="422" width="440" height="84" rx="22" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="74" y="450.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">AES-256-GCM entschlüsseln</text>
+<text x="74" y="469.0" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultCrypto.unwrap</text>
+<text x="74" y="488.0" font-size="12.5" fill="#57606a" text-anchor="start">Falsches Passwort: das Entschlüsseln schlägt fehl</text>
+<polyline points="280,506 280,535" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="536" width="440" height="64" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="74" y="563.5" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Datenschlüssel · 256 Bit, zufällig erzeugt</text>
+<text x="74" y="582.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">DataKey, entsperrt in Vault.writeKey</text>
+<polyline points="280,600 280,629" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="630" width="440" height="84" rx="22" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+<text x="74" y="658.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">AES-256-GCM entschlüsseln</text>
+<text x="74" y="677.0" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultCrypto.open</text>
+<text x="74" y="696.0" font-size="12.5" fill="#57606a" text-anchor="start">Die Eintrags-ID ist mitgesichert: Vertauschen fällt auf</text>
+<polyline points="280,714 280,743" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="60" y="744" width="440" height="64" rx="8" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.5"/>
+<text x="74" y="771.5" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Karte, Notiz oder Geräteeintrag im Klartext</text>
+<text x="74" y="790.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Card · SecureNote · DeviceRecord</text>
+<rect x="680" y="200" width="460" height="222" rx="8" fill="#ffffff" stroke="#6e7781" stroke-width="1.5"/>
+<text x="696" y="226" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Schlüsseldatensatz</text>
+<text x="1124" y="226" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="end">VaultKeyRecord</text>
+<text x="696" y="246" font-size="12.5" fill="#57606a" text-anchor="start">Schlüsselbund-Eintrag vaultKey.&lt;uuid&gt;</text>
+<rect x="690" y="258" width="440" height="30" rx="5" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="702" y="277.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">id</text>
+<text x="856" y="277.5" font-size="12.5" fill="#1f2328" text-anchor="start">Kennung des Schlüssels</text>
+<rect x="690" y="292" width="440" height="30" rx="5" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="702" y="311.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">salt, iterations</text>
+<text x="856" y="311.5" font-size="12.5" fill="#1f2328" text-anchor="start">16 zufällige Byte, Rundenzahl</text>
+<rect x="690" y="326" width="440" height="48" rx="5" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.2"/>
+<text x="702" y="354.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">wrappedKey</text>
+<text x="856" y="346.0" font-size="12.5" fill="#1f2328" text-anchor="start">der Datenschlüssel, verschlüsselt</text>
+<text x="856" y="363.0" font-size="12.5" fill="#1f2328" text-anchor="start">mit dem Passwortschlüssel</text>
+<rect x="690" y="378" width="440" height="30" rx="5" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="702" y="397.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">replaces, handovers</text>
+<text x="856" y="397.5" font-size="12.5" fill="#1f2328" text-anchor="start">für den Schlüsseltausch (Bild 4)</text>
+<polyline points="690,307 600,307 600,256 501,256" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="690,350 570,350 570,464 501,464" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="680" y="590" width="460" height="152" rx="8" fill="#ffffff" stroke="#6e7781" stroke-width="1.5"/>
+<text x="696" y="616" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Eintrag</text>
+<text x="1124" y="616" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="end">EncryptedCard</text>
+<text x="696" y="636" font-size="12.5" fill="#57606a" text-anchor="start">Schlüsselbund-Eintrag &lt;Karten-ID&gt;, note.&lt;uuid&gt; oder device.&lt;uuid&gt;</text>
+<rect x="690" y="648" width="440" height="30" rx="5" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="702" y="667.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">keyID</text>
+<text x="856" y="667.5" font-size="12.5" fill="#1f2328" text-anchor="start">welcher Datenschlüssel passt</text>
+<rect x="690" y="682" width="440" height="48" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="702" y="710.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">sealed</text>
+<text x="856" y="702.0" font-size="12.5" fill="#1f2328" text-anchor="start">der Inhalt, verschlüsselt</text>
+<text x="856" y="719.0" font-size="12.5" fill="#1f2328" text-anchor="start">mit dem Datenschlüssel</text>
+<polyline points="690,706 600,706 600,672 501,672" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="40" y="842" font-size="13" fill="#57606a" text-anchor="start">Speichern läuft umgekehrt: VaultCrypto.seal verschlüsselt einen Eintrag mit dem Datenschlüssel,</text>
+<text x="40" y="860" font-size="13" fill="#57606a" text-anchor="start">VaultCrypto.makeRecord verschlüsselt den Datenschlüssel mit dem Passwortschlüssel.</text>
+</svg>
