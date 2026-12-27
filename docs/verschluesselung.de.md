@@ -74,9 +74,6 @@ Das App-Passwort wird nirgends gespeichert.
 Nicht verschlüsselt sind `revoked.<uuid>` und die Werte in den UserDefaults. Sie enthalten weder Schlüssel
 noch Inhalte von Karten oder Notizen.
 
-Karten aus Versionen vor dem Tresor liegen als Klartext-JSON unter ihrer Karten-ID.
-`KeychainAccessor.getAllCards` liest sie beim Entsperren und speichert sie dabei verschlüsselt neu.
-
 ## 3. Entsperren
 
 ```
