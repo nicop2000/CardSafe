@@ -35,11 +35,11 @@ final class Vault: ObservableObject {
         case ofAnotherVault
     }
 
-    /// Why a code was not taken for the vault's secret.
+    /// Why words were not taken for the vault's secret.
     enum SecretRejection: Equatable {
-        /// Not a code, or one with a wrong character.
+        /// Not the words of a secret: one is unknown, their number is wrong or the checksum fails.
         case unreadable
-        /// A code, but none of the key records here was wrapped with its secret.
+        /// A secret, but none of the key records here was wrapped with it.
         case ofAnotherVault
         case notStored
     }
@@ -63,7 +63,7 @@ final class Vault: ObservableObject {
         didSet { refreshMissingSecret() }
     }
     /// Set while the vault is locked and this device lacks the secret its key records were wrapped with.
-    /// Until the user enters the secret's code, the password is not asked for.
+    /// Until the user enters the secret's words, the password is not asked for.
     @Published private(set) var missingSecret: MissingSecret?
     @Published private(set) var canUnlockWithBiometrics: Bool
     /// True while a vault exists that this device has never opened: it came from another device,
@@ -78,6 +78,8 @@ final class Vault: ObservableObject {
     @Published private(set) var foundDifferentVault = false
     /// Devices that joined since this one last looked and that nobody here has confirmed yet.
     @Published private(set) var unacknowledgedDevices: [DeviceRecord] = []
+    /// True once the user has shown, by naming words from it, that the recovery sheet of the current secret exists.
+    @Published private(set) var recoverySheetIsKept = false
 
     /// The key this device seals with while unlocked. It is always the pinned key.
     private var writeKey: DataKey?
@@ -96,12 +98,14 @@ final class Vault: ObservableObject {
     private let promptForBiometricKey: (BiometricKeyStore, String) async -> DataKey?
     /// Stretches a password with the given number of rounds. Slow, so it runs off the main thread.
     private let stretch: (String, Int) async -> PasswordKey
+    private let pickRecoveryPositions: () -> [Int]
     private static let openedHereKey = "vaultOpenedOnThisDevice"
     private static let deviceIDKey = "vaultDeviceID"
     private static let deviceNameKey = "vaultDeviceName"
     private static let knownDevicesKey = "vaultKnownDeviceIDs"
     private static let pinnedKeyKey = "vaultPinnedPublicKey"
     private static let replacedKeysKey = "vaultReplacedKeyIDs"
+    private static let keptSheetKey = "vaultKeptRecoverySheet"
     private static let lastSeenInterval: TimeInterval = 3600
     private var lockoutExpiry: Task<Void, Never>?
 
@@ -119,7 +123,9 @@ final class Vault: ObservableObject {
          },
          stretch: @escaping (String, Int) async -> PasswordKey = { password, iterations in
              await Task.detached { VaultCrypto.stretch(password, iterations: iterations) }.value
-         }) {
+         },
+         recoveryPositions: @escaping () -> [Int] = { RecoveryCheck.randomPositions() }) {
+        self.pickRecoveryPositions = recoveryPositions
         self.storage = storage
         self.promptForBiometricKey = promptForBiometricKey
         self.stretch = stretch
@@ -399,10 +405,11 @@ final class Vault: ObservableObject {
         passwordChangedElsewhere = false
         foundDifferentVault = false
         for key in [Self.openedHereKey, Self.deviceIDKey, Self.deviceNameKey, Self.knownDevicesKey,
-                    Self.pinnedKeyKey, Self.replacedKeysKey] {
+                    Self.pinnedKeyKey, Self.replacedKeysKey, Self.keptSheetKey] {
             defaults.removeObject(forKey: key)
         }
         awaitsFirstUnlockHere = true
+        recoverySheetIsKept = false
         refreshLockout()
         state = storage.hasPassword ? .locked : .setupRequired
         refreshMissingSecret()
@@ -442,6 +449,7 @@ final class Vault: ObservableObject {
         passwordChangedElsewhere = false
         foundDifferentVault = false
         state = .unlocked
+        refreshRecoverySheetIsKept()
         refreshDevices()
         if refreshingBiometricCopy {
             applyBiometricSetting()
@@ -495,13 +503,13 @@ final class Vault: ObservableObject {
         return wanted.contains(secret.id) ? nil : .ofAnotherVault
     }
 
-    /// Takes the secret from the code another device or the recovery sheet shows. It is only kept if a
+    /// Takes the secret from the words another device or the recovery sheet shows. It is only kept if a
     /// key record here was wrapped with it. A record states that itself and anyone who reaches the keychain
     /// can write one, but a secret taken on their word still opens nothing without the password, and what
     /// the password then opens is held against the pin like any other vault.
     /// Nil when the secret was taken.
-    func enterSecret(code: String) -> SecretRejection? {
-        guard let secret = VaultSecret(code: code) else { return .unreadable }
+    func enterSecret(phrase: String) -> SecretRejection? {
+        guard let secret = VaultSecret(phrase: phrase) else { return .unreadable }
         guard storage.vaultRecords().contains(where: { $0.secretID == secret.id }) else { return .ofAnotherVault }
         do {
             try storage.secret.save(secret)
@@ -516,6 +524,25 @@ final class Vault: ObservableObject {
     /// The secret, to be shown so that another device or a sheet of paper can take it. Only an open vault gives it out.
     var secretToShow: VaultSecret? {
         state == .unlocked ? storage.secret.load() : nil
+    }
+
+    /// Which words of the recovery sheet the user is asked for.
+    func makeRecoveryCheck() -> RecoveryCheck {
+        RecoveryCheck(positions: pickRecoveryPositions())
+    }
+
+    /// Records the sheet as kept if every answer is the word at its position. The record names the secret,
+    /// so it does not carry over to another one. It stays on this device.
+    func confirmRecoverySheet(_ check: RecoveryCheck, answers: [String]) -> Bool {
+        guard let secret = secretToShow, check.isPassed(by: answers, for: secret) else { return false }
+        defaults.set(secret.id, forKey: Self.keptSheetKey)
+        recoverySheetIsKept = true
+        return true
+    }
+
+    private func refreshRecoverySheetIsKept() {
+        let kept = defaults.data(forKey: Self.keptSheetKey)
+        recoverySheetIsKept = kept != nil && kept == storage.secret.load()?.id
     }
 
     // MARK: - Key rotation

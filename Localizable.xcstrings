@@ -174,6 +174,22 @@
         }
       }
     },
+    "%lld von %lld Wörtern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld words"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld palabras"
+          }
+        }
+      }
+    },
     "2FA-Backup-Codes" : {
       "localizations" : {
         "en" : {
@@ -766,6 +782,22 @@
         }
       }
     },
+    "Bogen sichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the sheet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar la hoja"
+          }
+        }
+      }
+    },
     "CardSafe" : {
       "localizations" : {
         "en" : {
@@ -810,54 +842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoja de recuperación de CardSafe"
-          }
-        }
-      }
-    },
-    "Code eintippen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type in the code"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribir el código"
-          }
-        }
-      }
-    },
-    "Code kopieren" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy code"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiar código"
-          }
-        }
-      }
-    },
-    "Code prüfen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check code"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprobar código"
           }
         }
       }
@@ -1022,18 +1006,18 @@
         }
       }
     },
-    "Das ist kein Tresorschlüssel. Prüfe den Code auf Tippfehler." : {
+    "Das ist kein Tresorschlüssel. Prüfe die Wörter und ihre Reihenfolge." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That is not a vault key. Check the code for typos."
+            "value" : "That is not a vault key. Check the words and their order."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eso no es una llave de la caja fuerte. Revisa si el código tiene errores."
+            "value" : "Eso no es una llave de la caja fuerte. Revisa las palabras y su orden."
           }
         }
       }
@@ -1086,6 +1070,38 @@
         }
       }
     },
+    "Das steht da nicht. Sieh noch einmal nach." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s not what it says. Have another look."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es lo que pone. Míralo otra vez."
+          }
+        }
+      }
+    },
+    "Das stimmt nicht mit dem Bogen überein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That doesn’t match the sheet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no coincide con la hoja."
+          }
+        }
+      }
+    },
     "Das war es nicht. Probier es noch einmal." : {
       "localizations" : {
         "en" : {
@@ -1114,6 +1130,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarjeta de débito"
+          }
+        }
+      }
+    },
+    "Dein Wiederherstellungsbogen fehlt noch. Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your recovery sheet is still missing. Without it and without another device, you can’t get to your entries on a new device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún falta tu hoja de recuperación. Sin ella y sin otro dispositivo, no podrás acceder a tus entradas en un dispositivo nuevo."
           }
         }
       }
@@ -1226,6 +1258,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La misma cuenta de Apple"
+          }
+        }
+      }
+    },
+    "Die 24 Wörter eintippen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type in the 24 words"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir las 24 palabras"
           }
         }
       }
@@ -1486,6 +1534,22 @@
         }
       }
     },
+    "Du hast bestätigt, dass du diesen Bogen hast." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have confirmed that you have this sheet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has confirmado que tienes esta hoja."
+          }
+        }
+      }
+    },
     "Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht." : {
       "localizations" : {
         "en" : {
@@ -1694,18 +1758,18 @@
         }
       }
     },
-    "Erlaube CardSafe in den Einstellungen den Zugriff auf die Kamera, oder tippe den Code ein." : {
+    "Erlaube CardSafe in den Einstellungen den Zugriff auf die Kamera, oder tippe die Wörter ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow CardSafe to use the camera in Settings, or type in the code."
+            "value" : "Allow CardSafe to use the camera in Settings, or type in the words."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite a CardSafe usar la cámara en Configuración, o escribe el código."
+            "value" : "Permite a CardSafe usar la cámara en Configuración, o escribe las palabras."
           }
         }
       }
@@ -2238,6 +2302,22 @@
         }
       }
     },
+    "Hast du den Bogen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you have the sheet?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes la hoja?"
+          }
+        }
+      }
+    },
     "Hat das Gerät jetzt jemand anderes, der dein Passwort kennen könnte? Dann geh zurück und wähle „Ich kenne dieses Gerät nicht“." : {
       "localizations" : {
         "en" : {
@@ -2590,18 +2670,18 @@
         }
       }
     },
-    "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst ihn ein. Danach gibst du dein Passwort ein." : {
+    "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install CardSafe and choose “I already use CardSafe”. Once your entries have arrived through iCloud, scan this code or type it in. After that you enter your password."
+            "value" : "Install CardSafe and choose “I already use CardSafe”. Once your entries have arrived through iCloud, scan this code or type in the 24 words. After that you enter your password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instala CardSafe y elige «Ya uso CardSafe». Cuando tus entradas hayan llegado por iCloud, escanea este código o escríbelo. Después introduces tu contraseña."
+            "value" : "Instala CardSafe y elige «Ya uso CardSafe». Cuando tus entradas hayan llegado por iCloud, escanea este código o escribe las 24 palabras. Después introduces tu contraseña."
           }
         }
       }
@@ -3806,6 +3886,22 @@
         }
       }
     },
+    "Prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar"
+          }
+        }
+      }
+    },
     "QR-Code mit dem Tresorschlüssel" : {
       "localizations" : {
         "en" : {
@@ -3978,6 +4074,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        }
+      }
+    },
+    "Sieh auf deinem Ausdruck oder in deiner PDF nach und gib diese drei Wörter ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at your printout or your PDF and enter these three words."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira tu copia impresa o tu PDF e introduce estas tres palabras."
           }
         }
       }
@@ -4414,6 +4526,22 @@
         }
       }
     },
+    "Weiter: Bogen prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: check the sheet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente: comprobar la hoja"
+          }
+        }
+      }
+    },
     "Weiteres Gerät hinzufügen" : {
       "localizations" : {
         "en" : {
@@ -4510,6 +4638,54 @@
         }
       }
     },
+    "Wort %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabra %lld"
+          }
+        }
+      }
+    },
+    "Wörter kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy words"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar palabras"
+          }
+        }
+      }
+    },
+    "Wörter prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check words"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar palabras"
+          }
+        }
+      }
+    },
     "z. B. 0 €" : {
       "localizations" : {
         "en" : {
@@ -4586,6 +4762,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datos de pago"
+          }
+        }
+      }
+    },
+    "Zeig mir, dass du den Bogen hast." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me that you have the sheet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demuéstrame que tienes la hoja."
           }
         }
       }

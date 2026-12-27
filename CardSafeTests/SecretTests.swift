@@ -13,8 +13,9 @@ final class SecretTests {
     private let phoneSecrets = VaultSecretStore(service: "SecretTests.secret.phone")
     private let tabletSecrets = VaultSecretStore(service: "SecretTests.secret.tablet")
     private let attempts = FailedAttemptStore(service: "SecretTests.attempts")
-    /// The bytes 1 to 32.
-    private let knownCode = "CSK1-0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-2MB1-E60S-38DH-R78Y-3WG7-Z30Y"
+    /// What BIP-39 publishes for 32 zero bytes.
+    private let zeroPhrase = Array(repeating: "abandon", count: 23).joined(separator: " ") + " art"
+    private let askedPositions = [3, 11, 24]
 
     init() {
         try? manager.wipeKeychain()
@@ -35,7 +36,8 @@ final class SecretTests {
             keychainManager: manager, biometricKeys: BiometricKeyStore(service: "SecretTests.biometric"),
             failedAttempts: attempts, secret: secrets)
         return Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults ?? makeDefaults(),
-                     device: { DeviceDescription(name: name, kind: .phone) })
+                     device: { DeviceDescription(name: name, kind: .phone) },
+                     recoveryPositions: { [askedPositions] in askedPositions })
     }
 
     private func makeDefaults() -> UserDefaults {
@@ -45,18 +47,18 @@ final class SecretTests {
         return defaults
     }
 
-    /// A phone that created the vault with a card in it, and the code it shows for its secret.
-    private func makePhone() async throws -> (phone: Vault, code: String) {
+    /// A phone that created the vault with a card in it, and the words it shows for its secret.
+    private func makePhone() async throws -> (phone: Vault, phrase: String) {
         let phone = makeVault("Phone", secrets: phoneSecrets)
         #expect(await phone.createPassword("secret-12"))
         try phone.save(Card.visa)
-        return (phone, try #require(phone.secretToShow).code)
+        return (phone, try #require(phone.secretToShow).phrase)
     }
 
-    /// A tablet that received the vault through iCloud and was shown the phone's code.
-    private func makeJoinedTablet(code: String) async -> Vault {
+    /// A tablet that received the vault through iCloud and was given the phone's words.
+    private func makeJoinedTablet(phrase: String) async -> Vault {
         let tablet = makeVault("Tablet", secrets: tabletSecrets)
-        #expect(tablet.enterSecret(code: code) == nil)
+        #expect(tablet.enterSecret(phrase: phrase) == nil)
         #expect(await tablet.unlock(password: "secret-12"))
         return tablet
     }
@@ -65,7 +67,7 @@ final class SecretTests {
 
     @Test("A device that only received the vault opens it with no password until it is given the secret")
     func secondDeviceNeedsTheSecret() async throws {
-        let (_, code) = try await makePhone()
+        let (_, phrase) = try await makePhone()
         let tablet = makeVault("Tablet", secrets: tabletSecrets)
         #expect(tablet.state == .locked)
         #expect(tablet.missingSecret == .neverReceived)
@@ -78,7 +80,7 @@ final class SecretTests {
         #expect(tablet.cards().isEmpty)
         #expect(tablet.lockedOutUntil == nil, "No password was tried on anything, so none counts as wrong")
 
-        #expect(tablet.enterSecret(code: code) == nil)
+        #expect(tablet.enterSecret(phrase: phrase) == nil)
         #expect(tablet.missingSecret == nil)
         #expect(await tablet.unlock(password: "wrong-one") == false)
         #expect(await tablet.unlock(password: "secret-12"))
@@ -87,8 +89,8 @@ final class SecretTests {
 
     @Test("A device that was given the secret keeps it across a relaunch")
     func secretSurvivesRelaunch() async throws {
-        let (_, code) = try await makePhone()
-        _ = await makeJoinedTablet(code: code)
+        let (_, phrase) = try await makePhone()
+        _ = await makeJoinedTablet(phrase: phrase)
 
         let relaunched = makeVault("Tablet", secrets: tabletSecrets)
 
@@ -96,14 +98,15 @@ final class SecretTests {
         #expect(await relaunched.unlock(password: "secret-12"))
     }
 
-    @Test("A code that is mistyped or belongs to another vault is turned down and changes nothing")
+    @Test("Words that are mistyped or belong to another vault are turned down and change nothing")
     func wrongCodesAreTurnedDown() async throws {
-        let (_, code) = try await makePhone()
+        let (_, phrase) = try await makePhone()
         let tablet = makeVault("Tablet", secrets: tabletSecrets)
 
-        #expect(tablet.enterSecret(code: String(code.dropLast()) + (code.hasSuffix("0") ? "1" : "0")) == .unreadable)
-        #expect(tablet.enterSecret(code: "") == .unreadable)
-        #expect(tablet.enterSecret(code: VaultSecret().code) == .ofAnotherVault)
+        #expect(tablet.enterSecret(phrase: phrase + " abandon") == .unreadable)
+        #expect(tablet.enterSecret(phrase: phrase.split(separator: " ").dropLast().joined(separator: " ") + " xyzzy") == .unreadable)
+        #expect(tablet.enterSecret(phrase: "") == .unreadable)
+        #expect(tablet.enterSecret(phrase: VaultSecret().phrase) == .ofAnotherVault)
 
         #expect(tablet.missingSecret == .neverReceived)
         #expect(await tablet.unlock(password: "secret-12") == false)
@@ -120,10 +123,10 @@ final class SecretTests {
 
     @Test("Nothing that is stored next to the cards holds the secret")
     func secretIsNotAmongTheSyncedItems() async throws {
-        let (phone, code) = try await makePhone()
-        _ = await makeJoinedTablet(code: code)
+        let (phone, phrase) = try await makePhone()
+        _ = await makeJoinedTablet(phrase: phrase)
         let secret = try #require(phone.secretToShow)
-        let forms = [secret.bytes, Data(secret.bytes.base64EncodedString().utf8), Data(code.utf8)]
+        let forms = [secret.bytes, Data(secret.bytes.base64EncodedString().utf8), Data(phrase.utf8)]
 
         for itemKey in manager.genericItems.allKeys() {
             let stored: Data = try manager.genericItems.fetchItem(key: itemKey)
@@ -150,59 +153,177 @@ final class SecretTests {
         #expect(VaultCrypto.unwrap(record, password: "wrong-one", secret: secret) == nil)
     }
 
-    // MARK: - The code
+    // MARK: - The words
 
-    @Test("A secret comes back from its code, and the code has the documented form")
-    func codeRoundTrip() throws {
-        let secret = VaultSecret()
+    @Test("The word list is the one BIP-39 publishes: 2048 words in order, told apart by their first four letters")
+    func wordList() {
+        let list = Mnemonic.wordList
 
-        #expect(VaultSecret(code: secret.code) == secret)
-        #expect(secret.code.wholeMatch(of: #/CSK1(-[0-9A-HJKMNP-TV-Z]{4}){14}/#) != nil)
-        #expect(VaultSecret() != secret)
-
-        let known = try #require(VaultSecret(code: knownCode))
-        #expect(known.bytes == Data(1...32))
-        #expect(known.code == knownCode)
+        #expect(list.count == 2048)
+        #expect(list == list.sorted())
+        #expect(Set(list.map { $0.prefix(4) }).count == 2048)
+        #expect(list.first == "abandon")
+        #expect(list.last == "zoo")
     }
 
-    @Test("A code is read in lower case, with spaces, line breaks or nothing between the groups, and with look-alike letters")
-    func codeToleratesFormatting() throws {
-        let secret = try #require(VaultSecret(code: knownCode))
+    @Test("Bytes are written as the words BIP-39 publishes for them", arguments: [
+        (Data(count: 16), Array(repeating: "abandon", count: 11) + ["about"]),
+        (Data(count: 32), Array(repeating: "abandon", count: 23) + ["art"]),
+        (Data(repeating: 0xFF, count: 32), Array(repeating: "zoo", count: 23) + ["vote"])
+    ])
+    func publishedVectors(bytes: Data, words: [String]) {
+        #expect(Mnemonic.words(for: bytes) == words)
+        #expect(Mnemonic.bytes(for: words) == bytes)
+    }
+
+    @Test("A secret is 24 words and comes back from them")
+    func phraseRoundTrip() throws {
+        let secret = VaultSecret()
+
+        #expect(secret.words.count == 24)
+        #expect(secret.phrase == secret.words.joined(separator: " "))
+        #expect(VaultSecret(phrase: secret.phrase) == secret)
+        #expect(VaultSecret() != secret)
+        #expect(try #require(VaultSecret(phrase: zeroPhrase)).bytes == Data(count: 32))
+    }
+
+    @Test("The words are read in upper case, with extra spaces, line breaks, numbers in front and commas behind")
+    func phraseToleratesFormatting() throws {
+        let secret = VaultSecret()
+        let words = secret.words
         let variants = [
-            knownCode.lowercased(),
-            knownCode.replacingOccurrences(of: "-", with: " "),
-            knownCode.replacingOccurrences(of: "-", with: ""),
-            "  " + knownCode.replacingOccurrences(of: "-", with: "\n") + "\n",
-            knownCode.replacingOccurrences(of: "0", with: "O").replacingOccurrences(of: "1", with: "l"),
-            knownCode.replacingOccurrences(of: "1", with: "I")
+            secret.phrase.uppercased(),
+            "  " + words.joined(separator: "   ") + " \n",
+            words.joined(separator: "\n"),
+            words.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n"),
+            words.enumerated().map { "\($0 + 1).\($1)" }.joined(separator: " "),
+            words.enumerated().map { "\($0 + 1)) \($1.capitalized)," }.joined(separator: " ")
         ]
 
         for variant in variants {
-            #expect(VaultSecret(code: variant) == secret, "\(variant)")
+            #expect(VaultSecret(phrase: variant) == secret, "\(variant)")
         }
     }
 
-    @Test("A code with one wrong, missing or added character is not a code")
-    func typoIsCaught() {
-        let symbols = Array(knownCode)
-        for index in symbols.indices where symbols[index] != "-" {
-            var changed = symbols
-            changed[index] = symbols[index] == "7" ? "8" : "7"
-            #expect(VaultSecret(code: String(changed)) == nil, "Position \(index)")
+    @Test("A word that is not in the list, a missing or an added word is not a secret")
+    func wrongWordIsRejected() {
+        let words = zeroPhrase.split(separator: " ").map(String.init)
+
+        #expect(VaultSecret(phrase: (["abandom"] + words.dropFirst()).joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: (["aban"] + words.dropFirst()).joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: words.dropLast().joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: (words + ["abandon"]).joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: "") == nil)
+        // Twelve words are valid BIP-39, but they stand for 16 bytes.
+        #expect(VaultSecret(phrase: Array(repeating: "abandon", count: 11).joined(separator: " ") + " about") == nil)
+    }
+
+    @Test("Words from the list in a combination whose checksum fails are not a secret")
+    func failingChecksumIsRejected() {
+        let words = zeroPhrase.split(separator: " ").map(String.init)
+
+        #expect(VaultSecret(phrase: (words.dropLast() + ["about"]).joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: (["ability"] + words.dropFirst()).joined(separator: " ")) == nil)
+        #expect(VaultSecret(phrase: (["art"] + words.dropFirst().dropLast() + ["abandon"]).joined(separator: " ")) == nil)
+    }
+
+    // MARK: - Typing the words
+
+    @Test("A beginning that can only become one word counts as that word, and the count follows")
+    func typedBeginningsStandForTheirWords() throws {
+        var entry = PhraseEntry(text: "aban Zoo  add\nxyz ab")
+        #expect(entry.phrase == "abandon zoo add xyz ab")
+        #expect(entry.enteredCount == 3)
+
+        let secret = VaultSecret()
+        entry.text = secret.words.map { String($0.prefix(4)) }.joined(separator: " ")
+        #expect(entry.enteredCount == 24)
+        #expect(VaultSecret(phrase: entry.phrase) == secret)
+    }
+
+    @Test("The word being typed is offered in full and takes its place when chosen")
+    func typedWordIsCompleted() {
+        var entry = PhraseEntry(text: "zoo ab")
+        #expect(entry.suggestions == ["abandon", "ability", "able"])
+        entry.text = "zoo abo"
+        #expect(entry.suggestions == ["about", "above"])
+
+        entry.complete(with: "about")
+        #expect(entry.text == "zoo about ")
+        #expect(entry.suggestions.isEmpty)
+
+        entry.text = "zoo"
+        #expect(entry.suggestions.isEmpty)
+        entry.text = "zo"
+        #expect(entry.suggestions == ["zone", "zoo"])
+    }
+
+    // MARK: - Keeping the recovery sheet
+
+    @Test("The sheet counts as kept only once all three words asked for are named")
+    func sheetIsKeptAfterNamingTheWords() async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        let words = try #require(phone.secretToShow).words
+        let check = phone.makeRecoveryCheck()
+        #expect(check.positions == askedPositions)
+        let right = askedPositions.map { words[$0 - 1] }
+        #expect(phone.recoverySheetIsKept == false)
+
+        #expect(phone.confirmRecoverySheet(check, answers: ["", "", ""]) == false)
+        #expect(phone.confirmRecoverySheet(check, answers: [right[0], right[1], "xyzzy"]) == false)
+        #expect(phone.confirmRecoverySheet(check, answers: [right[0], right[1]]) == false)
+        #expect(phone.confirmRecoverySheet(check, answers: [right[0], right[1], right[2] + " " + right[2]]) == false)
+        if Set(right).count > 1 {
+            #expect(phone.confirmRecoverySheet(check, answers: right.reversed()) == false)
         }
-        #expect(VaultSecret(code: String(knownCode.dropLast())) == nil)
-        #expect(VaultSecret(code: knownCode + "0") == nil)
-        #expect(VaultSecret(code: String(knownCode.dropFirst(5))) == nil)
-        #expect(VaultSecret(code: knownCode.replacingOccurrences(of: "CSK1", with: "CSK2")) == nil)
-        #expect(VaultSecret(code: knownCode.replacingOccurrences(of: "-0410-", with: "-041U-")) == nil)
+        #expect(phone.confirmRecoverySheet(check, answers: Array(words.prefix(3))) == (Array(words.prefix(3)) == right))
+        #expect(phone.recoverySheetIsKept == false)
+
+        #expect(phone.confirmRecoverySheet(check, answers: [right[0].uppercased(), " " + right[1] + " ", right[2]]))
+        #expect(phone.recoverySheetIsKept)
+
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.recoverySheetIsKept)
+    }
+
+    @Test("A locked vault confirms nothing, and a new vault's sheet has to be kept anew")
+    func keptSheetBelongsToItsSecret() async throws {
+        let (phone, phrase) = try await makePhone()
+        let words = phrase.split(separator: " ").map(String.init)
+        let check = phone.makeRecoveryCheck()
+        let right = askedPositions.map { words[$0 - 1] }
+
+        phone.lock()
+        #expect(phone.confirmRecoverySheet(check, answers: right) == false)
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(phone.confirmRecoverySheet(check, answers: right))
+
+        phone.wipe()
+        #expect(phone.recoverySheetIsKept == false)
+        #expect(await phone.createPassword("secret-12"))
+        #expect(phone.recoverySheetIsKept == false)
+    }
+
+    @Test("Three different words of the 24 are asked for, in the order of the sheet")
+    func askedPositionsAreDistinct() {
+        for _ in 0..<50 {
+            let positions = RecoveryCheck.randomPositions()
+            #expect(positions.count == 3)
+            #expect(Set(positions).count == 3)
+            #expect(positions == positions.sorted())
+            #expect(positions.allSatisfy { (1...24).contains($0) })
+        }
     }
 
     // MARK: - Changes on another device
 
     @Test("After a password change a device that has the secret opens with the new password")
     func passwordChangeReachesSecondDevice() async throws {
-        let (phone, code) = try await makePhone()
-        let tablet = await makeJoinedTablet(code: code)
+        let (phone, phrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
         tablet.lock()
 
         #expect(await phone.changePassword(to: "secret-34"))
@@ -213,10 +334,10 @@ final class SecretTests {
         #expect(tablet.cards() == [Card.visa])
     }
 
-    @Test("After the key was replaced a device that has the secret opens with the new password and needs no new code")
+    @Test("After the key was replaced a device that has the secret opens with the new password and is not asked for the secret again")
     func keyReplacementReachesSecondDevice() async throws {
-        let (phone, code) = try await makePhone()
-        let tablet = await makeJoinedTablet(code: code)
+        let (phone, phrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
 
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         try phone.save(Card.amex)
@@ -227,13 +348,13 @@ final class SecretTests {
         #expect(await tablet.unlock(password: "secret-12") == false)
         #expect(await tablet.unlock(password: "secret-34"))
         #expect(Set(tablet.cards()) == [Card.visa, Card.amex])
-        #expect(try #require(phone.secretToShow).code == code)
+        #expect(try #require(phone.secretToShow).phrase == phrase)
     }
 
     @Test("The second device can change the password and replace the key as well")
     func secondDeviceChangesPasswordAndKey() async throws {
-        let (phone, code) = try await makePhone()
-        let tablet = await makeJoinedTablet(code: code)
+        let (phone, phrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
 
         #expect(await tablet.changePassword(to: "secret-34"))
         #expect(await tablet.exclude(deviceID: UUID(), .unknown(newPassword: "secret-56")) == .excluded)
@@ -248,36 +369,36 @@ final class SecretTests {
 
     @Test("Resetting removes the secret, and the next vault gets a new one")
     func wipeRemovesTheSecret() async throws {
-        let (phone, code) = try await makePhone()
+        let (phone, phrase) = try await makePhone()
 
         phone.wipe()
 
         #expect(phoneSecrets.load() == nil)
         #expect(phone.state == .setupRequired)
         #expect(await phone.createPassword("secret-12"))
-        #expect(try #require(phone.secretToShow).code != code)
+        #expect(try #require(phone.secretToShow).phrase != phrase)
     }
 
     // MARK: - Another vault
 
     @Test("A device that finds another vault needs that vault's secret first and is then asked whether to take it over")
     func differentVaultNeedsItsOwnSecret() async throws {
-        let (phone, oldCode) = try await makePhone()
-        let tablet = await makeJoinedTablet(code: oldCode)
+        let (phone, oldPhrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: oldPhrase)
         tablet.lock()
         phone.wipe()
         #expect(await phone.createPassword("secret-12"))
         try phone.save(Card.amex)
-        let newCode = try #require(phone.secretToShow).code
+        let newPhrase = try #require(phone.secretToShow).phrase
 
         tablet.checkAccess()
         #expect(tablet.state == .locked)
         #expect(tablet.missingSecret == .ofAnotherVault)
         #expect(await tablet.unlock(password: "secret-12") == false)
         #expect(tablet.foundDifferentVault == false)
-        #expect(tablet.enterSecret(code: oldCode) == .ofAnotherVault)
+        #expect(tablet.enterSecret(phrase: oldPhrase) == .ofAnotherVault)
 
-        #expect(tablet.enterSecret(code: newCode) == nil)
+        #expect(tablet.enterSecret(phrase: newPhrase) == nil)
         #expect(tablet.missingSecret == nil)
         #expect(await tablet.unlock(password: "secret-12") == false)
         #expect(tablet.foundDifferentVault)

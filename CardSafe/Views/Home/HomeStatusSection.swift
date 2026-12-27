@@ -78,6 +78,33 @@ struct HomeStatusSection: View {
     }
 }
 
+/// Stays until the recovery sheet is recorded as kept: without it, losing every device loses the entries.
+struct RecoverySheetHint: View {
+    let onOpen: () -> Void
+
+    var body: some View {
+        Section {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Dein Wiederherstellungsbogen fehlt noch. Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge.")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Bogen sichern", action: onOpen)
+                        .tint(.accentInk)
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("home.recoverySheet")
+                }
+            }
+            .buttonStyle(.borderless)
+        }
+        .selectionDisabled()
+    }
+}
+
 struct AddDeviceHint: View {
     let onOpen: () -> Void
     let onDismiss: () -> Void

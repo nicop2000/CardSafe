@@ -144,12 +144,12 @@ struct SetupFinishedView: View {
     }
 }
 
-/// The last page of the setup. Whoever skips it is told what the sheet would have been for.
+/// The last page of the setup. It lets the user go on once the sheet is recorded as kept.
+/// Whoever skips it is told what the sheet would have been for.
 private struct RecoverySheetOffer: View {
     let onFinish: () -> Void
     @EnvironmentObject private var vault: Vault
     @State private var shown: VaultSecret?
-    @State private var hasSeenSheet = false
 
     var body: some View {
         GuardianPage(spacing: 20) {
@@ -158,7 +158,7 @@ private struct RecoverySheetOffer: View {
                 title: "Wiederherstellungsbogen",
                 message: "Ein neues Gerät braucht neben deinem Passwort den Tresorschlüssel. Er liegt nur auf deinen Geräten und nie in iCloud. Der Bogen hält ihn fest, falls du einmal kein Gerät mehr hast."
             )
-            if hasSeenSheet {
+            if vault.recoverySheetIsKept {
                 MainActionButton(title: "Los geht’s", action: onFinish)
                     .accessibilityIdentifier("setup.recovery.done")
                 Button("Bogen noch einmal anzeigen", action: show)
@@ -185,7 +185,6 @@ private struct RecoverySheetOffer: View {
     private func show() {
         Task {
             shown = await vault.secretAfterConfirmation()
-            hasSeenSheet = hasSeenSheet || shown != nil
         }
     }
 }

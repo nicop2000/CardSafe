@@ -170,7 +170,7 @@ private struct GuideStepCard: View {
                 case .secret:
                     Divider()
                     if let shownSecret {
-                        SecretCodeView(secret: shownSecret)
+                        SecretWordsView(secret: shownSecret)
                     } else {
                         Button("Tresorschlüssel anzeigen", systemImage: "qrcode", action: showSecret)
                             .frame(maxWidth: .infinity)

@@ -3,10 +3,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The recovery sheet: the secret in a form that outlasts every device, to print or to keep as a PDF.
+/// Until the user has named some of its words, it leads on to the check that asks for them.
 struct RecoverySheetView: View {
     let secret: VaultSecret
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var vault: Vault
     @State private var date = Date.now
+    @State private var check: RecoveryCheck?
 
     var body: some View {
         NavigationStack {
@@ -22,7 +25,7 @@ struct RecoverySheetView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 12) {
-                    SecretCodeView(secret: secret)
+                    SecretWordsView(secret: secret)
                     Text("Erstellt am \(date.formatted(date: .long, time: .omitted))")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -46,6 +49,28 @@ struct RecoverySheetView: View {
                 .controlSize(.large)
                 .tint(.accentInk)
                 .accessibilityIdentifier("recovery.share")
+                if vault.recoverySheetIsKept {
+                    Label("Du hast bestätigt, dass du diesen Bogen hast.", systemImage: "checkmark.seal.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("recovery.kept")
+                } else {
+                    Button {
+                        check = vault.makeRecoveryCheck()
+                    } label: {
+                        Text("Weiter: Bogen prüfen")
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("recovery.check")
+                }
+            }
+            .navigationDestination(item: $check) { check in
+                RecoveryCheckView(check: check) {
+                    dismiss()
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -98,8 +123,8 @@ struct RecoverySheet: Transferable {
             draw(String(localized: "Erstellt am \(date.formatted(date: .long, time: .omitted))"),
                  font: .systemFont(ofSize: 11), spacingAfter: 22)
             draw(String(localized: purpose), font: .systemFont(ofSize: 13), spacingAfter: 28)
-            if let code = QRCode.image(for: secret.code)?.cgImage {
-                let side: CGFloat = 220
+            if let code = QRCode.image(for: secret.phrase)?.cgImage {
+                let side: CGFloat = 200
                 let frame = CGRect(x: page.midX - side / 2, y: top, width: side, height: side)
                 context.cgContext.saveGState()
                 context.cgContext.interpolationQuality = .none
@@ -110,9 +135,17 @@ struct RecoverySheet: Transferable {
                 context.cgContext.restoreGState()
                 top += side + 24
             }
-            draw(secret.codeInLines, font: .monospacedSystemFont(ofSize: 15, weight: .medium), alignment: .center, spacingAfter: 32)
+            // Every cell is equally wide, so that the centred rows line up in columns.
+            let rows = secret.numberedRows.map { row in
+                row.map { cell in
+                    let number = cell.prefix(while: { $0 != " " })
+                    return (String(repeating: " ", count: 3 - number.count) + cell).padding(toLength: 16, withPad: " ", startingAt: 0)
+                }
+                .joined()
+            }
+            draw(rows.joined(separator: "\n"), font: .monospacedSystemFont(ofSize: 13, weight: .medium), alignment: .center, spacingAfter: 28)
             draw(String(localized: "So öffnest du CardSafe auf einem neuen Gerät"), font: .boldSystemFont(ofSize: 13), spacingAfter: 6)
-            draw(String(localized: "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst ihn ein. Danach gibst du dein Passwort ein."),
+            draw(String(localized: "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein."),
                  font: .systemFont(ofSize: 13), spacingAfter: 18)
             draw(String(localized: keeping), font: .systemFont(ofSize: 13), spacingAfter: 0)
         }

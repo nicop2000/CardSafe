@@ -18,12 +18,14 @@ struct NavRoot: View {
         case settings
         case addDevice
         case excludeUnknown(DeviceRecord)
+        case recoverySheet(VaultSecret)
 
         var id: String {
             switch self {
                 case .settings: "settings"
                 case .addDevice: "addDevice"
                 case .excludeUnknown(let device): device.id.uuidString
+                case .recoverySheet: "recoverySheet"
             }
         }
     }
@@ -157,6 +159,7 @@ struct NavRoot: View {
                     case .settings: SettingsView()
                     case .addDevice: AddDeviceSheet()
                     case .excludeUnknown(let device): ExcludeDeviceView(device: device, choice: .unknown)
+                    case .recoverySheet(let secret): RecoverySheetView(secret: secret)
                 }
             }
         } detail: {
@@ -210,6 +213,15 @@ struct NavRoot: View {
         }
         if isEmpty {
             EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
+        }
+        if !vault.recoverySheetIsKept, status == .allQuiet {
+            RecoverySheetHint {
+                Task {
+                    if let secret = await vault.secretAfterConfirmation() {
+                        sheet = .recoverySheet(secret)
+                    }
+                }
+            }
         }
         if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
             AddDeviceHint {

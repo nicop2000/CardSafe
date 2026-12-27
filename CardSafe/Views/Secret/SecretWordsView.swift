@@ -1,14 +1,14 @@
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-/// The secret as a camera and as a reader take it: a QR code and, below it, the same code as text.
-struct SecretCodeView: View {
+/// The secret as a camera and as a reader take it: a QR code and, below it, the same 24 words numbered.
+struct SecretWordsView: View {
     let secret: VaultSecret
     @State private var didCopy = false
 
     var body: some View {
         VStack(spacing: 14) {
-            if let image = QRCode.image(for: secret.code) {
+            if let image = QRCode.image(for: secret.phrase) {
                 Image(uiImage: image)
                     .interpolation(.none)
                     .resizable()
@@ -18,14 +18,22 @@ struct SecretCodeView: View {
                     .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityLabel("QR-Code mit dem Tresorschlüssel")
             }
-            Text(verbatim: secret.codeInLines)
-                .font(.footnote.monospaced())
-                .multilineTextAlignment(.center)
-                .fixedSize()
-                .privacySensitive()
-                .accessibilityIdentifier("secret.code")
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                ForEach(secret.numberedRows, id: \.self) { row in
+                    GridRow {
+                        ForEach(row, id: \.self) { word in
+                            Text(verbatim: word)
+                        }
+                    }
+                }
+            }
+            .font(.footnote.monospaced())
+            .privacySensitive()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: secret.numberedRows.joined().joined(separator: " ")))
+            .accessibilityIdentifier("secret.words")
             Button(action: copy) {
-                Label(didCopy ? "Kopiert" : "Code kopieren", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                Label(didCopy ? "Kopiert" : "Wörter kopieren", systemImage: didCopy ? "checkmark" : "doc.on.doc")
             }
             .font(.footnote.weight(.medium))
             .tint(.accentInk)
@@ -35,7 +43,7 @@ struct SecretCodeView: View {
     }
 
     private func copy() {
-        Clipboard.copy(secret.code)
+        Clipboard.copy(secret.phrase)
         didCopy = true
         Task {
             try? await Task.sleep(for: .seconds(1.5))
@@ -45,12 +53,10 @@ struct SecretCodeView: View {
 }
 
 extension VaultSecret: Identifiable {
-    /// The code in three lines of five groups, as it fits a phone and a sheet of paper.
-    var codeInLines: String {
-        let groups = code.split(separator: "-")
-        return stride(from: 0, to: groups.count, by: 5)
-            .map { groups.dropFirst($0).prefix(5).joined(separator: "-") }
-            .joined(separator: "\n")
+    /// The words with their numbers, three to a row, as the screen and the printed sheet show them.
+    var numberedRows: [[String]] {
+        let numbered = words.enumerated().map { "\($0 + 1). \($1)" }
+        return stride(from: 0, to: numbered.count, by: 3).map { Array(numbered[$0..<min($0 + 3, numbered.count)]) }
     }
 }
 
