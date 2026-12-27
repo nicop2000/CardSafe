@@ -8,6 +8,7 @@ struct SecretRow: View {
     let needsAuthentication: Bool
     @State private var isRevealed = false
     @State private var didCopy = false
+    @EnvironmentObject private var vault: Vault
 
     var body: some View {
         HStack {
@@ -60,6 +61,6 @@ struct SecretRow: View {
 
     private func isAllowed() async -> Bool {
         guard needsAuthentication else { return true }
-        return await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um die geschützten Daten zu sehen"))
+        return await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um die geschützten Daten zu sehen"), orPasswordOf: vault)
     }
 }

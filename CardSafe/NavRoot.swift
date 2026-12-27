@@ -289,7 +289,7 @@ struct NavRoot: View {
     }
 
     private func confirmEditing() async -> Bool {
-        await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um den Eintrag zu bearbeiten"))
+        await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um den Eintrag zu bearbeiten"), orPasswordOf: vault)
     }
 
     private func save(_ card: Card) -> Bool {

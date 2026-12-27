@@ -608,6 +608,25 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
+    func testDeviceWithoutPasscodeAsksForTheAppPassword() {
+        let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
+        addNote(title: "Wallet", content: "apfel birne kirsche", in: app)
+        app.collectionViews.staticTexts["Wallet"].tap()
+
+        app.buttons["note.edit"].tap()
+        let field = app.alerts.secureTextFields["confirm.password"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("falsch-9999")
+        app.alerts.buttons["OK"].tap()
+        XCTAssertTrue(app.alerts.staticTexts["Falsches Passwort. Bitte versuche es erneut."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["note.title"].exists)
+
+        app.alerts.secureTextFields["confirm.password"].typeText(password)
+        app.alerts.buttons["OK"].tap()
+        XCTAssertTrue(app.textFields["note.title"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testEditAndDeleteNote() {
         let app = launchUnlocked()
         addNote(title: "Wallet", content: "apfel birne kirsche", in: app)

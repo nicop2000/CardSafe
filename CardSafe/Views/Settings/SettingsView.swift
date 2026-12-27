@@ -103,7 +103,7 @@ struct SettingsView: View {
 
     private func deleteEverything() {
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen"), orPasswordOf: vault) else { return }
             dismiss()
             vault.wipe()
         }

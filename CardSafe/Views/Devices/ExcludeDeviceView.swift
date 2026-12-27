@@ -215,7 +215,7 @@ struct ExcludeDeviceView: View {
         isWorking = true
         Task {
             defer { isWorking = false }
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass das Gerät ausgeschlossen werden soll")) else { return }
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass das Gerät ausgeschlossen werden soll"), orPasswordOf: vault) else { return }
             switch await vault.exclude(deviceID: device.id, exclusion) {
                 case .excluded:
                     path = [.done(choice)]
