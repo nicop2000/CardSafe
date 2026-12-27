@@ -80,6 +80,9 @@ struct EncryptedCard: Codable {
 
 enum VaultCrypto {
     static let defaultIterations = 600_000
+    /// A record states its own number of rounds, and anyone who can write to the keychain can state any.
+    /// Beyond this range the number is not tried: it would stall the unlock or not fit the derivation at all.
+    static let acceptedIterations = 1...10_000_000
 
     static func makeRecord(
         id: UUID = UUID(),
@@ -123,6 +126,7 @@ enum VaultCrypto {
 
     /// Returns the data key, or nil when the password does not fit this record.
     static func unwrap(_ record: VaultKeyRecord, password: String) -> SymmetricKey? {
+        guard acceptedIterations.contains(record.iterations) else { return nil }
         let wrappingKey = deriveKey(password: password, salt: record.salt, iterations: record.iterations)
         guard let box = try? AES.GCM.SealedBox(combined: record.wrappedKey),
               let keyData = try? AES.GCM.open(box, using: wrappingKey, authenticating: authenticatedData(id: record.id, replaces: record.replaces)) else {

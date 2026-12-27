@@ -9,6 +9,7 @@ struct LockedModifier: ViewModifier {
     @State private var faceIdFailed = false
     @State private var wasOpened = false
     @State private var leftActiveAt: ContinuousClock.Instant?
+    @State private var awayLock = AwayLock()
 
     init(vault: Vault) {
         self.vault = vault
@@ -66,6 +67,7 @@ struct LockedModifier: ViewModifier {
             if newPhase == .active {
                 let wasAwayTooLong = leftActiveAt.map { ContinuousClock.now - $0 >= settingsAccessor.autoLockDelay.duration } ?? false
                 leftActiveAt = nil
+                awayLock.cancel()
                 vault.refreshLockout()
                 if wasAwayTooLong {
                     vault.lock()
@@ -76,11 +78,18 @@ struct LockedModifier: ViewModifier {
                 }
             } else if newPhase == .background {
                 leftActiveAt = leftActiveAt ?? .now
+                lockOnceAwayTooLong()
             } else if oldPhase == .active, !DeviceAuthentication.isPrompting {
                 // An authentication prompt of the app's own makes it inactive too; that is not time away.
                 leftActiveAt = .now
+                lockOnceAwayTooLong()
             }
         }
+    }
+
+    private func lockOnceAwayTooLong() {
+        guard let leftActiveAt else { return }
+        awayLock.start(at: leftActiveAt + settingsAccessor.autoLockDelay.duration) { vault.lock() }
     }
 
     /// iCloud delivers without telling: a vault during setup, later exclusions, new keys and new devices.

@@ -152,8 +152,7 @@ final class Vault: ObservableObject {
             }
         }
         guard !opened.isEmpty, let admitted = admit(opened, records: records) else {
-            storage.failedAttempts.save(storage.failedAttempts.load().adding(failureAtUptime: uptime()))
-            refreshLockout()
+            countFailedAttempt()
             return false
         }
         clearFailedAttempts()
@@ -178,6 +177,11 @@ final class Vault: ObservableObject {
             guard !Task.isCancelled else { return }
             self?.refreshLockout()
         }
+    }
+
+    private func countFailedAttempt() {
+        storage.failedAttempts.save(storage.failedAttempts.load().adding(failureAtUptime: uptime()))
+        refreshLockout()
     }
 
     private func clearFailedAttempts() {
@@ -316,9 +320,28 @@ final class Vault: ObservableObject {
         foundDifferentVault = false
     }
 
+    /// Whether this is the vault's password. It counts nothing, so it is not for letting somebody in:
+    /// that is what `confirm(password:)` is for.
     func verify(password: String) async -> Bool {
         let records = storage.vaultRecords()
         return await Task.detached { !VaultCrypto.unwrapAll(records, password: password).isEmpty }.value
+    }
+
+    /// The password asked for inside the open app. A wrong one counts like a wrong one on the lock screen,
+    /// and once the count costs a wait the vault locks, so the wait is spent there.
+    func confirm(password: String) async -> Bool {
+        guard state == .unlocked else { return false }
+        let isRight = await verify(password: password)
+        guard state == .unlocked else { return false }
+        guard isRight else {
+            countFailedAttempt()
+            if lockedOutUntil != nil {
+                lock()
+            }
+            return false
+        }
+        clearFailedAttempts()
+        return true
     }
 
     func changePassword(to newPassword: String) async -> Bool {

@@ -61,7 +61,7 @@ struct SecuredNavigationLink: View {
     private func verifyPassword() {
         let entered = enteredPassword
         Task {
-            if await vault.verify(password: entered) {
+            if await vault.confirm(password: entered) {
                 showPasswordPrompt = false
                 enteredPassword = ""
                 showError = false
@@ -69,6 +69,9 @@ struct SecuredNavigationLink: View {
             } else {
                 showError = true
                 enteredPassword = ""
+                if vault.state != .unlocked {
+                    showPasswordPrompt = false
+                }
             }
         }
     }
