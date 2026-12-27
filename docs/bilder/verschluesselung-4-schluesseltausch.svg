@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 900" width="1180" height="900" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Schlüsseltausch beim Ausschluss eines Geräts: vorher, nachher, Reihenfolge, Folgen">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 916" width="1180" height="916" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Schlüsseltausch beim Ausschluss eines Geräts: vorher, nachher, Reihenfolge, Folgen">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
-<rect width="1180" height="900" fill="#ffffff"/>
+<rect width="1180" height="916" fill="#ffffff"/>
 <text x="40" y="42" font-size="22" font-weight="600" fill="#1f2328" text-anchor="start">Bild 4 · Ein Gerät ausschließen und das Passwort ersetzen</text>
 <text x="40" y="66" font-size="14" fill="#57606a" text-anchor="start">Vault.exclude(deviceID:, .unknown(newPassword:)) tauscht Passwort und Datenschlüssel in Vault.replaceKeys.</text>
 <rect x="40" y="86" width="500" height="334" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
@@ -10,7 +10,7 @@
 <polyline points="160,162 160,185" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="60" y="186" width="460" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
 <text x="74" y="211.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKey.A</text>
-<text x="74" y="230.5" font-size="13" fill="#1f2328" text-anchor="start">Datenschlüssel A, verschlüsselt mit dem alten Passwort</text>
+<text x="74" y="230.5" font-size="13" fill="#1f2328" text-anchor="start">Datenschlüssel A, verpackt mit altem Passwort + Tresorschlüssel</text>
 <polyline points="160,246 160,269" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="60" y="270" width="460" height="44" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
 <text x="74" y="297.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Datenschlüssel A</text>
@@ -33,7 +33,7 @@
 <polyline points="760,162 760,185" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="660" y="186" width="460" height="60" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
 <text x="674" y="211.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKey.B</text>
-<text x="674" y="230.5" font-size="13" fill="#1f2328" text-anchor="start">Datenschlüssel B, verschlüsselt mit dem neuen Passwort</text>
+<text x="674" y="230.5" font-size="13" fill="#1f2328" text-anchor="start">Datenschlüssel B, verpackt mit neuem Passwort + Tresorschlüssel</text>
 <polyline points="760,246 760,269" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="660" y="270" width="460" height="44" rx="8" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
 <text x="674" y="297.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Datenschlüssel B · neu und zufällig</text>
@@ -84,20 +84,21 @@
 <text x="942" y="688" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">KeychainAccessor.reseal</text>
 <polyline points="919,658 927,658" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="40" y="742" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Was die Geräte danach können</text>
-<rect x="40" y="754" width="354" height="120" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
-<text x="54" y="800.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Dieses Gerät</text>
-<text x="54" y="819.0" font-size="13" fill="#1f2328" text-anchor="start">Hat Schlüssel B und schreibt</text>
-<text x="54" y="838.0" font-size="13" fill="#1f2328" text-anchor="start">nur noch mit B.</text>
-<rect x="413" y="754" width="354" height="120" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
-<text x="427" y="781.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Deine anderen Geräte</text>
-<text x="427" y="800.0" font-size="13" fill="#1f2328" text-anchor="start">Ihr Pin zeigt noch auf A. Sie prüfen die</text>
-<text x="427" y="819.0" font-size="13" fill="#1f2328" text-anchor="start">Signatur im Handover, erkennen B als</text>
-<text x="427" y="838.0" font-size="13" fill="#1f2328" text-anchor="start">Nachfolger und fragen einmal nach dem</text>
-<text x="427" y="857.0" font-size="13" fill="#1f2328" text-anchor="start">neuen Passwort.</text>
-<rect x="786" y="754" width="354" height="120" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
-<text x="800" y="781.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Ausgeschlossenes Gerät</text>
-<text x="800" y="800.0" font-size="13" fill="#1f2328" text-anchor="start">Kennt höchstens Schlüssel A und das alte</text>
-<text x="800" y="819.0" font-size="13" fill="#1f2328" text-anchor="start">Passwort. Liest nichts, was danach</text>
-<text x="800" y="838.0" font-size="13" fill="#1f2328" text-anchor="start">gespeichert wird. Löschen und stören</text>
-<text x="800" y="857.0" font-size="13" fill="#1f2328" text-anchor="start">kann es weiterhin.</text>
+<rect x="40" y="754" width="354" height="136" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="54" y="808.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Dieses Gerät</text>
+<text x="54" y="827.0" font-size="13" fill="#1f2328" text-anchor="start">Hat Schlüssel B und schreibt</text>
+<text x="54" y="846.0" font-size="13" fill="#1f2328" text-anchor="start">nur noch mit B.</text>
+<rect x="413" y="754" width="354" height="136" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="427" y="789.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Deine anderen Geräte</text>
+<text x="427" y="808.0" font-size="13" fill="#1f2328" text-anchor="start">Ihr Pin zeigt noch auf A. Sie prüfen die</text>
+<text x="427" y="827.0" font-size="13" fill="#1f2328" text-anchor="start">Signatur im Handover, erkennen B als</text>
+<text x="427" y="846.0" font-size="13" fill="#1f2328" text-anchor="start">Nachfolger und fragen einmal nach dem</text>
+<text x="427" y="865.0" font-size="13" fill="#1f2328" text-anchor="start">neuen Passwort.</text>
+<rect x="786" y="754" width="354" height="136" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+<text x="800" y="779.5" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Ausgeschlossenes Gerät</text>
+<text x="800" y="798.5" font-size="13" fill="#1f2328" text-anchor="start">Kennt Schlüssel A, das alte Passwort und</text>
+<text x="800" y="817.5" font-size="13" fill="#1f2328" text-anchor="start">den Tresorschlüssel, der gleich bleibt.</text>
+<text x="800" y="836.5" font-size="13" fill="#1f2328" text-anchor="start">Liest nichts, was danach gespeichert wird,</text>
+<text x="800" y="855.5" font-size="13" fill="#1f2328" text-anchor="start">solange es das neue Passwort nicht errät.</text>
+<text x="800" y="874.5" font-size="13" fill="#1f2328" text-anchor="start">Löschen und stören kann es weiterhin.</text>
 </svg>

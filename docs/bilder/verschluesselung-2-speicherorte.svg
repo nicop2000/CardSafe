@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1038" width="1180" height="1038" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Was liegt wo: Kopf, Arbeitsspeicher, Schlüsselbund, UserDefaults">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1218" width="1180" height="1218" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Was liegt wo: Kopf, Papier, Arbeitsspeicher, Schlüsselbund, UserDefaults">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs>
-<rect width="1180" height="1038" fill="#ffffff"/>
+<rect width="1180" height="1218" fill="#ffffff"/>
 <text x="40" y="42" font-size="22" font-weight="600" fill="#1f2328" text-anchor="start">Bild 2 · Was liegt wo, und womit ist es verschlüsselt</text>
 <text x="68" y="76" font-size="12.5" font-weight="600" fill="#57606a" text-anchor="start">Name</text>
 <text x="350" y="76" font-size="12.5" font-weight="600" fill="#57606a" text-anchor="start">Typ im Code</text>
@@ -14,107 +14,128 @@
 <text x="520" y="146.5" font-size="13" fill="#1f2328" text-anchor="start">wird nirgends gespeichert, auch nicht als Hash</text>
 <rect x="904" y="131" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
 <text x="1010.0" y="146.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht gespeichert</text>
-<rect x="40" y="186" width="1100" height="134" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="56" y="212" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Arbeitsspeicher der App</text>
-<text x="56" y="231" font-size="12.5" fill="#57606a" text-anchor="start">Nur solange die App entsperrt ist. Beim Sperren wird alles verworfen.</text>
+<rect x="40" y="186" width="1100" height="102" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="56" y="212" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Auf Papier oder als PDF, wo du es ablegst</text>
+<text x="56" y="231" font-size="12.5" fill="#57606a" text-anchor="start">Die App erzeugt den Bogen nur, wenn du ihn druckst oder sicherst, und behält selbst keine Datei davon.</text>
 <rect x="56" y="244" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="262.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.writeKey</text>
-<text x="350" y="262.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">DataKey</text>
-<text x="520" y="262.5" font-size="13" fill="#1f2328" text-anchor="start">der Datenschlüssel, mit dem gelesen und geschrieben wird</text>
+<text x="68" y="262.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Wiederherstellungsbogen</text>
+<text x="350" y="262.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">–</text>
+<text x="520" y="262.5" font-size="13" fill="#1f2328" text-anchor="start">der Tresorschlüssel als 24 Wörter und als QR-Code</text>
 <rect x="904" y="247" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="262.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nur im Speicher</text>
-<rect x="56" y="276" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="294.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.readOnlyKeys</text>
-<text x="350" y="294.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[UUID: SymmetricKey]</text>
-<text x="520" y="294.5" font-size="13" fill="#1f2328" text-anchor="start">ersetzte Schlüssel, nur noch zum Lesen</text>
-<rect x="904" y="279" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="294.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nur im Speicher</text>
-<rect x="40" y="334" width="1100" height="262" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="56" y="360" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Schlüsselbund, Service „CardSafe“</text>
-<text x="56" y="379" font-size="12.5" fill="#57606a" text-anchor="start">Zugriff über KeychainAccessor. Mit „Synchronisieren“ im iCloud-Schlüsselbund aller Geräte deines Apple-Accounts, sonst nur auf diesem Gerät.</text>
+<text x="1010.0" y="262.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="40" y="302" width="1100" height="134" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="56" y="328" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Arbeitsspeicher der App</text>
+<text x="56" y="347" font-size="12.5" fill="#57606a" text-anchor="start">Nur solange die App entsperrt ist. Beim Sperren wird alles verworfen.</text>
+<rect x="56" y="360" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="378.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.writeKey</text>
+<text x="350" y="378.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">DataKey</text>
+<text x="520" y="378.5" font-size="13" fill="#1f2328" text-anchor="start">der Datenschlüssel, mit dem gelesen und geschrieben wird</text>
+<rect x="904" y="363" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="378.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nur im Speicher</text>
 <rect x="56" y="392" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="410.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKey.&lt;uuid&gt;</text>
-<text x="350" y="410.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultKeyRecord</text>
-<text x="520" y="410.5" font-size="13" fill="#1f2328" text-anchor="start">der Datenschlüssel</text>
-<rect x="904" y="395" width="212" height="22" rx="11" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.2"/>
-<text x="1010.0" y="410.5" font-size="12" font-weight="600" fill="#bc4c00" text-anchor="middle">Passwortschlüssel</text>
-<rect x="56" y="424" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="442.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">&lt;Karten-ID&gt;</text>
-<text x="350" y="442.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
-<text x="520" y="442.5" font-size="13" fill="#1f2328" text-anchor="start">eine Karte</text>
-<rect x="904" y="427" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
-<text x="1010.0" y="442.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
-<rect x="56" y="456" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="474.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">note.&lt;uuid&gt;</text>
-<text x="350" y="474.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
-<text x="520" y="474.5" font-size="13" fill="#1f2328" text-anchor="start">eine sichere Notiz</text>
-<rect x="904" y="459" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
-<text x="1010.0" y="474.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
-<rect x="56" y="488" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="506.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">device.&lt;uuid&gt;</text>
-<text x="350" y="506.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
-<text x="520" y="506.5" font-size="13" fill="#1f2328" text-anchor="start">ein Gerät: Name, Art, hinzugefügt, zuletzt gesehen</text>
-<rect x="904" y="491" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
-<text x="1010.0" y="506.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
-<rect x="56" y="520" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="538.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">retiredKey.&lt;uuid&gt;</text>
-<text x="350" y="538.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">RetiredKey</text>
-<text x="520" y="538.5" font-size="13" fill="#1f2328" text-anchor="start">ein ersetzter Datenschlüssel, 30 Tage lang nutzbar</text>
-<rect x="904" y="523" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
-<text x="1010.0" y="538.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">neuer Datenschlüssel</text>
-<rect x="56" y="552" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="570.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">revoked.&lt;uuid&gt;</text>
-<text x="350" y="570.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">DeviceRevocation</text>
-<text x="520" y="570.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung eines ausgeschlossenen Geräts und Zeitpunkt</text>
-<rect x="904" y="555" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="570.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<rect x="40" y="610" width="1100" height="134" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="56" y="636" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Schlüsselbund, nur dieses Gerät</text>
-<text x="56" y="655" font-size="12.5" fill="#57606a" text-anchor="start">Wird nie synchronisiert und wandert nicht auf ein neues Gerät.</text>
+<text x="68" y="410.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.readOnlyKeys</text>
+<text x="350" y="410.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[UUID: SymmetricKey]</text>
+<text x="520" y="410.5" font-size="13" fill="#1f2328" text-anchor="start">ersetzte Schlüssel, nur noch zum Lesen</text>
+<rect x="904" y="395" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="410.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nur im Speicher</text>
+<rect x="40" y="450" width="1100" height="262" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="56" y="476" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Schlüsselbund, Service „CardSafe“</text>
+<text x="56" y="495" font-size="12.5" fill="#57606a" text-anchor="start">Zugriff über KeychainAccessor. Mit „Synchronisieren“ im iCloud-Schlüsselbund aller Geräte deines Apple-Accounts, sonst nur auf diesem Gerät.</text>
+<rect x="56" y="508" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="526.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKey.&lt;uuid&gt;</text>
+<text x="350" y="526.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultKeyRecord</text>
+<text x="520" y="526.5" font-size="13" fill="#1f2328" text-anchor="start">der Datenschlüssel</text>
+<rect x="904" y="511" width="212" height="22" rx="11" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.2"/>
+<text x="1010.0" y="526.5" font-size="12" font-weight="600" fill="#bc4c00" text-anchor="middle">Passwort + Tresorschlüssel</text>
+<rect x="56" y="540" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="558.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">&lt;Karten-ID&gt;</text>
+<text x="350" y="558.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
+<text x="520" y="558.5" font-size="13" fill="#1f2328" text-anchor="start">eine Karte</text>
+<rect x="904" y="543" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="1010.0" y="558.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
+<rect x="56" y="572" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="590.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">note.&lt;uuid&gt;</text>
+<text x="350" y="590.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
+<text x="520" y="590.5" font-size="13" fill="#1f2328" text-anchor="start">eine sichere Notiz</text>
+<rect x="904" y="575" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="1010.0" y="590.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
+<rect x="56" y="604" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="622.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">device.&lt;uuid&gt;</text>
+<text x="350" y="622.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">EncryptedCard</text>
+<text x="520" y="622.5" font-size="13" fill="#1f2328" text-anchor="start">ein Gerät: Name, Art, hinzugefügt, zuletzt gesehen</text>
+<rect x="904" y="607" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="1010.0" y="622.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">Datenschlüssel</text>
+<rect x="56" y="636" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="654.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">retiredKey.&lt;uuid&gt;</text>
+<text x="350" y="654.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">RetiredKey</text>
+<text x="520" y="654.5" font-size="13" fill="#1f2328" text-anchor="start">ein ersetzter Datenschlüssel, 30 Tage lang nutzbar</text>
+<rect x="904" y="639" width="212" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+<text x="1010.0" y="654.5" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">neuer Datenschlüssel</text>
 <rect x="56" y="668" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="686.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">CardSafe.biometric / dataKeys</text>
-<text x="350" y="686.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">BiometricKeyStore</text>
-<text x="520" y="686.5" font-size="13" fill="#1f2328" text-anchor="start">Kopie des Datenschlüssels für Face ID und Touch ID</text>
-<rect x="904" y="671" width="212" height="22" rx="11" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
-<text x="1010.0" y="686.5" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">Face ID / Touch ID</text>
-<rect x="56" y="700" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="718.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">CardSafe.attempts / failedAttempts</text>
-<text x="350" y="718.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">FailedAttempts</text>
-<text x="520" y="718.5" font-size="13" fill="#1f2328" text-anchor="start">Zahl der Fehlversuche und Zeitpunkt des letzten</text>
-<rect x="904" y="703" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="718.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<rect x="40" y="758" width="1100" height="230" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
-<text x="56" y="784" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">UserDefaults, nur dieses Gerät</text>
-<text x="56" y="803" font-size="12.5" fill="#57606a" text-anchor="start">Einstellungen der App. Enthält keine Schlüssel und keine Inhalte.</text>
+<text x="68" y="686.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">revoked.&lt;uuid&gt;</text>
+<text x="350" y="686.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">DeviceRevocation</text>
+<text x="520" y="686.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung eines ausgeschlossenen Geräts und Zeitpunkt</text>
+<rect x="904" y="671" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="686.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="40" y="726" width="1100" height="166" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="56" y="752" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Schlüsselbund, nur dieses Gerät</text>
+<text x="56" y="771" font-size="12.5" fill="#57606a" text-anchor="start">Wird nie synchronisiert und wandert nicht auf ein neues Gerät. Den Tresorschlüssel bringst du selbst hinüber.</text>
+<rect x="56" y="784" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="802.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">CardSafe.secret / secret</text>
+<text x="350" y="802.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultSecret</text>
+<text x="520" y="802.5" font-size="13" fill="#1f2328" text-anchor="start">der Tresorschlüssel, als 24 Wörter</text>
+<rect x="904" y="787" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="802.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
 <rect x="56" y="816" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="834.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultPinnedPublicKey</text>
-<text x="350" y="834.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.Pin</text>
-<text x="520" y="834.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung und öffentlicher Teil des vertrauten Schlüssels</text>
-<rect x="904" y="819" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="834.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<text x="68" y="834.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">CardSafe.biometric / dataKeys</text>
+<text x="350" y="834.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">BiometricKeyStore</text>
+<text x="520" y="834.5" font-size="13" fill="#1f2328" text-anchor="start">Kopie des Datenschlüssels für Face ID und Touch ID</text>
+<rect x="904" y="819" width="212" height="22" rx="11" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+<text x="1010.0" y="834.5" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">Face ID / Touch ID</text>
 <rect x="56" y="848" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="866.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultReplacedKeyIDs</text>
-<text x="350" y="866.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[String]</text>
-<text x="520" y="866.5" font-size="13" fill="#1f2328" text-anchor="start">Kennungen der Schlüssel, die als ersetzt bekannt sind</text>
+<text x="68" y="866.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">CardSafe.attempts / failedAttempts</text>
+<text x="350" y="866.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">FailedAttempts</text>
+<text x="520" y="866.5" font-size="13" fill="#1f2328" text-anchor="start">Zahl der Fehlversuche und Zeitpunkt des letzten</text>
 <rect x="904" y="851" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
 <text x="1010.0" y="866.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<rect x="56" y="880" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="898.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultDeviceID, vaultDeviceName</text>
-<text x="350" y="898.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">String</text>
-<text x="520" y="898.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung und Name dieses Geräts</text>
-<rect x="904" y="883" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="898.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<rect x="56" y="912" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="930.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKnownDeviceIDs</text>
-<text x="350" y="930.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[String]</text>
-<text x="520" y="930.5" font-size="13" fill="#1f2328" text-anchor="start">Geräte, die dieses Gerät schon in der Liste gesehen hat</text>
-<rect x="904" y="915" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="930.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<rect x="56" y="944" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
-<text x="68" y="962.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultOpenedOnThisDevice</text>
-<text x="350" y="962.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Bool</text>
-<text x="520" y="962.5" font-size="13" fill="#1f2328" text-anchor="start">ob der Tresor hier schon einmal entsperrt wurde</text>
-<rect x="904" y="947" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
-<text x="1010.0" y="962.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
-<text x="40" y="1014" font-size="13" fill="#57606a" text-anchor="start">Die Farben zeigen, was CardSafe selbst verschlüsselt. Zusätzlich gibt iOS Schlüsselbund-Einträge nur bei entsperrtem Gerät heraus.</text>
+<rect x="40" y="906" width="1100" height="262" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="56" y="932" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">UserDefaults, nur dieses Gerät</text>
+<text x="56" y="951" font-size="12.5" fill="#57606a" text-anchor="start">Einstellungen der App. Enthält keine Schlüssel und keine Inhalte.</text>
+<rect x="56" y="964" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="982.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultPinnedPublicKey</text>
+<text x="350" y="982.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Vault.Pin</text>
+<text x="520" y="982.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung und öffentlicher Teil des vertrauten Schlüssels</text>
+<rect x="904" y="967" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="982.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="56" y="996" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="1014.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultReplacedKeyIDs</text>
+<text x="350" y="1014.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[String]</text>
+<text x="520" y="1014.5" font-size="13" fill="#1f2328" text-anchor="start">Kennungen der Schlüssel, die als ersetzt bekannt sind</text>
+<rect x="904" y="999" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="1014.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="56" y="1028" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="1046.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKeptRecoverySheet</text>
+<text x="350" y="1046.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Data</text>
+<text x="520" y="1046.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung des Tresorschlüssels mit bestätigtem Bogen</text>
+<rect x="904" y="1031" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="1046.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="56" y="1060" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="1078.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultDeviceID, vaultDeviceName</text>
+<text x="350" y="1078.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">String</text>
+<text x="520" y="1078.5" font-size="13" fill="#1f2328" text-anchor="start">Kennung und Name dieses Geräts</text>
+<rect x="904" y="1063" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="1078.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="56" y="1092" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="1110.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultKnownDeviceIDs</text>
+<text x="350" y="1110.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">[String]</text>
+<text x="520" y="1110.5" font-size="13" fill="#1f2328" text-anchor="start">Geräte, die dieses Gerät schon in der Liste gesehen hat</text>
+<rect x="904" y="1095" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="1110.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<rect x="56" y="1124" width="1068" height="28" rx="5" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="68" y="1142.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">vaultOpenedOnThisDevice</text>
+<text x="350" y="1142.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">Bool</text>
+<text x="520" y="1142.5" font-size="13" fill="#1f2328" text-anchor="start">ob der Tresor hier schon einmal entsperrt wurde</text>
+<rect x="904" y="1127" width="212" height="22" rx="11" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.2"/>
+<text x="1010.0" y="1142.5" font-size="12" font-weight="600" fill="#6e7781" text-anchor="middle">nicht verschlüsselt</text>
+<text x="40" y="1194" font-size="13" fill="#57606a" text-anchor="start">Die Farben zeigen, was CardSafe selbst verschlüsselt. Zusätzlich gibt iOS Schlüsselbund-Einträge nur bei entsperrtem Gerät heraus.</text>
 </svg>
