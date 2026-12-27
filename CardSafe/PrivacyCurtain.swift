@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Hides what the app shows while it is not in front, so that the picture iOS takes for the app switcher
@@ -28,6 +29,14 @@ final class PrivacyCurtain {
         window.isUserInteractionEnabled = false
         let controller = UIViewController()
         controller.view = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
+        // Bo stands guard in a still pose: the picture for the app switcher is taken once.
+        let guardian = UIHostingController(rootView: GuardianView(mood: .blocking, size: 180).environment(\.guardianIsStill, true))
+        guardian.view.backgroundColor = .clear
+        guardian.view.frame = controller.view.bounds
+        guardian.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        controller.addChild(guardian)
+        (controller.view as? UIVisualEffectView)?.contentView.addSubview(guardian.view)
+        guardian.didMove(toParent: controller)
         window.rootViewController = controller
         window.isHidden = false
         self.window = window
