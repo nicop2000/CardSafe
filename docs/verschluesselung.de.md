@@ -1,104 +1,70 @@
 # Wie CardSafe verschlüsselt und speichert
 
-Eine Übersicht mit den Namen aus dem Code. Die Begründungen und Quellen stehen im [White-Paper](whitepaper.de.md).
+Vier Bilder mit den Namen aus dem Code. Die Begründungen und Quellen stehen im [White-Paper](whitepaper.de.md).
 
 Der Code dazu liegt in `CardSafe/IO/VaultCrypto.swift`, `CardSafe/IO/KeychainAccessor.swift`,
 `CardSafe/IO/BiometricKeyStore.swift` und `CardSafe/Vault.swift`.
 
-Das App-Passwort wird nirgends gespeichert.
+## Das Wichtigste in vier Sätzen
 
-## 1. Die Schlüsselkette
+1. Dein App-Passwort wird nirgends gespeichert. Aus ihm wird bei jeder Eingabe ein **Passwortschlüssel** berechnet.
+2. Der Passwortschlüssel öffnet genau eine Sache: den **Datenschlüssel**, der verschlüsselt im Schlüsselbund liegt.
+3. Der Datenschlüssel ver- und entschlüsselt alle Karten, Notizen und Geräteeinträge.
+4. Face ID kürzt den Weg ab: Eine Kopie des Datenschlüssels liegt nur auf diesem Gerät, und iOS gibt sie nur nach Face ID oder Touch ID heraus.
 
-```
-  App-Passwort (nur im Kopf, nur beim Tippen im Speicher)
-        │
-        │  PBKDF2-HMAC-SHA256, 600.000 Runden, 16 Byte Salt
-        │  VaultCrypto.stretch / deriveKey
-        ▼
-  PasswordKey (256 Bit, nur kurz im Speicher)
-        │
-        │  AES-GCM verschlüsselt den Datenschlüssel
-        │  VaultCrypto.makeRecord  ◄──►  VaultCrypto.unwrap
-        ▼
-  VaultKeyRecord { id, salt, iterations, wrappedKey, replaces, handovers }
-        │                     gespeichert als  "vaultKey.<uuid>"
-        │  mit richtigem Passwort entpackt
-        ▼
-  DataKey { id, key (256 Bit, zufällig), identity }
-        │                     liegt entsperrt in Vault.writeKey
-        │  AES-GCM, die Item-ID wird mit authentifiziert
-        │  VaultCrypto.seal  ◄──►  VaultCrypto.open
-        ▼
-  EncryptedCard { keyID, sealed }
-        ├── Card           gespeichert unter der Karten-ID (kein Präfix)
-        ├── SecureNote     gespeichert als  "note.<uuid>"
-        └── DeviceRecord   gespeichert als  "device.<uuid>"
-```
+Die Farben bedeuten in allen Bildern dasselbe:
+
+| Farbe | Bedeutung |
+| --- | --- |
+| Orange | mit dem Passwortschlüssel verschlüsselt |
+| Blau | der Datenschlüssel oder mit ihm verschlüsselt |
+| Violett | der neue Datenschlüssel nach einem Tausch |
+| Grün | durch Face ID oder Touch ID geschützt |
+| Grau | nicht von CardSafe verschlüsselt, oder nur im Arbeitsspeicher |
+
+## Bild 1: Vom Passwort zur Karte
+
+![Vom Passwort über den Passwortschlüssel und den Datenschlüssel zum lesbaren Eintrag](bilder/verschluesselung-1-schluesselkette.svg)
+
+Links steht, was nur im Arbeitsspeicher existiert. Rechts steht, was im Schlüsselbund liegt. Die Pfeile von rechts
+nach links zeigen, welches gespeicherte Feld in welchen Rechenschritt eingeht.
+
+AES-GCM verschlüsselt nicht nur, es prüft auch die Echtheit. Beim Schlüsseldatensatz sind `id` und `replaces`
+mitgesichert, bei einem Eintrag seine Kennung. Wer einen verschlüsselten Eintrag an die Stelle eines anderen kopiert,
+erzeugt deshalb nur einen Eintrag, der sich nicht mehr öffnen lässt.
 
 `EncryptedCard` hält trotz des Namens jede Art von Eintrag, also auch Notizen und Geräteeinträge.
 
-## 2. Wo was liegt
+## Bild 2: Was liegt wo
 
+![Speicherorte: Kopf, Arbeitsspeicher, Schlüsselbund mit und ohne iCloud, UserDefaults](bilder/verschluesselung-2-speicherorte.svg)
+
+Alles, was Inhalte oder Schlüssel enthält, liegt im Schlüsselbund und ist dort zusätzlich von CardSafe verschlüsselt.
+Unverschlüsselt sind nur Angaben, mit denen sich nichts öffnen lässt: welches Gerät ausgeschlossen wurde, wie viele
+Fehlversuche es gab und welchem Schlüssel dieses Gerät vertraut.
+
+## Bild 3: Entsperren und Sperren
+
+![Entsperren mit Passwort oder Face ID, Prüfung gegen den Pin, Sperren](bilder/verschluesselung-3-entsperren.svg)
+
+Beide Wege enden beim selben Datenschlüssel. Danach prüft das Gerät, ob es der Schlüssel ist, den es sich beim
+ersten Entsperren gemerkt hat. So fällt auf, wenn jemand im Schlüsselbund einen fremden Schlüsseldatensatz
+untergeschoben hat.
+
+## Bild 4: Ein Gerät ausschließen und das Passwort ersetzen
+
+![Schlüsseltausch: Zustand vorher und nachher, Reihenfolge der Schritte, Folgen für die Geräte](bilder/verschluesselung-4-schluesseltausch.svg)
+
+Beim Ausschluss eines unbekannten Geräts entstehen ein neues Passwort und ein neuer Datenschlüssel. Der Handover ist
+der Beleg dafür, dass der neue Schlüssel vom alten eingesetzt wurde. Deine anderen Geräte können ihn prüfen, ohne
+entsperrt zu sein, weil sie dafür nur den öffentlichen Teil ihres bisherigen Schlüssels brauchen.
+
+Der Ausschluss wirkt nur nach vorn. Was das ausgeschlossene Gerät vorher lesen konnte, kennt sein Besitzer weiterhin.
+
+## Die Bilder ändern
+
+Die vier SVG-Dateien erzeugt `docs/bilder/erzeugen.py`:
+
+```sh
+python3 docs/bilder/erzeugen.py docs/bilder
 ```
-┌─ Keychain, Service "CardSafe" ─ KeychainAccessor → GenericItemsManager ────────┐
-│  Mit iCloud-Schlüsselbund synchronisiert, wenn "Synchronisieren" an ist,       │
-│  sonst nur lokal.                                                              │
-│                                                                                │
-│  vaultKey.<uuid>    VaultKeyRecord    Datenschlüssel, mit Passwort verpackt    │
-│  <Karten-ID>        EncryptedCard     Karte, mit Datenschlüssel verschlüsselt  │
-│  note.<uuid>        EncryptedCard     Notiz, mit Datenschlüssel verschlüsselt  │
-│  device.<uuid>      EncryptedCard     Geräteeintrag, verschlüsselt             │
-│  retiredKey.<uuid>  RetiredKey        alter Datenschlüssel, mit dem neuen      │
-│                                       verpackt, 30 Tage nutzbar                │
-│  revoked.<uuid>     DeviceRevocation  Ausschluss, im Klartext                  │
-└────────────────────────────────────────────────────────────────────────────────┘
-
-┌─ Keychain, Service "CardSafe.biometric" ─ BiometricKeyStore → BiometricItemsManager ─┐
-│  Nur dieses Gerät, nie synchronisiert, nur mit Face ID / Touch ID lesbar.            │
-│  dataKeys           [UUID: Data]      der Datenschlüssel selbst                      │
-└──────────────────────────────────────────────────────────────────────────────────────┘
-
-┌─ Keychain, Service "CardSafe.attempts" ─ FailedAttemptStore ───────────────────┐
-│  FailedAttempts { count, uptimeAtLastFailure }    Fehlversuche und Wartezeit   │
-└────────────────────────────────────────────────────────────────────────────────┘
-
-┌─ UserDefaults ─ Vault / SettingsAccessor ─ unverschlüsselt, nichts Geheimes ───┐
-│  vaultPinnedPublicKey   Pin: ID + öffentlicher Signaturschlüssel des           │
-│                         Datenschlüssels, dem dieses Gerät vertraut             │
-│  vaultReplacedKeyIDs    IDs der Schlüssel, die dieses Gerät als ersetzt kennt  │
-│  vaultDeviceID          die eigene Geräte-ID, dazu Gerätename und              │
-│                         Einstellungen                                          │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
-
-Nicht verschlüsselt sind `revoked.<uuid>` und die Werte in den UserDefaults. Sie enthalten weder Schlüssel
-noch Inhalte von Karten oder Notizen.
-
-## 3. Entsperren
-
-```
- Passwort ─► VaultCrypto.unwrap(VaultKeyRecord) ─┐
-                                                 ├─► DataKey ─► Vault.writeKey ─► Karten/Notizen lesen
- Face ID ──► BiometricKeyStore.load ─────────────┘
-```
-
-Face ID ersetzt die Eingabe des Passworts, weil der Datenschlüssel ein zweites Mal lokal hinter der Biometrie liegt.
-
-## 4. Gerät ausschließen mit neuem Passwort
-
-`Vault.replaceKeys` erzeugt einen neuen, zufälligen Datenschlüssel und geht dann in dieser Reihenfolge vor:
-
-```
- neues Passwort ─► neuer DataKey
-   1. alter Schlüssel ─► RetiredKey, mit dem neuen verpackt      "retiredKey.<alt>"
-   2. neuer VaultKeyRecord mit Handover                          "vaultKey.<neu>"
-        Handover = Ed25519-Signatur des alten Schlüssels über
-                   (alte ID, neue ID, neuer öffentlicher Schlüssel)
-        Signaturschlüssel = HKDF-SHA256 aus dem Datenschlüssel   VaultCrypto.makeHandover
-   3. Pin und writeKey zeigen auf den neuen Schlüssel
-   4. alle anderen "vaultKey.*" werden gelöscht
-   5. Karten, Notizen, Geräte werden neu verschlüsselt           KeychainAccessor.reseal
-```
-
-Andere Geräte prüfen den Handover gegen ihren Pin (`VaultCrypto.succession`). So erkennen sie auch im
-gesperrten Zustand, dass ihr Schlüssel ersetzt wurde.
