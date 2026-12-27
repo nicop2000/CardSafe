@@ -968,6 +968,25 @@ final class KeyReplacementTests {
         #expect(cards(readableWith: planted.id, planted.key).isEmpty)
     }
 
+    @Test("A handover counts only with both of its signatures: breaking one of the two schemes forges nothing")
+    func handoverNeedsBothSignatures() throws {
+        let (old, new) = (UUID(), UUID())
+        let (oldKey, newKey, otherKey) = (SymmetricKey(size: .bits256), SymmetricKey(size: .bits256), SymmetricKey(size: .bits256))
+        let genuine = try VaultCrypto.makeHandover(from: old, key: oldKey, to: new, key: newKey)
+        let signedByAnother = try VaultCrypto.makeHandover(from: old, key: otherKey, to: new, key: newKey)
+        let classicalLength = 64
+
+        func succession(signature: Data) -> Succession {
+            let handover = Handover(from: old, to: new, successor: genuine.successor, signature: signature)
+            return VaultCrypto.succession(of: old, publicKey: VaultCrypto.publicKey(for: oldKey), in: [handover])
+        }
+
+        #expect(succession(signature: genuine.signature) == .line([.init(id: new, publicKey: genuine.successor)]))
+        #expect(succession(signature: genuine.signature.prefix(classicalLength) + signedByAnother.signature.dropFirst(classicalLength)) == .none)
+        #expect(succession(signature: signedByAnother.signature.prefix(classicalLength) + genuine.signature.dropFirst(classicalLength)) == .none)
+        #expect(succession(signature: genuine.signature.prefix(classicalLength)) == .none)
+    }
+
     // MARK: - Whatever the holder does
 
     enum HolderMove: CaseIterable {

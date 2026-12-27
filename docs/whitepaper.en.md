@@ -51,8 +51,8 @@ A password change therefore writes a new key record and keeps the data key. Some
 | Password to wrapping key | PBKDF2 with HMAC-SHA-256, 600,000 iterations, 16-byte random salt, 32-byte output |
 | Wrapping the data key | AES-256-GCM. The ids of this key and of the keys it replaced are authenticated. |
 | Entries and device records | AES-256-GCM with the data key. The item id is authenticated. |
-| Signing key for a handover | HKDF-SHA-256 from the data key, with its own `info` string, 32-byte output |
-| Handover signature | Ed25519 |
+| Signing keys for a handover | HKDF-SHA-256 from the data key, with a separate `info` string for each scheme, 32-byte output |
+| Handover signature | Ed25519 and ML-DSA-87 together. A handover is valid only if both signatures are. |
 
 AES-GCM encrypts and detects changes in one step [1]. Because the item id is authenticated, a ciphertext moved to another entry's place does not open. GCM requires a fresh nonce for every operation under the same key. CryptoKit generates a random one when the caller passes none [8], and CardSafe passes none. For random nonces, NIST allows at most 2^32 operations per key [1, section 8.3]. The app does not count them.
 
@@ -144,7 +144,7 @@ Two mechanisms keep your devices on the right key.
 
 **The pin.** Each device remembers the one key it writes with, as the key's id and public key. It takes the pin from the vault it creates or from the first vault that the password opens. If a password later opens only a vault with another key, the device refuses it.
 
-**The handover.** The replacing device signs the statement "key A is followed by key B" with a key derived from A. The derivation is HKDF [6], the signature Ed25519 [7]. Other devices can check it while locked, because the public key in the pin is enough. The pin moves only along valid handovers. A device on key B no longer accepts handovers signed with A.
+**The handover.** The replacing device signs the statement "key A is followed by key B" with a key derived from A. The derivation is HKDF [6]. The device signs twice, with Ed25519 [7] and with ML-DSA-87 [23], and a handover is valid only if both signatures are. ML-DSA is the signature scheme that NIST standardized to withstand a quantum computer. Ed25519 stays alongside it because it has been studied for longer. A handover therefore takes several kilobytes. Other devices can check it while locked, because the public key in the pin is enough. The pin moves only along valid handovers. A device on key B no longer accepts handovers signed with A.
 
 The holder of the old key can also sign a handover away from A. If a device finds two different successors, it does not choose. It stays locked and offers **Adopt the new CardSafe**. It shows the same offer when it finds a vault without a connection to its own. Agree only if you reset CardSafe or replaced the key yourself. Then type only the new password. A vault planted by an attacker who does not know the new password does not open with it.
 
@@ -224,3 +224,4 @@ All sources were opened and checked on 24 December 2026.
 20. Apple Platform Security, *Secure keychain syncing*, 2024. <https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web>
 21. Apple Platform Security, *Secure iCloud Keychain recovery*, 2022. <https://support.apple.com/guide/security/secure-icloud-keychain-recovery-secdeb202947/web>
 22. Apple Platform Security, *Escrow security for iCloud Keychain*, 2024. <https://support.apple.com/guide/security/escrow-security-for-icloud-keychain-sec3e341e75d/web>
+23. NIST, *FIPS 204: Module-Lattice-Based Digital Signature Standard*, 2024. <https://csrc.nist.gov/pubs/fips/204/final>

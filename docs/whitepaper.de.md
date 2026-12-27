@@ -51,8 +51,8 @@ CardSafe erzeugt den Datenschlüssel mit CryptoKit als zufälligen Schlüssel vo
 | Vom Passwort zum Verpackungsschlüssel | PBKDF2 mit HMAC-SHA-256, 600.000 Iterationen, zufälliges Salt von 16 Byte, 32 Byte Ausgabe |
 | Verpacken des Datenschlüssels | AES-256-GCM. Die IDs dieses Schlüssels und der von ihm abgelösten Schlüssel sind mit authentifiziert. |
 | Einträge und Gerätedatensätze | AES-256-GCM mit dem Datenschlüssel. Die ID des Eintrags ist mit authentifiziert. |
-| Signaturschlüssel für eine Übergabe | HKDF-SHA-256 aus dem Datenschlüssel, mit eigenem `info`-Text, 32 Byte Ausgabe |
-| Signatur der Übergabe | Ed25519 |
+| Signaturschlüssel für eine Übergabe | HKDF-SHA-256 aus dem Datenschlüssel, je Verfahren mit eigenem `info`-Text, 32 Byte Ausgabe |
+| Signatur der Übergabe | Ed25519 und ML-DSA-87 zusammen. Die Übergabe gilt nur, wenn beide Signaturen stimmen. |
 
 AES-GCM verschlüsselt und erkennt Änderungen in einem Schritt [1]. Weil die ID mit authentifiziert ist, lässt sich ein Chiffrat nicht öffnen, das jemand an die Stelle eines anderen Eintrags kopiert hat. GCM braucht für jeden Vorgang mit demselben Schlüssel eine neue Nonce. CryptoKit erzeugt eine zufällige, wenn der Aufrufer keine angibt [8]. So nutzt CardSafe die Funktion. Bei zufälligen Nonces erlaubt das NIST höchstens 2^32 Vorgänge pro Schlüssel [1, Abschnitt 8.3]. Die App zählt sie nicht mit.
 
@@ -144,7 +144,7 @@ Zwei Mechanismen halten deine Geräte beim richtigen Schlüssel.
 
 **Der Pin.** Jedes Gerät merkt sich den einen Schlüssel, mit dem es schreibt, und zwar als ID und öffentlichen Schlüssel. Den Pin setzt es, wenn es selbst einen Tresor anlegt oder wenn das Passwort dort zum ersten Mal einen Tresor öffnet. Öffnet ein Passwort später nur einen Tresor mit einem anderen Schlüssel, lehnt das Gerät ihn ab.
 
-**Die Übergabe.** Das ersetzende Gerät signiert die Aussage "auf Schlüssel A folgt Schlüssel B" mit einem Schlüssel, den es aus A ableitet. Die Ableitung ist HKDF [6], die Signatur Ed25519 [7]. Andere Geräte können sie auch gesperrt prüfen, denn dafür reicht der öffentliche Schlüssel im Pin. Der Pin wandert nur entlang gültiger Übergaben. Ein Gerät, das bei B angekommen ist, akzeptiert keine mit A signierte Übergabe mehr.
+**Die Übergabe.** Das ersetzende Gerät signiert die Aussage "auf Schlüssel A folgt Schlüssel B" mit einem Schlüssel, den es aus A ableitet. Die Ableitung ist HKDF [6]. Signiert wird zweimal, mit Ed25519 [7] und mit ML-DSA-87 [23], und eine Übergabe gilt nur, wenn beide Signaturen stimmen. ML-DSA ist das vom NIST genormte Signaturverfahren, das auch einem Quantencomputer standhalten soll. Ed25519 bleibt daneben bestehen, weil es länger untersucht ist. Eine Übergabe belegt dadurch mehrere Kilobyte. Andere Geräte können sie auch gesperrt prüfen, denn dafür reicht der öffentliche Schlüssel im Pin. Der Pin wandert nur entlang gültiger Übergaben. Ein Gerät, das bei B angekommen ist, akzeptiert keine mit A signierte Übergabe mehr.
 
 Auch der Besitzer des alten Schlüssels kann eine Übergabe von A signieren. Findet ein Gerät zwei verschiedene Nachfolger, wählt es keinen aus. Es bleibt gesperrt und bietet **Neues CardSafe übernehmen** an. Dasselbe Angebot erscheint, wenn es einen Tresor ohne Verbindung zum eigenen findet. Stimme nur zu, wenn du CardSafe selbst zurückgesetzt oder den Schlüssel selbst ersetzt hast. Gib danach nur das neue Passwort ein. Kennt ein Angreifer es nicht, lässt sich ein von ihm untergeschobener Tresor damit nicht öffnen.
 
@@ -224,3 +224,4 @@ Alle Quellen wurden am 24. Dezember 2026 geöffnet und geprüft.
 20. Apple Platform Security, *Secure keychain syncing*, 2024. <https://support.apple.com/guide/security/secure-keychain-syncing-sec0a319b35f/web>
 21. Apple Platform Security, *Secure iCloud Keychain recovery*, 2022. <https://support.apple.com/guide/security/secure-icloud-keychain-recovery-secdeb202947/web>
 22. Apple Platform Security, *Escrow security for iCloud Keychain*, 2024. <https://support.apple.com/guide/security/escrow-security-for-icloud-keychain-sec3e341e75d/web>
+23. NIST, *FIPS 204: Module-Lattice-Based Digital Signature Standard*, 2024. <https://csrc.nist.gov/pubs/fips/204/final>

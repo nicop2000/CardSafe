@@ -145,20 +145,51 @@ enum VaultCrypto {
 
     // MARK: - Replaced keys
 
-    private static func signingKey(for key: SymmetricKey) -> Curve25519.Signing.PrivateKey {
-        let seed = HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data("CardSafe handover signing".utf8), outputByteCount: 32)
-        // Any 32 bytes are a valid seed.
-        return try! Curve25519.Signing.PrivateKey(rawRepresentation: seed.withUnsafeBytes { Data($0) })
+    /// The two signing keys that belong to a data key. A handover is signed with both and holds only if both
+    /// signatures do: Ed25519 has stood for longer, ML-DSA-87 also stands against a quantum computer.
+    private struct SigningKeys {
+        private static let classicalPublicKeyLength = 32
+        private static let classicalSignatureLength = 64
+        private let classical: Curve25519.Signing.PrivateKey
+        private let postQuantum: MLDSA87.PrivateKey
+
+        init(for key: SymmetricKey) {
+            func seed(_ purpose: String) -> Data {
+                HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data(purpose.utf8), outputByteCount: 32)
+                    .withUnsafeBytes { Data($0) }
+            }
+            // Any 32 bytes are a valid seed for either.
+            classical = try! Curve25519.Signing.PrivateKey(rawRepresentation: seed("CardSafe handover signing"))
+            postQuantum = try! MLDSA87.PrivateKey(seedRepresentation: seed("CardSafe handover signing ML-DSA-87"), publicKey: nil)
+        }
+
+        var publicKey: Data {
+            classical.publicKey.rawRepresentation + postQuantum.publicKey.rawRepresentation
+        }
+
+        func signature(for data: Data) throws -> Data {
+            try classical.signature(for: data) + postQuantum.signature(for: data)
+        }
+
+        static func isValid(_ signature: Data, for data: Data, publicKey: Data) -> Bool {
+            guard publicKey.count > classicalPublicKeyLength, signature.count > classicalSignatureLength,
+                  let classical = try? Curve25519.Signing.PublicKey(rawRepresentation: publicKey.prefix(classicalPublicKeyLength)),
+                  let postQuantum = try? MLDSA87.PublicKey(rawRepresentation: publicKey.dropFirst(classicalPublicKeyLength)) else {
+                return false
+            }
+            return classical.isValidSignature(signature.prefix(classicalSignatureLength), for: data)
+                && postQuantum.isValidSignature(signature.dropFirst(classicalSignatureLength), for: data)
+        }
     }
 
     /// What stands for a data key wherever a handover is checked. It neither signs nor leads back to the data key.
     static func publicKey(for key: SymmetricKey) -> Data {
-        signingKey(for: key).publicKey.rawRepresentation
+        SigningKeys(for: key).publicKey
     }
 
     static func makeHandover(from old: UUID, key oldKey: SymmetricKey, to new: UUID, key newKey: SymmetricKey) throws -> Handover {
         let successor = publicKey(for: newKey)
-        let signature = try signingKey(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor))
+        let signature = try SigningKeys(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor))
         return Handover(from: old, to: new, successor: successor, signature: signature)
     }
 
@@ -184,9 +215,9 @@ enum VaultCrypto {
     }
 
     private static func isGenuine(_ handover: Handover, signedBy publicKey: Data) -> Bool {
-        guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: publicKey) else { return false }
-        return key.isValidSignature(
-            handover.signature, for: handoverData(from: handover.from, to: handover.to, successor: handover.successor))
+        SigningKeys.isValid(
+            handover.signature, for: handoverData(from: handover.from, to: handover.to, successor: handover.successor),
+            publicKey: publicKey)
     }
 
     private static func handoverData(from old: UUID, to new: UUID, successor: Data) -> Data {

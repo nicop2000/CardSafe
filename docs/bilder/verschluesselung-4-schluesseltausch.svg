@@ -20,9 +20,9 @@
 <text x="74" y="382.5" font-size="13" fill="#1f2328" text-anchor="start">verschlüsselt mit A</text>
 <rect x="40" y="434" width="500" height="128" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
 <text x="56" y="460" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Der Handover im neuen Schlüsseldatensatz</text>
-<text x="56" y="482" font-size="13" fill="#1f2328" text-anchor="start">Eine Signatur (Ed25519) mit Schlüssel A über: Kennung A, Kennung B</text>
-<text x="56" y="501" font-size="13" fill="#1f2328" text-anchor="start">und den öffentlichen Teil von Schlüssel B.</text>
-<text x="56" y="520" font-size="13" fill="#1f2328" text-anchor="start">Der Signaturschlüssel entsteht per HKDF-SHA256 aus dem Datenschlüssel.</text>
+<text x="56" y="482" font-size="13" fill="#1f2328" text-anchor="start">Zwei Signaturen mit Schlüssel A (Ed25519 und ML-DSA-87) über:</text>
+<text x="56" y="501" font-size="13" fill="#1f2328" text-anchor="start">Kennung A, Kennung B und den öffentlichen Teil von Schlüssel B.</text>
+<text x="56" y="520" font-size="13" fill="#1f2328" text-anchor="start">Beide Signaturschlüssel entstehen per HKDF-SHA256 aus dem Datenschlüssel.</text>
 <text x="56" y="545" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">VaultCrypto.makeHandover</text>
 <polyline points="548,250 632,250" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="590" y="238" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">Tausch</text>

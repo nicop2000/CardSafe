@@ -237,9 +237,9 @@ def replace():
 
     g.rect(40, 434, 500, 128, 'grey', stroke=LINE)
     g.t(56, 460, 'Der Handover im neuen Schlüsseldatensatz', 15, bold=True)
-    for i, line in enumerate(['Eine Signatur (Ed25519) mit Schlüssel A über: Kennung A, Kennung B',
-                              'und den öffentlichen Teil von Schlüssel B.',
-                              'Der Signaturschlüssel entsteht per HKDF-SHA256 aus dem Datenschlüssel.']):
+    for i, line in enumerate(['Zwei Signaturen mit Schlüssel A (Ed25519 und ML-DSA-87) über:',
+                              'Kennung A, Kennung B und den öffentlichen Teil von Schlüssel B.',
+                              'Beide Signaturschlüssel entstehen per HKDF-SHA256 aus dem Datenschlüssel.']):
         g.t(56, 482 + i * 19, line, 13)
     g.t(56, 545, 'VaultCrypto.makeHandover', 12.5, mono=True)
 
