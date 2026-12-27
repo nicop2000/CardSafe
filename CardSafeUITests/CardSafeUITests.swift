@@ -630,10 +630,12 @@ final class CardSafeUITests: XCTestCase {
 
     @MainActor
     func testDeviceWithoutTheSecretAsksForItsWordsBeforeThePassword() {
-        let app = launch(reset: true, arguments: ["--device-has-no-passcode"])
+        let app = launch(reset: true, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
         createPassword(in: app)
         app.buttons["setup.finish"].tap()
         XCTAssertTrue(app.buttons["setup.recovery.show"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["setup.recovery.skip"].exists, "The sheet cannot be skipped")
+        XCTAssertFalse(app.buttons["setup.recovery.done"].exists)
         app.buttons["setup.recovery.show"].tap()
         confirmWithAppPassword(in: app)
         let words = shownWords(in: app)
@@ -663,7 +665,7 @@ final class CardSafeUITests: XCTestCase {
         addCard(number: "4242424242424242", in: app)
         app.terminate()
 
-        let newDevice = launch(reset: false, arguments: ["--device-lacks-secret"])
+        let newDevice = launch(reset: false, arguments: ["--device-lacks-secret"], sheetIsKept: false)
         XCTAssertTrue(newDevice.staticTexts["lock.secretHint"].waitForExistence(timeout: 5))
         XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
         let field = newDevice.descendants(matching: .any).matching(identifier: "lock.secret.words").firstMatch
@@ -680,12 +682,39 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(newDevice.secureTextFields["lock.password"].waitForExistence(timeout: 5))
         unlock(newDevice)
         XCTAssertTrue(cardRow(endingIn: "4242", in: newDevice).waitForExistence(timeout: 5))
+        XCTAssertFalse(newDevice.buttons["setup.recovery.show"].exists, "A device that was given the words is not asked for the sheet")
+        XCTAssertFalse(newDevice.buttons["home.recoverySheet"].exists)
+    }
+
+    @MainActor
+    func testQuittingBeforeTheSheetIsKeptLeadsBackToIt() {
+        let app = launch(reset: true, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        createPassword(in: app)
+        app.buttons["setup.finish"].tap()
+        XCTAssertTrue(app.buttons["setup.recovery.show"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        let relaunched = launch(reset: false, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        unlock(relaunched)
+        XCTAssertTrue(relaunched.buttons["setup.recovery.show"].waitForExistence(timeout: 5))
+        XCTAssertFalse(relaunched.buttons["list.add"].exists, "The entries stay out of reach until the sheet is kept")
+        XCTAssertFalse(relaunched.buttons["setup.recovery.skip"].exists)
+
+        relaunched.buttons["setup.recovery.show"].tap()
+        confirmWithAppPassword(in: relaunched)
+        passRecoveryCheck(in: relaunched)
+        XCTAssertTrue(relaunched.buttons["list.add"].waitForExistence(timeout: 5))
+        relaunched.terminate()
+
+        let afterwards = launch(reset: false, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        unlock(afterwards)
+        XCTAssertTrue(afterwards.buttons["list.add"].waitForExistence(timeout: 5))
     }
 
     @MainActor
     func testSecretIsShownInGuideAndSettingsOnlyAfterConfirmation() {
         let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
-        XCTAssertTrue(app.buttons["home.recoverySheet"].waitForExistence(timeout: 5), "Whoever skipped the sheet is reminded of it")
+        XCTAssertFalse(app.buttons["home.recoverySheet"].exists, "A sheet that is kept needs no reminder")
         app.buttons["list.settings"].tap()
         app.buttons["settings.recoverySheet"].tap()
         XCTAssertTrue(app.alerts.buttons["Abbrechen"].waitForExistence(timeout: 5))
@@ -706,26 +735,51 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
-    func testHintOnTheOverviewLeadsToTheRecoverySheetUntilItIsKept() {
-        let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
-        app.buttons["home.recoverySheet"].tap()
-        confirmWithAppPassword(in: app)
-        let words = shownWords(in: app)
-        scroll(to: app.buttons["recovery.check"], in: app)
-        app.buttons["recovery.check"].tap()
-        for index in 0..<3 {
-            let label = app.staticTexts["recovery.check.position.\(index)"]
-            XCTAssertTrue(label.waitForExistence(timeout: 5))
-            type(words[Int(label.label.filter(\.isNumber))! - 1], into: app.textFields["recovery.check.word.\(index)"])
-        }
-        app.buttons["recovery.check.submit"].tap()
+    func testExcludingAnUnknownDeviceNamesTheDevicesThatStayAndAsksForANewSheet() {
+        let app = launchUnlocked(arguments: ["--two-other-devices-join", password, "--device-has-no-passcode"])
+        XCTAssertTrue(app.buttons["home.acknowledge"].waitForExistence(timeout: 20))
+        let confirmed = app.descendants(matching: .any).matching(identifier: "home.newDevice").firstMatch.label.contains("Mac von Kim") ? "Mac von Kim" : "iPad von Kim"
+        app.buttons["home.acknowledge"].tap()
+        XCTAssertTrue(app.buttons["home.unknownDevice"].waitForExistence(timeout: 5))
+        app.buttons["list.settings"].tap()
+        turnOnSync(in: app)
+        app.buttons["settings.close"].tap()
+        app.buttons["home.unknownDevice"].tap()
 
+        let keepingAccess = app.descendants(matching: .any).matching(identifier: "exclude.keepingAccess").firstMatch
+        XCTAssertTrue(keepingAccess.waitForExistence(timeout: 5))
+        XCTAssertTrue(keepingAccess.label.contains(confirmed), "The device that was confirmed gets the new vault key without the words")
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "exclude.needingWords").firstMatch.exists)
+        type("Lampe-5678", into: app.secureTextFields["setup.password"])
+        type("Lampe-5678\n", into: app.secureTextFields["setup.confirm"])
+        confirmWithAppPassword(in: app)
+        XCTAssertTrue(app.buttons["exclude.done"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "exclude.newSheet").firstMatch.exists)
+        app.buttons["exclude.done"].tap()
+
+        XCTAssertTrue(app.staticTexts["home.recoverySheet.outdated"].waitForExistence(timeout: 5), "The old sheet no longer works")
+        app.buttons["home.recoverySheet"].tap()
+        confirmWithAppPassword(in: app, password: "Lampe-5678")
+        passRecoveryCheck(in: app)
         XCTAssertTrue(app.buttons["home.recoverySheet"].waitForNonExistence(timeout: 5))
         app.buttons["list.settings"].tap()
         app.buttons["settings.recoverySheet"].tap()
-        confirmWithAppPassword(in: app)
+        confirmWithAppPassword(in: app, password: "Lampe-5678")
         XCTAssertTrue(app.staticTexts["recovery.kept"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["recovery.check"].exists)
+    }
+
+    @MainActor
+    func testDeviceThatWasNotConfirmedIsNamedAsNeedingTheWords() {
+        let app = launchUnlocked(arguments: ["--two-other-devices-join", password])
+        XCTAssertTrue(app.buttons["home.unknownDevice"].waitForExistence(timeout: 20))
+        app.buttons["list.settings"].tap()
+        turnOnSync(in: app)
+        app.buttons["settings.close"].tap()
+        app.buttons["home.unknownDevice"].tap()
+
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "exclude.needingWords").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "exclude.keepingAccess").firstMatch.exists)
     }
 
     @MainActor
@@ -811,9 +865,14 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(reset: Bool, arguments: [String] = []) -> XCUIApplication {
+    /// Unless a test is about the recovery sheet itself, the app takes it as kept: the setup does not end
+    /// before 24 words were copied off the screen and three of them typed in again.
+    private func launch(reset: Bool, arguments: [String] = [], sheetIsKept: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments
+        if sheetIsKept {
+            app.launchArguments.append("--recovery-sheet-kept")
+        }
         if reset {
             app.launchArguments.append("--reset")
         }
@@ -835,20 +894,32 @@ final class CardSafeUITests: XCTestCase {
         finishSetup(in: app)
     }
 
-    /// Leaves the closing pages of the setup without looking at the recovery sheet.
+    /// Leaves the closing page of the setup. The recovery sheet is taken as kept, so nothing follows it.
     @MainActor
     private func finishSetup(in app: XCUIApplication) {
         app.buttons["setup.finish"].tap()
-        XCTAssertTrue(app.buttons["setup.recovery.skip"].waitForExistence(timeout: 5))
-        app.buttons["setup.recovery.skip"].tap()
     }
 
     @MainActor
-    private func confirmWithAppPassword(in app: XCUIApplication) {
+    private func confirmWithAppPassword(in app: XCUIApplication, password: String = "Tisch-4821") {
         let field = app.alerts.secureTextFields["confirm.password"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText(password)
         app.alerts.buttons["OK"].tap()
+    }
+
+    /// Opens the check from the recovery sheet that is on screen and names the three words it asks for.
+    @MainActor
+    private func passRecoveryCheck(in app: XCUIApplication) {
+        let words = shownWords(in: app)
+        scroll(to: app.buttons["recovery.check"], in: app)
+        app.buttons["recovery.check"].tap()
+        for index in 0..<3 {
+            let label = app.staticTexts["recovery.check.position.\(index)"]
+            XCTAssertTrue(label.waitForExistence(timeout: 5))
+            type(words[Int(label.label.filter(\.isNumber))! - 1], into: app.textFields["recovery.check.word.\(index)"])
+        }
+        app.buttons["recovery.check.submit"].tap()
     }
 
     @MainActor

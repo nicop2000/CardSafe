@@ -10,6 +10,8 @@ enum OtherDeviceScenario {
     case createsVault(password: String)
     /// Another device opens the vault after this one has.
     case joins(password: String)
+    /// Two other devices open the vault after this one has.
+    case twoJoin(password: String)
     /// Another device opens the vault and excludes this one.
     case excludesThisDevice(password: String)
     /// Another device deletes the vault this one has open and sets up a new one.
@@ -25,6 +27,8 @@ enum OtherDeviceScenario {
             self = .createsVault(password: password)
         } else if let password = password(after: "--other-device-joins") {
             self = .joins(password: password)
+        } else if let password = password(after: "--two-other-devices-join") {
+            self = .twoJoin(password: password)
         } else if let password = password(after: "--other-device-excludes-this") {
             self = .excludesThisDevice(password: password)
         } else if let password = password(after: "--other-device-replaces-vault") {
@@ -49,6 +53,11 @@ enum OtherDeviceScenario {
                 guard vault.state == .unlocked else { return }
                 Self.hasPlayed = true
                 _ = await Self.makeOtherVault().unlock(password: password)
+            case .twoJoin(let password):
+                guard vault.state == .unlocked else { return }
+                Self.hasPlayed = true
+                _ = await Self.makeOtherVault().unlock(password: password)
+                _ = await Self.makeOtherVault(name: "Mac von Kim", kind: .mac).unlock(password: password)
             case .excludesThisDevice(let password):
                 guard vault.state == .unlocked else { return }
                 Self.hasPlayed = true
@@ -66,12 +75,13 @@ enum OtherDeviceScenario {
     }
 
     @MainActor
-    private static func makeOtherVault() -> Vault {
-        let suite = "OtherDeviceScenario"
+    private static func makeOtherVault(name: String = "iPad von Kim", kind: DeviceKind = .tablet) -> Vault {
+        let suite = "OtherDeviceScenario." + name
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
+        // A device that sets up a vault is not let past its recovery sheet. The other device has been through that.
         return Vault(syncEnabled: { false }, biometricsEnabled: { false }, defaults: defaults,
-                     device: { DeviceDescription(name: "iPad von Kim", kind: .tablet) })
+                     device: { DeviceDescription(name: name, kind: kind) }, assumesRecoverySheet: true)
     }
 }
 #endif
