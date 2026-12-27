@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import KeychainManager
 
-/// What a keychain item holds, told from its key. Cards have no prefix because they were there first.
+/// What a keychain item holds, told from its key. Cards are the ones without a prefix.
 enum VaultItemKind: CaseIterable {
     case card
     case note
@@ -10,17 +10,14 @@ enum VaultItemKind: CaseIterable {
     case retiredKey
     case device
     case revocation
-    case legacyPassword
 
     init(key: String) {
-        self = key == KeychainAccessor.legacyPasswordKey
-            ? .legacyPassword
-            : Self.allCases.first { kind in kind.prefix.map(key.hasPrefix) ?? false } ?? .card
+        self = Self.allCases.first { kind in kind.prefix.map(key.hasPrefix) ?? false } ?? .card
     }
 
     private var prefix: String? {
         switch self {
-            case .card, .legacyPassword: nil
+            case .card: nil
             case .note: SecureNote.idPrefix
             case .keyRecord: "vaultKey."
             case .retiredKey: "retiredKey."
@@ -36,10 +33,8 @@ enum VaultItemKind: CaseIterable {
 }
 
 /// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes
-/// and device records, revocations and the legacy password hash.
+/// and device records and revocations.
 class KeychainAccessor {
-    static let legacyPasswordKey = "lockPassword"
-
     private let keychainManager: KeychainManager
     let biometricKeys: BiometricKeyStore
     let failedAttempts: FailedAttemptStore
@@ -112,9 +107,6 @@ class KeychainAccessor {
             } catch {
                 unreadable = true
             }
-        }
-        if legacyPasswordHash()?.isEmpty == false {
-            return .present
         }
         return unreadable ? .unreadable : .absent
     }
@@ -203,38 +195,18 @@ class KeychainAccessor {
         }
     }
 
-    func legacyPasswordHash() -> String? {
-        try? items.fetchItem(key: Self.legacyPasswordKey)
-    }
-
-    func deleteLegacyPasswordHash() {
-        try? items.deleteItem(key: Self.legacyPasswordKey)
-    }
-
     // MARK: - Cards
 
-    /// Cards stored by older versions are plain JSON. They are returned and encrypted on the way,
-    /// so the migration also covers cards that arrive later from a device that has not updated yet.
-    func getAllCards(keys: [UUID: SymmetricKey], newCardsKeyID: UUID, sync: Bool) -> [Card] {
+    func getAllCards(keys: [UUID: SymmetricKey]) -> [Card] {
         var cards: [Card] = []
         for cardID in itemKeys(of: .card) {
             guard let data: Data = try? items.fetchItem(key: cardID) else { continue }
-            if let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data) {
-                guard let key = keys[encrypted.keyID],
-                      let card: Card = try? VaultCrypto.open(encrypted, id: cardID, key: key) else {
-                    print("Skipping card \(cardID): no matching key")
-                    continue
-                }
-                cards.append(card)
-            } else if let card = try? JSONDecoder().decode(Card.self, from: data), card.id == cardID,
-                      let key = keys[newCardsKeyID] {
-                do {
-                    try save(card: card, sync: sync, keyID: newCardsKeyID, key: key)
-                } catch {
-                    print("Could not encrypt card \(cardID): \(error)")
-                }
-                cards.append(card)
+            guard let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
+                  let key = keys[encrypted.keyID],
+                  let card: Card = try? VaultCrypto.open(encrypted, id: cardID, key: key) else {
+                continue
             }
+            cards.append(card)
         }
         return cards.sorted()
     }
@@ -315,22 +287,17 @@ class KeychainAccessor {
     func setSync(_ sync: Bool) {
         for key in items.allKeys() {
             do {
-                if VaultItemKind(key: key) == .legacyPassword {
-                    try move(String.self, key: key, toSync: sync)
-                } else {
-                    try move(Data.self, key: key, toSync: sync)
-                }
+                try move(key: key, toSync: sync)
             } catch {
                 print("Error changing sync for key \(key): \(error)")
             }
         }
     }
 
-    private func move<T: Codable>(_ type: T.Type, key: String, toSync sync: Bool) throws {
-        let synced: T? = try? items.fetchItem(key: key, synchronize: true)
-        let local: T? = try? items.fetchItem(key: key, synchronize: false)
+    private func move(key: String, toSync sync: Bool) throws {
+        let synced: Data? = try? items.fetchItem(key: key, synchronize: true)
+        let local: Data? = try? items.fetchItem(key: key, synchronize: false)
         guard (sync ? local : synced) != nil else { return }
-        // If both copies exist, the iCloud one is the newer: older versions wrote every edit there.
         guard let current = synced ?? local else { return }
         try store(current, key: key, sync: sync)
     }

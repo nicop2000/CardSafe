@@ -36,7 +36,7 @@ final class KeychainAccessorTests {
     func wrongKeyReadsNothing() throws {
         try accessor.save(card: Card.amex, sync: false, keyID: keyID, key: key)
 
-        let cards = accessor.getAllCards(keys: [keyID: SymmetricKey(size: .bits256)], newCardsKeyID: keyID, sync: false)
+        let cards = accessor.getAllCards(keys: [keyID: SymmetricKey(size: .bits256)])
 
         #expect(cards.isEmpty)
         #expect(manager.genericItems.allKeys().contains(Card.amex.id))
@@ -51,22 +51,17 @@ final class KeychainAccessorTests {
         #expect(allCards() == [Card.amex])
     }
 
-    @Test("Plain cards from older versions are returned and encrypted in place")
-    func plainCardIsMigrated() throws {
+    @Test("A card stored without encryption is not read")
+    func plainCardIsIgnored() throws {
         try manager.genericItems.saveItem(item: try JSONEncoder().encode(Card.visa), key: Card.visa.id, synchronize: false)
 
-        #expect(allCards() == [Card.visa])
-
-        let stored: Data = try manager.genericItems.fetchItem(key: Card.visa.id)
-        #expect((try? JSONDecoder().decode(Card.self, from: stored)) == nil)
-        #expect(allCards() == [Card.visa])
+        #expect(allCards().isEmpty)
     }
 
     @Test("Key records and unreadable entries are not listed as cards")
     func onlyCardsAreListed() throws {
         try accessor.save(record: try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10), sync: false)
         try manager.genericItems.saveItem(item: Data("not json".utf8), key: "bad", synchronize: false)
-        try manager.genericItems.saveItem(item: "HASH", key: KeychainAccessor.legacyPasswordKey, synchronize: false)
 
         #expect(allCards().isEmpty)
         #expect(manager.genericItems.allKeys().contains("bad"))
@@ -79,7 +74,6 @@ final class KeychainAccessorTests {
         #expect(VaultItemKind(key: Card.visa.id) == .card)
         #expect(VaultItemKind(key: SecureNote.idPrefix + id.uuidString) == .note)
         #expect(VaultItemKind(key: "vaultKey." + id.uuidString) == .keyRecord)
-        #expect(VaultItemKind(key: KeychainAccessor.legacyPasswordKey) == .legacyPassword)
         #expect(VaultItemKind(key: VaultItemKind.device.key(for: id)) == .device)
         #expect(VaultItemKind(key: VaultItemKind.revocation.key(for: id)) == .revocation)
     }
@@ -153,22 +147,18 @@ final class KeychainAccessorTests {
         #expect(copy(of: "card", synced: false) == newer)
     }
 
-    @Test("setSync moves key records and the legacy hash along with the cards")
+    @Test("setSync moves key records along with the cards")
     func setSyncMovesEverything() throws {
         let record = try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10)
         try accessor.save(record: record, sync: false)
         try accessor.save(card: Card.visa, sync: false, keyID: keyID, key: key)
-        try manager.genericItems.saveItem(item: "HASH", key: KeychainAccessor.legacyPasswordKey, synchronize: false)
 
         accessor.setSync(true)
 
-        for itemKey in manager.genericItems.allKeys() where itemKey != KeychainAccessor.legacyPasswordKey {
+        for itemKey in manager.genericItems.allKeys() {
             #expect(copy(of: itemKey, synced: true) != nil)
             #expect(copy(of: itemKey, synced: false) == nil)
         }
-        let localHash: String? = try? manager.genericItems.fetchItem(key: KeychainAccessor.legacyPasswordKey, synchronize: false)
-        #expect(localHash == nil)
-        #expect(accessor.legacyPasswordHash() == "HASH")
         #expect(accessor.vaultRecords() == [record])
     }
 
@@ -185,7 +175,7 @@ final class KeychainAccessorTests {
     }
 
     private func allCards() -> [Card] {
-        accessor.getAllCards(keys: [keyID: key], newCardsKeyID: keyID, sync: false)
+        accessor.getAllCards(keys: [keyID: key])
     }
 
     private func copy(of key: String, synced: Bool) -> Data? {

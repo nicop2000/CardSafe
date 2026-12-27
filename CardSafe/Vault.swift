@@ -151,16 +151,11 @@ final class Vault: ObservableObject {
                 break
             }
         }
-        var admitted = opened.isEmpty ? nil : admit(opened, records: records)
-        if records.isEmpty, storage.legacyPasswordHash() == VaultCrypto.legacyHash(password) {
-            admitted = await migrateLegacyVault(password: password).map { ($0, [:]) }
-        }
-        guard let admitted else {
+        guard !opened.isEmpty, let admitted = admit(opened, records: records) else {
             storage.failedAttempts.save(storage.failedAttempts.load().adding(failureAtUptime: uptime()))
             refreshLockout()
             return false
         }
-        storage.deleteLegacyPasswordHash()
         clearFailedAttempts()
         open(with: admitted.key, alsoReading: admitted.extras, refreshingBiometricCopy: true)
         return true
@@ -311,18 +306,6 @@ final class Vault: ObservableObject {
         }
         let extras = opened.filter { $0.key != key.id && !replaced.contains($0.key) && !named.contains($0.key) }
         return (key, extras)
-    }
-
-    /// A vault from before encryption has no key yet, so one is made for it. Not on a device that knows
-    /// another vault: the old password hash is put back as easily as any other item.
-    private func migrateLegacyVault(password: String) async -> DataKey? {
-        guard pin == nil else {
-            foundDifferentVault = true
-            return nil
-        }
-        let passwordKey = await stretch(password, iterations)
-        guard pin == nil, storage.vaultRecords().isEmpty else { return nil }
-        return makeVault(wrappedWith: passwordKey)
     }
 
     /// The user confirms that the vault found here is theirs, for example after resetting the app on another device.
@@ -703,7 +686,7 @@ final class Vault: ObservableObject {
 
     func cards() -> [Card] {
         guard let writeKey else { return [] }
-        return storage.getAllCards(keys: readableKeys, newCardsKeyID: writeKey.id, sync: syncEnabled())
+        return storage.getAllCards(keys: readableKeys)
     }
 
     func save(_ card: Card) throws {

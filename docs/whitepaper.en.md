@@ -172,15 +172,14 @@ A device that was offline may still save entries with the old key. For 30 days, 
 
 **Integrity**
 
-9. The app still accepts cards in the unencrypted format of early versions, so that they can be migrated. Anyone who can write to the synced keychain can therefore insert or overwrite a card without a key, also after the 30 days. This does not reveal any entries, but a stored card number could be false.
-10. CardSafe does not detect that an entry was deleted or replaced by an older version of itself.
-11. The iteration count in a key record is read before anything can authenticate it. A manipulated record with an extreme value can make unlocking very slow or crash the app.
+9. CardSafe does not detect that an entry was deleted or replaced by an older version of itself.
+10. The iteration count in a key record is read before anything can authenticate it. A manipulated record with an extreme value can make unlocking very slow or crash the app.
 
 **Password and device**
 
-12. Everything rests on the app password, the Apple Account and the device passcode.
-13. A normal password change does not replace the data key. If someone may know your password, exclude the device as unknown instead.
-14. Someone with your unlocked device and its passcode can delete the vault without the app password.
+11. Everything rests on the app password, the Apple Account and the device passcode.
+12. A normal password change does not replace the data key. If someone may know your password, exclude the device as unknown instead.
+13. Someone with your unlocked device and its passcode can delete the vault without the app password.
 
 **Verification**
 

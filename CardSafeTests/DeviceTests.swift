@@ -257,7 +257,7 @@ final class DeviceTests {
 
         #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
-        #expect(storage.getAllCards(keys: [record.id: oldKey], newCardsKeyID: record.id, sync: false).isEmpty)
+        #expect(storage.getAllCards(keys: [record.id: oldKey]).isEmpty)
         #expect(storage.getAllNotes(keys: [record.id: oldKey]).isEmpty)
         #expect(storage.deviceRecords(keys: [record.id: oldKey]).isEmpty)
     }
@@ -322,18 +322,17 @@ final class DeviceTests {
         try manager.genericItems.saveItem(
             item: try JSONSerialization.data(withJSONObject: fields), key: "vaultKey." + keyID.uuidString, synchronize: false)
         try storage.save(card: Card.visa, sync: false, keyID: keyID, key: key)
-        try manager.genericItems.saveItem(item: try JSONEncoder().encode(Card.mastercard), key: Card.mastercard.id, synchronize: false)
 
         let phone = makeVault("Phone")
         #expect(phone.state == .locked)
         #expect(await phone.unlock(password: "secret-12"))
-        #expect(Set(phone.cards()) == [Card.visa, Card.mastercard])
+        #expect(phone.cards() == [Card.visa])
         #expect(phone.devices().map(\.name) == ["Phone"])
 
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         phone.lock()
         #expect(await phone.unlock(password: "secret-34"))
-        #expect(Set(phone.cards()) == [Card.visa, Card.mastercard])
+        #expect(phone.cards() == [Card.visa])
         #expect(storage.vaultRecords().count == 1)
         #expect(storage.vaultRecords().map(\.id).contains(keyID) == false)
     }
