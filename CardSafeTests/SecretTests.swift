@@ -56,7 +56,7 @@ final class SecretTests {
     /// A tablet that received the vault through iCloud and was shown the phone's code.
     private func makeJoinedTablet(code: String) async -> Vault {
         let tablet = makeVault("Tablet", secrets: tabletSecrets)
-        #expect(tablet.enterSecret(code: code) == .accepted)
+        #expect(tablet.enterSecret(code: code) == nil)
         #expect(await tablet.unlock(password: "secret-12"))
         return tablet
     }
@@ -78,7 +78,7 @@ final class SecretTests {
         #expect(tablet.cards().isEmpty)
         #expect(tablet.lockedOutUntil == nil, "No password was tried on anything, so none counts as wrong")
 
-        #expect(tablet.enterSecret(code: code) == .accepted)
+        #expect(tablet.enterSecret(code: code) == nil)
         #expect(tablet.missingSecret == nil)
         #expect(await tablet.unlock(password: "wrong-one") == false)
         #expect(await tablet.unlock(password: "secret-12"))
@@ -277,7 +277,7 @@ final class SecretTests {
         #expect(tablet.foundDifferentVault == false)
         #expect(tablet.enterSecret(code: oldCode) == .ofAnotherVault)
 
-        #expect(tablet.enterSecret(code: newCode) == .accepted)
+        #expect(tablet.enterSecret(code: newCode) == nil)
         #expect(tablet.missingSecret == nil)
         #expect(await tablet.unlock(password: "secret-12") == false)
         #expect(tablet.foundDifferentVault)

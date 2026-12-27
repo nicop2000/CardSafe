@@ -35,8 +35,8 @@ final class Vault: ObservableObject {
         case ofAnotherVault
     }
 
-    enum SecretEntry: Equatable {
-        case accepted
+    /// Why a code was not taken for the vault's secret.
+    enum SecretRejection: Equatable {
         /// Not a code, or one with a wrong character.
         case unreadable
         /// A code, but none of the key records here was wrapped with its secret.
@@ -499,7 +499,8 @@ final class Vault: ObservableObject {
     /// key record here was wrapped with it. A record states that itself and anyone who reaches the keychain
     /// can write one, but a secret taken on their word still opens nothing without the password, and what
     /// the password then opens is held against the pin like any other vault.
-    func enterSecret(code: String) -> SecretEntry {
+    /// Nil when the secret was taken.
+    func enterSecret(code: String) -> SecretRejection? {
         guard let secret = VaultSecret(code: code) else { return .unreadable }
         guard storage.vaultRecords().contains(where: { $0.secretID == secret.id }) else { return .ofAnotherVault }
         do {
@@ -509,7 +510,7 @@ final class Vault: ObservableObject {
             return .notStored
         }
         refreshMissingSecret()
-        return .accepted
+        return nil
     }
 
     /// The secret, to be shown so that another device or a sheet of paper can take it. Only an open vault gives it out.

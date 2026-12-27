@@ -49,15 +49,23 @@ private struct WelcomeView: View {
 
 struct VaultFoundView: View {
     let onContinue: () -> Void
+    @EnvironmentObject private var vault: Vault
     @State private var hasArrived = false
 
     var body: some View {
         GuardianPage(spacing: 24) {
             GuardianSpeech(mood: .happy, size: 150, line: "Gefunden! Deine Daten sind da.")
-            PageTitle(
-                title: "Nur noch dein Passwort",
-                message: "Es ist dasselbe wie auf deinem anderen Gerät. Ein neues brauchst du nicht."
-            )
+            if vault.missingSecret == nil {
+                PageTitle(
+                    title: "Nur noch dein Passwort",
+                    message: "Es ist dasselbe wie auf deinem anderen Gerät. Ein neues brauchst du nicht."
+                )
+            } else {
+                PageTitle(
+                    title: "Noch zwei Dinge",
+                    message: "Zuerst der Tresorschlüssel von deinem anderen Gerät oder von deinem Wiederherstellungsbogen, dann dein Passwort. Es ist dasselbe wie auf deinem anderen Gerät."
+                )
+            }
             MainActionButton(title: "Weiter", action: onContinue)
                 .accessibilityIdentifier("setup.foundContinue")
         }
@@ -66,14 +74,25 @@ struct VaultFoundView: View {
     }
 }
 
-/// The closing page: the vault is open, the entries come next.
+/// The closing pages: the vault is open, the entries come next. The device gets its name first,
+/// then the recovery sheet is offered.
 struct SetupFinishedView: View {
     let onFinish: () -> Void
     @EnvironmentObject private var vault: Vault
     @State private var name = ""
     @State private var suggestedName = ""
+    @State private var offersRecoverySheet = false
 
     var body: some View {
+        if offersRecoverySheet {
+            RecoverySheetOffer(onFinish: onFinish)
+                .transition(.opacity)
+        } else {
+            devicePage
+        }
+    }
+
+    private var devicePage: some View {
         GuardianPage(alignment: .top) {
             GuardianSpeech(mood: .happy, size: 110, line: "Geschafft! Ab jetzt passe ich hier auf.")
             VStack(alignment: .leading, spacing: 10) {
@@ -106,7 +125,7 @@ struct SetupFinishedView: View {
                     .accessibilityIdentifier("setup.sync")
             }
             .panel()
-            MainActionButton(title: "Los geht’s", action: finish)
+            MainActionButton(title: "Weiter", action: finish)
                 .accessibilityIdentifier("setup.finish")
         }
         .onAppear {
@@ -119,7 +138,55 @@ struct SetupFinishedView: View {
         if name != suggestedName {
             vault.renameThisDevice(name)
         }
-        onFinish()
+        withAnimation(.smooth(duration: 0.35)) {
+            offersRecoverySheet = true
+        }
+    }
+}
+
+/// The last page of the setup. Whoever skips it is told what the sheet would have been for.
+private struct RecoverySheetOffer: View {
+    let onFinish: () -> Void
+    @EnvironmentObject private var vault: Vault
+    @State private var shown: VaultSecret?
+    @State private var hasSeenSheet = false
+
+    var body: some View {
+        GuardianPage(spacing: 20) {
+            GuardianSpeech(mood: .watching, size: 110, line: "Eins noch: dein Tresorschlüssel.")
+            PageTitle(
+                title: "Wiederherstellungsbogen",
+                message: "Ein neues Gerät braucht neben deinem Passwort den Tresorschlüssel. Er liegt nur auf deinen Geräten und nie in iCloud. Der Bogen hält ihn fest, falls du einmal kein Gerät mehr hast."
+            )
+            if hasSeenSheet {
+                MainActionButton(title: "Los geht’s", action: onFinish)
+                    .accessibilityIdentifier("setup.recovery.done")
+                Button("Bogen noch einmal anzeigen", action: show)
+                    .font(.footnote.weight(.medium))
+                    .tint(.accentInk)
+            } else {
+                MainActionButton(title: "Bogen anzeigen", systemImage: "doc.text.magnifyingglass", action: show)
+                    .accessibilityIdentifier("setup.recovery.show")
+                Label("Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen.", systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Später in den Einstellungen", action: onFinish)
+                    .font(.footnote.weight(.medium))
+                    .tint(.accentInk)
+                    .accessibilityIdentifier("setup.recovery.skip")
+            }
+        }
+        .sheet(item: $shown) { secret in
+            RecoverySheetView(secret: secret)
+        }
+    }
+
+    private func show() {
+        Task {
+            shown = await vault.secretAfterConfirmation()
+            hasSeenSheet = hasSeenSheet || shown != nil
+        }
     }
 }
 

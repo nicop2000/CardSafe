@@ -86,7 +86,7 @@ final class CardSafeUITests: XCTestCase {
         let app = launch(reset: true)
         createPassword(in: app)
         replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
-        app.buttons["setup.finish"].tap()
+        finishSetup(in: app)
 
         app.buttons["list.settings"].tap()
         XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
@@ -626,6 +626,70 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(app.textFields["note.title"].waitForExistence(timeout: 5))
     }
 
+    // MARK: - The vault's secret
+
+    @MainActor
+    func testDeviceWithoutTheSecretAsksForItsCodeBeforeThePassword() {
+        let app = launch(reset: true, arguments: ["--device-has-no-passcode"])
+        createPassword(in: app)
+        app.buttons["setup.finish"].tap()
+        XCTAssertTrue(app.buttons["setup.recovery.show"].waitForExistence(timeout: 5))
+        app.buttons["setup.recovery.show"].tap()
+        confirmWithAppPassword(in: app)
+        let shown = app.staticTexts["secret.code"]
+        XCTAssertTrue(shown.waitForExistence(timeout: 5))
+        let code = shown.label.replacingOccurrences(of: "\n", with: "-")
+        XCTAssertTrue(app.buttons["recovery.share"].exists)
+        app.buttons["recovery.close"].tap()
+        app.buttons["setup.recovery.done"].tap()
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        addCard(number: "4242424242424242", in: app)
+        app.terminate()
+
+        let newDevice = launch(reset: false, arguments: ["--device-lacks-secret"])
+        XCTAssertTrue(newDevice.staticTexts["lock.secretHint"].waitForExistence(timeout: 5))
+        XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
+        let field = newDevice.descendants(matching: .any).matching(identifier: "lock.secret.code").firstMatch
+        type(String(code.dropLast(4)) + "0000", into: field)
+        newDevice.buttons["lock.secret.submit"].tap()
+        XCTAssertTrue(newDevice.staticTexts["lock.secret.error"].waitForExistence(timeout: 5))
+        XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
+
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: code.count) + code)
+        newDevice.buttons["lock.secret.submit"].tap()
+        XCTAssertTrue(newDevice.secureTextFields["lock.password"].waitForExistence(timeout: 5))
+        unlock(newDevice)
+        XCTAssertTrue(cardRow(endingIn: "4242", in: newDevice).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSecretIsShownInGuideAndSettingsOnlyAfterConfirmation() {
+        let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
+        app.buttons["list.settings"].tap()
+        app.buttons["settings.recoverySheet"].tap()
+        XCTAssertTrue(app.alerts.buttons["Abbrechen"].waitForExistence(timeout: 5))
+        app.alerts.buttons["Abbrechen"].tap()
+        XCTAssertFalse(app.staticTexts["secret.code"].exists)
+
+        app.buttons["settings.recoverySheet"].tap()
+        confirmWithAppPassword(in: app)
+        XCTAssertTrue(app.staticTexts["secret.code"].waitForExistence(timeout: 5))
+        let code = app.staticTexts["secret.code"].label
+        XCTAssertTrue(code.hasPrefix("CSK1-"))
+        app.buttons["recovery.close"].tap()
+
+        app.buttons["devices.add"].tap()
+        let show = app.buttons["guide.showSecret"]
+        for _ in 0..<4 where !show.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertFalse(app.staticTexts["secret.code"].exists)
+        show.tap()
+        confirmWithAppPassword(in: app)
+        XCTAssertTrue(app.staticTexts["secret.code"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["secret.code"].label, code)
+    }
+
     @MainActor
     func testEditAndDeleteNote() {
         let app = launchUnlocked()
@@ -710,7 +774,23 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     private func setUpPassword(in app: XCUIApplication) {
         createPassword(in: app)
+        finishSetup(in: app)
+    }
+
+    /// Leaves the closing pages of the setup without looking at the recovery sheet.
+    @MainActor
+    private func finishSetup(in app: XCUIApplication) {
         app.buttons["setup.finish"].tap()
+        XCTAssertTrue(app.buttons["setup.recovery.skip"].waitForExistence(timeout: 5))
+        app.buttons["setup.recovery.skip"].tap()
+    }
+
+    @MainActor
+    private func confirmWithAppPassword(in app: XCUIApplication) {
+        let field = app.alerts.secureTextFields["confirm.password"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText(password)
+        app.alerts.buttons["OK"].tap()
     }
 
     @MainActor

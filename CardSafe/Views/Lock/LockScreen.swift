@@ -31,24 +31,10 @@ struct LockScreen: View {
                 PageTitle(title: title)
                 hint
             }
-            VStack(spacing: 12) {
-                SecureField("Passwort eingeben", text: $password)
-                    .textContentType(.password)
-                    .submitLabel(.go)
-                    .focused($passwordFocused)
-                    .disabled(vault.lockedOutUntil != nil)
-                    .onSubmit(unlock)
-                    .privacySensitive()
-                    .inputField()
-                    .accessibilityIdentifier("lock.password")
-                // Keeps its place while there is nothing to say, so the button does not move under the finger.
-                ZStack {
-                    Text(verbatim: " ").font(.footnote).accessibilityHidden(true)
-                    feedback
-                }
-                MainActionButton(title: "Entsperren", systemImage: "lock.open.fill", isBusy: attempt == .checking, action: unlock)
-                    .disabled(password.isEmpty || vault.lockedOutUntil != nil)
-                    .accessibilityIdentifier("lock.unlock")
+            if vault.missingSecret != nil {
+                SecretEntryView()
+            } else {
+                passwordEntry
             }
             if vault.canUnlockWithBiometrics {
                 Button(action: authenticate) {
@@ -95,16 +81,51 @@ struct LockScreen: View {
         .onAppear {
             passwordFocused = !vault.canUnlockWithBiometrics && vault.state != .excluded
         }
+        .onChange(of: vault.missingSecret) { _, missing in
+            passwordFocused = missing == nil
+        }
+    }
+
+    private var passwordEntry: some View {
+        VStack(spacing: 12) {
+            SecureField("Passwort eingeben", text: $password)
+                .textContentType(.password)
+                .submitLabel(.go)
+                .focused($passwordFocused)
+                .disabled(vault.lockedOutUntil != nil)
+                .onSubmit(unlock)
+                .privacySensitive()
+                .inputField()
+                .accessibilityIdentifier("lock.password")
+            // Keeps its place while there is nothing to say, so the button does not move under the finger.
+            ZStack {
+                Text(verbatim: " ").font(.footnote).accessibilityHidden(true)
+                feedback
+            }
+            MainActionButton(title: "Entsperren", systemImage: "lock.open.fill", isBusy: attempt == .checking, action: unlock)
+                .disabled(password.isEmpty || vault.lockedOutUntil != nil)
+                .accessibilityIdentifier("lock.unlock")
+        }
     }
 
     private var title: LocalizedStringKey {
         if vault.state == .unlocked { return "Entsperrt" }
-        return reason == .excluded ? "Dieses Gerät wurde ausgeschlossen" : "Gesperrt"
+        return switch reason {
+            case .secretMissing, .secretOfAnotherVault: "Tresorschlüssel fehlt"
+            case .excluded: "Dieses Gerät wurde ausgeschlossen"
+            default: "Gesperrt"
+        }
     }
 
     @ViewBuilder
     private var hint: some View {
         switch reason {
+            case .secretMissing:
+                hintText("Dieses Gerät kennt den Tresorschlüssel deines CardSafe noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein.")
+                    .accessibilityIdentifier("lock.secretHint")
+            case .secretOfAnotherVault:
+                hintText("Hier liegt ein anderes CardSafe als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein.")
+                    .accessibilityIdentifier("lock.secretOfAnotherVaultHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:
