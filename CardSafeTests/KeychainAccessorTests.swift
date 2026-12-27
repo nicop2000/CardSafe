@@ -13,7 +13,8 @@ final class KeychainAccessorTests {
 
     init() {
         try? manager.wipeKeychain()
-        accessor = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeychainAccessorTests.biometric"))
+        accessor = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeychainAccessorTests.biometric"),
+                                   deviceKey: DeviceKeyStore(service: "KeychainAccessorTests.deviceKey"))
     }
 
     deinit {
@@ -80,7 +81,7 @@ final class KeychainAccessorTests {
 
     @Test("Device records and revocations are not listed as cards or notes")
     func devicesAreNotCards() throws {
-        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, publicKey: Data(), addedAt: .distantPast, lastSeenAt: .distantPast)
         try accessor.save(device: device, sync: false, keyID: keyID, key: key)
         try accessor.revoke(deviceID: UUID(), at: .distantPast, sync: false)
 
@@ -92,7 +93,7 @@ final class KeychainAccessorTests {
 
     @Test("A device record moved to another device's slot is rejected")
     func swappedDeviceRecordIsRejected() throws {
-        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, publicKey: Data(), addedAt: .distantPast, lastSeenAt: .distantPast)
         try accessor.save(device: device, sync: false, keyID: keyID, key: key)
         let stored: Data = try manager.genericItems.fetchItem(key: VaultItemKind.device.key(for: device.id))
         try manager.genericItems.saveItem(item: stored, key: VaultItemKind.device.key(for: UUID()), synchronize: false)

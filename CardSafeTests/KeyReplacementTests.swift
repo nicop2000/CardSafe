@@ -56,16 +56,21 @@ private final class ObservedStorage: KeychainAccessor {
     }
 }
 
-/// Whoever holds an excluded device. They have the password and the data key from before the replacement,
-/// they read, copy, write and delete every keychain item whenever they like, before the exclusion as well
-/// as after it, and they work out whatever follows from all of that.
+/// Whoever holds an excluded device. They have the password, the data key and the secret from before the
+/// replacement, they read, copy, write and delete every keychain item whenever they like, before the exclusion
+/// as well as after it, and they work out whatever follows from all of that.
+/// The devices in these tests share one place for their secrets, so a device that stayed behind has the new
+/// secret as if its envelope had reached it. `SecretRotationTests` gives every device its own.
 private final class Holder {
     typealias Copy = [String: Data]
 
     let manager: KeychainManager
     let password: String
-    /// The device they hold was shown the vault's secret like every other.
-    let secret: VaultSecret
+    /// The device they hold was shown the vault's secret like every other. The new one never reaches it,
+    /// but what keeps the devices to the new key must not rest on that: a test may hand it to them.
+    var secret: VaultSecret
+    /// A secret of their own, for records that are to make a device ask its envelope.
+    let ownSecret = VaultSecret()
     let keyID: UUID
     let key: SymmetricKey
     /// The keys they made themselves.
@@ -153,13 +158,27 @@ private final class Holder {
 
     /// A vault of their own under the password they know, made out to have taken over from the given keys.
     func plantVault(
-        id: UUID = UUID(), key: SymmetricKey = SymmetricKey(size: .bits256),
+        id: UUID = UUID(), key: SymmetricKey = SymmetricKey(size: .bits256), underTheirOwnSecret: Bool = false,
         replacing replaced: [UUID], handovers: (UUID, SymmetricKey) throws -> [Handover]) throws -> (id: UUID, key: SymmetricKey) {
         let stored = records.flatMap { $0.handovers ?? [] }
         ownKeys[id] = key
         try write(try VaultCrypto.makeRecord(
-            id: id, password: password, secret: secret, dataKey: key, iterations: 10, replaces: replaced, handovers: stored + (try handovers(id, key))))
+            id: id, password: password, secret: underTheirOwnSecret ? ownSecret : secret, dataKey: key, iterations: 10,
+            replaces: replaced, handovers: stored + (try handovers(id, key))))
         return (id, key)
+    }
+
+    /// Their own secret, sealed to a device as if it were the one the record under `keyID` was wrapped with.
+    /// Sealing takes nothing but the device's public key, which stood in a record they could read.
+    func plantEnvelope(for device: DeviceRecord, keyID: UUID) throws {
+        let envelope = try DeviceKey.seal(ownSecret, for: device.id, publicKey: device.publicKey, keyID: keyID)
+        try put(["envelope." + device.id.uuidString: try JSONEncoder().encode(envelope)])
+    }
+
+    func deleteEnvelopes() throws {
+        for itemKey in manager.genericItems.allKeys() where itemKey.hasPrefix("envelope.") {
+            try manager.genericItems.deleteItem(key: itemKey)
+        }
     }
 
     /// One more record under the password they know, holding a key of their own. Before the exclusion
@@ -199,28 +218,36 @@ final class KeyReplacementTests {
     private let day: TimeInterval = 24 * 3600
     /// For a device that set up a vault of its own and so holds another secret than the rest.
     private let tabletSecrets = VaultSecretStore(service: "KeyReplacementTests.secret.tablet")
+    private let tabletKeys = DeviceKeyStore(service: "KeyReplacementTests.deviceKey.tablet")
 
     init() {
         try? manager.wipeKeychain()
         storage = ObservedStorage(
             keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeyReplacementTests.biometric"),
             failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"),
-            secret: VaultSecretStore(service: "KeyReplacementTests.secret"))
+            secret: VaultSecretStore(service: "KeyReplacementTests.secret"),
+            deviceKey: DeviceKeyStore(service: "KeyReplacementTests.deviceKey"))
         storage.failedAttempts.reset()
         storage.secret.delete()
+        storage.deviceKey.delete()
         tabletSecrets.delete()
+        tabletKeys.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
         storage.secret.delete()
+        storage.deviceKey.delete()
         tabletSecrets.delete()
+        tabletKeys.delete()
     }
 
     /// The secret of the vault the devices in a test share.
     private var secret: VaultSecret {
-        storage.secret.load()!
+        let stored = storage.secret.all()
+        let named = storage.vaultRecords().map(\.secretID)
+        return stored.first { named.contains($0.id) } ?? stored.first!
     }
 
     private func makeDefaults() -> UserDefaults {
@@ -523,6 +550,7 @@ final class KeyReplacementTests {
 
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         let newID = try #require(storage.vaultRecords().first?.id)
+        holder.secret = secret
         // The tablet learns of it while open and never hears the new password, the Mac opens the new vault once.
         tablet.checkAccess()
         #expect(tablet.passwordChangedElsewhere)
@@ -574,6 +602,7 @@ final class KeyReplacementTests {
         let before = holder.copyOfEverything()
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
 
+        holder.secret = secret
         if oldRecordIsPutBack {
             try holder.put(before.filter { $0.key.hasPrefix("vaultKey.") })
         }
@@ -870,7 +899,7 @@ final class KeyReplacementTests {
         try manager.wipeKeychain()
         let tabletStorage = KeychainAccessor(
             keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeyReplacementTests.biometric"),
-            failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"), secret: tabletSecrets)
+            failedAttempts: FailedAttemptStore(service: "KeyReplacementTests.attempts"), secret: tabletSecrets, deviceKey: tabletKeys)
         let tablet = makeVault("Tablet", storage: tabletStorage)
         #expect(await tablet.createPassword("secret-12"))
         try tablet.save(Card.amex)
@@ -944,6 +973,7 @@ final class KeyReplacementTests {
         let holder = holder(oldID, oldKey)
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         let newID = try #require(storage.vaultRecords().first?.id)
+        holder.secret = secret
         phone.lock()
         let genuine = holder.copyOfEverything()
         let planted = try holder.plantVault(id: newID, replacing: []) { id, key in
@@ -996,6 +1026,8 @@ final class KeyReplacementTests {
         case deletesTheNewRecord
         case removesTheHandovers
         case putsBackEverythingFromAfter
+        case swapsTheNewRecordAndPlantsAnEnvelope
+        case deletesTheEnvelopes
     }
 
     static let holderScripts: [[HolderMove]] = [
@@ -1006,19 +1038,26 @@ final class KeyReplacementTests {
         [.removesTheHandovers, .putsBackTheOldRecord, .swapsTheNewRecord],
         [.deletesTheNewRecord, .putsBackEverythingFromAfter, .plantsASuccessor],
         [.putsBackEverythingFromBefore, .deletesTheNewRecord, .plantsASuccessor],
+        [.swapsTheNewRecordAndPlantsAnEnvelope, .deletesTheEnvelopes, .putsBackTheOldRecord],
+        [.deletesTheEnvelopes, .plantsASuccessor, .swapsTheNewRecordAndPlantsAnEnvelope, .removesTheHandovers],
         HolderMove.allCases,
     ]
 
-    @Test("Whatever the holder does, nothing a device on the new key saves can be read with a key they have", arguments: holderScripts)
-    func nothingSavedIsReadableByTheHolder(script: [HolderMove]) async throws {
+    @Test("Whatever the holder does, nothing a device on the new key saves can be read with a key they have",
+          arguments: holderScripts, [false, true])
+    func nothingSavedIsReadableByTheHolder(script: [HolderMove], holderLearnsTheNewSecret: Bool) async throws {
         let (phone, oldID, oldKey) = try await makePhone()
         let holder = holder(oldID, oldKey)
         let macDefaults = makeDefaults()
         let mac = await joined("Mac", defaults: macDefaults)
+        let macRecord = try #require(phone.devices().first { $0.id == mac.thisDeviceID })
         mac.lock()
         let before = holder.copyOfEverything()
         #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
         let newID = try #require(storage.vaultRecords().first?.id)
+        if holderLearnsTheNewSecret {
+            holder.secret = secret
+        }
         #expect(await makeVault("Mac", defaults: macDefaults).unlock(password: "secret-34"))
         let after = holder.copyOfEverything()
         var saved = 0
@@ -1052,6 +1091,11 @@ final class KeyReplacementTests {
                     try holder.removeHandovers()
                 case .putsBackEverythingFromAfter:
                     try holder.replaceEverything(with: after)
+                case .swapsTheNewRecordAndPlantsAnEnvelope:
+                    _ = try holder.plantVault(id: newID, underTheirOwnSecret: true, replacing: [oldID]) { _, _ in [] }
+                    try holder.plantEnvelope(for: macRecord, keyID: newID)
+                case .deletesTheEnvelopes:
+                    try holder.deleteEnvelopes()
             }
             phone.checkAccess()
             probe(phone)

@@ -30,6 +30,25 @@ struct AppStageTests {
         }
     }
 
+    @Test("A required recovery sheet stands in front of the entries wherever the user had got to", arguments: [AppStage.open, .lockScreen])
+    func requiredSheet(stage: AppStage) {
+        #expect(AppScreen(state: .unlocked, stage: stage, sheet: .required) == .recoverySheet)
+        for state in [Vault.State.locked, .excluded] {
+            #expect(AppScreen(state: state, stage: stage, sheet: .required) == .lock)
+        }
+    }
+
+    @Test("The setup ends in the required sheet by its own closing pages")
+    func requiredSheetDuringSetup() {
+        #expect(AppScreen(state: .unlocked, stage: .setup(.newPassword), sheet: .required) == .setupFinished)
+    }
+
+    @Test("A sheet that is merely missing or outdated leaves the entries reachable",
+          arguments: [Vault.RecoverySheetStanding.missing, .outdated, .kept])
+    func sheetThatIsNotRequired(sheet: Vault.RecoverySheetStanding) {
+        #expect(AppScreen(state: .unlocked, stage: .open, sheet: sheet) == .content)
+    }
+
     @Test("Deleting everything starts over")
     func wipe() {
         #expect(AppStage.open.following(from: .unlocked, to: .setupRequired) == .setup(.welcome))

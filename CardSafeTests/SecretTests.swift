@@ -12,6 +12,8 @@ final class SecretTests {
     private let manager = KeychainManager(serviceName: "SecretTests", accessGroup: nil)
     private let phoneSecrets = VaultSecretStore(service: "SecretTests.secret.phone")
     private let tabletSecrets = VaultSecretStore(service: "SecretTests.secret.tablet")
+    private let phoneKeys = DeviceKeyStore(service: "SecretTests.deviceKey.phone")
+    private let tabletKeys = DeviceKeyStore(service: "SecretTests.deviceKey.tablet")
     private let attempts = FailedAttemptStore(service: "SecretTests.attempts")
     /// What BIP-39 publishes for 32 zero bytes.
     private let zeroPhrase = Array(repeating: "abandon", count: 23).joined(separator: " ") + " art"
@@ -21,6 +23,8 @@ final class SecretTests {
         try? manager.wipeKeychain()
         phoneSecrets.delete()
         tabletSecrets.delete()
+        phoneKeys.delete()
+        tabletKeys.delete()
         attempts.reset()
     }
 
@@ -28,15 +32,19 @@ final class SecretTests {
         try? manager.wipeKeychain()
         phoneSecrets.delete()
         tabletSecrets.delete()
+        phoneKeys.delete()
+        tabletKeys.delete()
         attempts.reset()
     }
 
-    private func makeVault(_ name: String, secrets: VaultSecretStore, defaults: UserDefaults? = nil) -> Vault {
+    private func makeVault(
+        _ name: String, secrets: VaultSecretStore, defaults: UserDefaults? = nil, biometricKey: DataKey? = nil) -> Vault {
         let storage = KeychainAccessor(
             keychainManager: manager, biometricKeys: BiometricKeyStore(service: "SecretTests.biometric"),
-            failedAttempts: attempts, secret: secrets)
+            failedAttempts: attempts, secret: secrets, deviceKey: secrets === phoneSecrets ? phoneKeys : tabletKeys)
         return Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults ?? makeDefaults(),
                      device: { DeviceDescription(name: name, kind: .phone) },
+                     promptForBiometricKey: { _, _ in biometricKey },
                      recoveryPositions: { [askedPositions] in askedPositions })
     }
 
@@ -307,6 +315,59 @@ final class SecretTests {
         #expect(phone.recoverySheetIsKept == false)
     }
 
+    @Test("A check that does not ask for three different words of the sheet confirms nothing",
+          arguments: [[], [1, 1, 1], [1, 2], [0, 1, 2], [1, 2, 25], [1, 2, 3, 4]] as [[Int]])
+    func malformedCheckIsRefused(positions: [Int]) async throws {
+        let (phone, phrase) = try await makePhone()
+        let words = phrase.split(separator: " ").map(String.init)
+        let answers = positions.map { words.indices.contains($0 - 1) ? words[$0 - 1] : "" }
+
+        #expect(phone.confirmRecoverySheet(RecoveryCheck(positions: positions), answers: answers) == false)
+        #expect(phone.recoverySheet == .required)
+    }
+
+    @Test("A device that was given the words takes the sheet as kept, the device that made the vault does not")
+    func enteringTheWordsKeepsTheSheet() async throws {
+        let (phone, phrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
+
+        #expect(tablet.recoverySheet == .kept)
+        #expect(phone.recoverySheet == .required)
+        phone.lock()
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(phone.recoverySheet == .required, "What the tablet takes for granted says nothing to the device that has to make the sheet")
+    }
+
+    @Test("A sheet that is required stays required however the vault is opened, until the check is passed")
+    func requiredSheetSurvivesRelaunch() async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        #expect(phone.recoverySheet == .required)
+        let record = try #require(KeychainAccessor(keychainManager: manager).vaultRecords().first)
+        let secret = try #require(phone.secretToShow)
+        let key = try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret))
+        let keyID = record.id
+
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.recoverySheet == .required)
+        relaunched.lock()
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.recoverySheet == .required)
+
+        let withFaceID = makeVault("Phone", secrets: phoneSecrets, defaults: defaults, biometricKey: DataKey(id: keyID, key: key))
+        #expect(await withFaceID.unlockWithBiometrics(reason: ""))
+        #expect(withFaceID.recoverySheet == .required)
+
+        let words = try #require(withFaceID.secretToShow).words
+        #expect(withFaceID.confirmRecoverySheet(withFaceID.makeRecoveryCheck(), answers: askedPositions.map { words[$0 - 1] }))
+        #expect(withFaceID.recoverySheet == .kept)
+        let afterwards = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await afterwards.unlock(password: "secret-12"))
+        #expect(afterwards.recoverySheet == .kept)
+    }
+
     @Test("Three different words of the 24 are asked for, in the order of the sheet")
     func askedPositionsAreDistinct() {
         for _ in 0..<50 {
@@ -334,21 +395,18 @@ final class SecretTests {
         #expect(tablet.cards() == [Card.visa])
     }
 
-    @Test("After the key was replaced a device that has the secret opens with the new password and is not asked for the secret again")
-    func keyReplacementReachesSecondDevice() async throws {
+    @Test("Neither a password change nor taking a device of one's own off the list replaces the secret")
+    func secretStaysWithoutAnUnknownDevice() async throws {
         let (phone, phrase) = try await makePhone()
         let tablet = await makeJoinedTablet(phrase: phrase)
 
-        #expect(await phone.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
-        try phone.save(Card.amex)
-        tablet.checkAccess()
+        #expect(await phone.changePassword(to: "secret-34"))
+        #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .noLongerUsed) == .excluded)
 
-        #expect(tablet.state == .locked)
-        #expect(tablet.missingSecret == nil)
-        #expect(await tablet.unlock(password: "secret-12") == false)
-        #expect(await tablet.unlock(password: "secret-34"))
-        #expect(Set(tablet.cards()) == [Card.visa, Card.amex])
         #expect(try #require(phone.secretToShow).phrase == phrase)
+        tablet.checkAccess()
+        #expect(tablet.missingSecret == nil)
+        #expect(await tablet.unlock(password: "secret-34"))
     }
 
     @Test("The second device can change the password and replace the key as well")
@@ -360,11 +418,88 @@ final class SecretTests {
         #expect(await tablet.exclude(deviceID: UUID(), .unknown(newPassword: "secret-56")) == .excluded)
         phone.checkAccess()
 
+        // The tablet found the phone in the vault when it joined, so it sent the phone the new secret.
         #expect(phone.state == .locked)
+        #expect(phone.missingSecret == nil)
         #expect(await phone.unlock(password: "secret-56"))
         #expect(phone.cards() == [Card.visa])
     }
 
+    // MARK: - More than one secret
+
+    @Test("Setting up anew while the vault was out of reach does not cost the device the secret of that vault")
+    func setupAfterTheItemsVanished() async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        try phone.save(Card.visa)
+        var vanished: [String: Data] = [:]
+        for itemKey in manager.genericItems.allKeys() {
+            vanished[itemKey] = try manager.genericItems.fetchItem(key: itemKey)
+            try manager.genericItems.deleteItem(key: itemKey)
+        }
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(relaunched.state == .setupRequired)
+        #expect(await relaunched.createPassword("secret-12"))
+        try relaunched.save(Card.amex)
+        relaunched.lock()
+
+        // The first vault comes back, next to the one that was set up in the meantime.
+        for (itemKey, data) in vanished where !itemKey.hasPrefix("device.") {
+            try manager.genericItems.saveItem(item: data, key: itemKey, synchronize: false)
+        }
+
+        #expect(phoneSecrets.all().count == 2)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(Set(relaunched.cards()) == [Card.visa, Card.amex])
+    }
+
+    @Test("Entering the words of another vault does not cost the device the secret of the first")
+    func wordsOfAnotherVaultKeepTheFirstSecret() async throws {
+        let (phone, oldPhrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: oldPhrase)
+        tablet.lock()
+        var first: [String: Data] = [:]
+        for itemKey in manager.genericItems.allKeys() {
+            first[itemKey] = try manager.genericItems.fetchItem(key: itemKey)
+        }
+        phone.wipe()
+        #expect(await phone.createPassword("secret-34"))
+        let newPhrase = try #require(phone.secretToShow).phrase
+        tablet.checkAccess()
+        #expect(tablet.enterSecret(phrase: newPhrase) == nil)
+        #expect(await tablet.unlock(password: "secret-34") == false)
+        #expect(tablet.foundDifferentVault)
+
+        try manager.wipeKeychain()
+        for (itemKey, data) in first {
+            try manager.genericItems.saveItem(item: data, key: itemKey, synchronize: false)
+        }
+        tablet.checkAccess()
+
+        #expect(tablet.missingSecret == nil)
+        #expect(await tablet.unlock(password: "secret-12"))
+        #expect(tablet.cards() == [Card.visa])
+    }
+
+    @Test("A vault with another secret that arrives while the password is asked for leads to the secret being asked for, not to a wrong password")
+    func otherVaultArrivesAtThePasswordField() async throws {
+        let (phone, phrase) = try await makePhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
+        tablet.lock()
+        #expect(tablet.missingSecret == nil)
+        phone.wipe()
+        #expect(await phone.createPassword("secret-12"))
+
+        for _ in 0...FailedAttempts.freeAttempts {
+            #expect(await tablet.unlock(password: "secret-12") == false)
+        }
+
+        #expect(tablet.missingSecret == .ofAnotherVault)
+        #expect(tablet.lockedOutUntil == nil, "No password was tried on anything, so none counts as wrong")
+    }
+
+    // MARK: - Reset
     // MARK: - Reset
 
     @Test("Resetting removes the secret, and the next vault gets a new one")
@@ -373,7 +508,7 @@ final class SecretTests {
 
         phone.wipe()
 
-        #expect(phoneSecrets.load() == nil)
+        #expect(phoneSecrets.all().isEmpty)
         #expect(phone.state == .setupRequired)
         #expect(await phone.createPassword("secret-12"))
         #expect(try #require(phone.secretToShow).phrase != phrase)

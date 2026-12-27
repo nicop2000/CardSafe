@@ -24,11 +24,18 @@ struct CardSafeApp: App {
             storage.secret.delete()
         }
         #endif
+        #if DEBUG
+        // Lets a UI test reach the entries without copying 24 words off the screen every time.
+        let assumesRecoverySheet = ProcessInfo().arguments.contains("--recovery-sheet-kept")
+        #else
+        let assumesRecoverySheet = false
+        #endif
         let vault = Vault(
             storage: storage,
             syncEnabled: { settingsAccessor.globalSyncIndicator },
             adoptSync: { settingsAccessor.globalSyncIndicator = true },
-            biometricsEnabled: { settingsAccessor.biometricUnlockEnabled }
+            biometricsEnabled: { settingsAccessor.biometricUnlockEnabled },
+            assumesRecoverySheet: assumesRecoverySheet
         )
         #if DEBUG
         if ProcessInfo().arguments.contains("--reset") {

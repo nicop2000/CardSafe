@@ -36,7 +36,7 @@ struct HomeStatusSection: View {
                         layout {
                             Button {
                                 withAnimation {
-                                    vault.acknowledge(device.id)
+                                    vault.acknowledge(device)
                                 }
                             } label: {
                                 Text("Ja, das war ich")
@@ -80,7 +80,11 @@ struct HomeStatusSection: View {
 
 /// Stays until the recovery sheet is recorded as kept: without it, losing every device loses the entries.
 struct RecoverySheetHint: View {
+    /// A sheet was kept, but the secret it shows has been replaced.
+    let isOutdated: Bool
     let onOpen: () -> Void
+    private static let missing: LocalizedStringKey = "Dein Wiederherstellungsbogen fehlt noch. Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge."
+    private static let outdated: LocalizedStringKey = "Dein Tresorschlüssel wurde ersetzt, als ein Gerät ausgeschlossen wurde. Dein bisheriger Wiederherstellungsbogen gilt nicht mehr. Sichere den neuen: Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge."
 
     var body: some View {
         Section {
@@ -90,9 +94,10 @@ struct RecoverySheetHint: View {
                     .foregroundStyle(.orange)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Dein Wiederherstellungsbogen fehlt noch. Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge.")
+                    Text(isOutdated ? Self.outdated : Self.missing)
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(isOutdated ? "home.recoverySheet.outdated" : "home.recoverySheet.missing")
                     Button("Bogen sichern", action: onOpen)
                         .tint(.accentInk)
                         .font(.subheadline.weight(.semibold))

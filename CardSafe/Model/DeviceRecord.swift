@@ -17,6 +17,9 @@ struct DeviceRecord: Codable, Identifiable, Hashable {
     let id: UUID
     var name: String
     var kind: DeviceKind
+    /// The public half of the device's key pair, as `DeviceKey` gives it. The record is sealed with the data key
+    /// and with nothing else, so whoever holds that key can write any public key here.
+    var publicKey: Data
     let addedAt: Date
     var lastSeenAt: Date
 }

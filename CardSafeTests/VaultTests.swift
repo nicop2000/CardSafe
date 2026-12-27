@@ -14,15 +14,18 @@ final class VaultTests {
         try? manager.wipeKeychain()
         storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "VaultTests.biometric"),
                                   failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"),
-                                  secret: VaultSecretStore(service: "VaultTests.secret"))
+                                  secret: VaultSecretStore(service: "VaultTests.secret"),
+                                  deviceKey: DeviceKeyStore(service: "VaultTests.deviceKey"))
         storage.failedAttempts.reset()
         storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
         storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     private lazy var defaults = freshDefaults()
@@ -104,7 +107,7 @@ final class VaultTests {
 
         let foreignKey = SymmetricKey(size: .bits256)
         let foreign = try VaultCrypto.makeRecord(
-            password: "secret-12", secret: try #require(storage.secret.load()), dataKey: foreignKey, iterations: 10)
+            password: "secret-12", secret: try #require(storage.secret.all().first), dataKey: foreignKey, iterations: 10)
         try storage.save(record: foreign, sync: false)
         try storage.save(card: Card.amex, sync: false, keyID: foreign.id, key: foreignKey)
 

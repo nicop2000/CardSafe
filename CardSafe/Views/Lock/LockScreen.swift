@@ -112,6 +112,7 @@ struct LockScreen: View {
         if vault.state == .unlocked { return "Entsperrt" }
         return switch reason {
             case .secretMissing, .secretOfAnotherVault: "Tresorschlüssel fehlt"
+            case .secretReplaced: "Neuer Tresorschlüssel fehlt"
             case .excluded: "Dieses Gerät wurde ausgeschlossen"
             default: "Gesperrt"
         }
@@ -126,6 +127,9 @@ struct LockScreen: View {
             case .secretOfAnotherVault:
                 hintText("Hier liegt ein anderes CardSafe als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein.")
                     .accessibilityIdentifier("lock.secretOfAnotherVaultHint")
+            case .secretReplaced:
+                hintText("Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
+                    .accessibilityIdentifier("lock.secretReplacedHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:
@@ -184,6 +188,9 @@ struct LockScreen: View {
         attempt = .checking
         Task {
             if await vault.unlock(password: password) {
+                attempt = .none
+            } else if vault.missingSecret != nil {
+                // No password was tried: the secret it would be tried with is not here. The screen asks for that now.
                 attempt = .none
             } else {
                 attempt = .rejected

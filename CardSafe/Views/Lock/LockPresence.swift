@@ -5,6 +5,7 @@ enum LockReason: CaseIterable {
     /// The password is not asked for yet: the secret comes first.
     case secretMissing
     case secretOfAnotherVault
+    case secretReplaced
     case routine
     case firstUnlock
     case passwordChangedElsewhere
@@ -14,7 +15,11 @@ enum LockReason: CaseIterable {
     @MainActor
     init(vault: Vault) {
         self = if let missing = vault.missingSecret {
-            missing == .neverReceived ? .secretMissing : .secretOfAnotherVault
+            switch missing {
+                case .neverReceived: .secretMissing
+                case .ofAnotherVault: .secretOfAnotherVault
+                case .replacedElsewhere: .secretReplaced
+            }
         } else if vault.state == .excluded {
             .excluded
         } else if vault.foundDifferentVault {
@@ -69,6 +74,7 @@ enum LockMoment: Equatable {
         switch self {
             case .waiting(.secretMissing): .searching
             case .waiting(.secretOfAnotherVault): .worried
+            case .waiting(.secretReplaced): .watching
             case .waiting(.routine): .asleep
             case .waiting(.firstUnlock): .waving
             case .waiting(.passwordChangedElsewhere): .watching
@@ -86,6 +92,7 @@ enum LockMoment: Equatable {
         switch self {
             case .waiting(.secretMissing): "Mir fehlt noch dein Tresorschlüssel."
             case .waiting(.secretOfAnotherVault), .waiting(.differentVault): "Das hier kenne ich nicht."
+            case .waiting(.secretReplaced): "Es gibt einen neuen Tresorschlüssel."
             case .waiting(.routine): "Zzz … Dein Passwort weckt mich."
             case .waiting(.firstUnlock): "Hallo! Hier kennen wir uns noch nicht."
             case .waiting(.passwordChangedElsewhere): "Es gibt ein neues Passwort."

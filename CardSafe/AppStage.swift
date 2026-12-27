@@ -30,15 +30,20 @@ enum AppScreen: Equatable {
     case setup(SetupStep)
     case vaultFound
     case setupFinished
+    /// The vault is open, but it was made here and its recovery sheet is not recorded as kept.
+    case recoverySheet
     case lock
     case content
 
-    init(state: Vault.State, stage: AppStage) {
+    /// The sheet is asked about before the stage: however the vault was opened and wherever the user had got to,
+    /// a required sheet stands in front of the entries. Only the setup keeps its own closing pages, which end in it.
+    init(state: Vault.State, stage: AppStage, sheet: Vault.RecoverySheetStanding = .kept) {
         self = switch (state, stage) {
             case (.setupRequired, .setup(let step)): .setup(step)
             case (.setupRequired, _): .setup(.welcome)
             case (.locked, .setup): .vaultFound
             case (.unlocked, .setup): .setupFinished
+            case (.unlocked, _) where sheet == .required: .recoverySheet
             case (.unlocked, .open): .content
             case (.locked, _), (.excluded, _), (.unlocked, .lockScreen): .lock
         }

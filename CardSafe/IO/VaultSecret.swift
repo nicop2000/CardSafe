@@ -15,6 +15,11 @@ struct VaultSecret: Equatable, Sendable {
         bytes = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
     }
 
+    init?(bytes: Data) {
+        guard bytes.count == Self.byteCount else { return nil }
+        self.bytes = bytes
+    }
+
     /// Names the secret in a key record, where everybody can read it. It tells which secret a record
     /// was wrapped with and gives nothing of the secret away.
     var id: Data {
@@ -108,26 +113,48 @@ enum Mnemonic {
     }
 }
 
-/// Keeps the secret in the keychain of this device only. Neither iCloud nor a backup restored to another
-/// device carries it, and it stays when the app is deleted and installed again.
-struct VaultSecretStore {
-    private static let key = "secret"
+/// Keeps secrets in the keychain of this device only. Neither iCloud nor a backup restored to another
+/// device carries them, and they stay when the app is deleted and installed again.
+/// Each is kept under its id, and a key record names the one it needs. Mostly there is one. While a device
+/// replaces the secret it keeps the old and the new one, so that whichever key record is stored can still be
+/// opened, and a device that came upon a second vault keeps the secret of the first.
+class VaultSecretStore {
+    private static let prefix = "secret."
     private let keychainManager: KeychainManager
 
     init(service: String) {
         keychainManager = KeychainManager(serviceName: service, accessGroup: nil)
     }
 
-    func load() -> VaultSecret? {
-        guard let phrase: String = try? keychainManager.genericItems.fetchItem(key: Self.key, synchronize: false) else {
-            return nil
-        }
-        return VaultSecret(phrase: phrase)
+    private static func key(for secret: VaultSecret) -> String {
+        prefix + secret.id.map { String(format: "%02x", $0) }.joined()
     }
 
+    private var keys: [String] {
+        keychainManager.genericItems.allKeys().filter { $0.hasPrefix(Self.prefix) }
+    }
+
+    func all() -> [VaultSecret] {
+        keys.compactMap { key in
+            guard let phrase: String = try? keychainManager.genericItems.fetchItem(key: key, synchronize: false),
+                  let secret = VaultSecret(phrase: phrase), Self.key(for: secret) == key else {
+                return nil
+            }
+            return secret
+        }
+    }
+
+    /// Adds the secret. Those already here stay.
     func save(_ secret: VaultSecret) throws {
         try keychainManager.genericItems.saveItem(
-            item: secret.phrase, key: Self.key, accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false, updateWhenExists: true)
+            item: secret.phrase, key: Self.key(for: secret), accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false,
+            updateWhenExists: true)
+    }
+
+    /// For a secret that no key record needs any more. Any other stays, however long ago it was used:
+    /// the items it belongs to may be gone only for a while.
+    func forget(_ secret: VaultSecret) {
+        try? keychainManager.genericItems.deleteItem(key: Self.key(for: secret), synchronize: false)
     }
 
     func delete() {

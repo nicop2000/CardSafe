@@ -16,7 +16,7 @@ struct LockedModifier: ViewModifier {
         _stage = State(initialValue: AppStage(launchingInto: vault.state))
     }
 
-    private var screen: AppScreen { AppScreen(state: vault.state, stage: stage) }
+    private var screen: AppScreen { AppScreen(state: vault.state, stage: stage, sheet: vault.recoverySheet) }
 
     func body(content: Content) -> some View {
         ZStack {
@@ -30,6 +30,9 @@ struct LockedModifier: ViewModifier {
                         .transition(.opacity)
                 case .setupFinished:
                     SetupFinishedView { stage = .open }
+                        .transition(.opacity)
+                case .recoverySheet:
+                    RecoverySheetOffer { stage = .open }
                         .transition(.opacity)
                 case .lock:
                     LockScreen(wasOpened: wasOpened, authenticate: authenticate)

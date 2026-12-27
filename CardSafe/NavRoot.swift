@@ -215,7 +215,7 @@ struct NavRoot: View {
             EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
         }
         if !vault.recoverySheetIsKept, status == .allQuiet {
-            RecoverySheetHint {
+            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated) {
                 Task {
                     if let secret = await vault.secretAfterConfirmation() {
                         sheet = .recoverySheet(secret)

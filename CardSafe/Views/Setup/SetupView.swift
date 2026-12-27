@@ -74,8 +74,8 @@ struct VaultFoundView: View {
     }
 }
 
-/// The closing pages: the vault is open, the entries come next. The device gets its name first,
-/// then the recovery sheet is offered.
+/// The closing pages: the vault is open, the entries come next. The device gets its name first.
+/// A device that made the vault then has to keep the recovery sheet; one that was given the secret is done.
 struct SetupFinishedView: View {
     let onFinish: () -> Void
     @EnvironmentObject private var vault: Vault
@@ -138,15 +138,19 @@ struct SetupFinishedView: View {
         if name != suggestedName {
             vault.renameThisDevice(name)
         }
+        guard !vault.recoverySheetIsKept else {
+            onFinish()
+            return
+        }
         withAnimation(.smooth(duration: 0.35)) {
             offersRecoverySheet = true
         }
     }
 }
 
-/// The last page of the setup. It lets the user go on once the sheet is recorded as kept.
-/// Whoever skips it is told what the sheet would have been for.
-private struct RecoverySheetOffer: View {
+/// The last page of the setup, and the page a relaunch returns to as long as the sheet is not recorded as kept.
+/// There is no way past it: without the sheet, losing this device loses the entries.
+struct RecoverySheetOffer: View {
     let onFinish: () -> Void
     @EnvironmentObject private var vault: Vault
     @State private var shown: VaultSecret?
@@ -167,14 +171,10 @@ private struct RecoverySheetOffer: View {
             } else {
                 MainActionButton(title: "Bogen anzeigen", systemImage: "doc.text.magnifyingglass", action: show)
                     .accessibilityIdentifier("setup.recovery.show")
-                Label("Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen.", systemImage: "exclamationmark.triangle")
+                Label("Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast.", systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("Später in den Einstellungen", action: onFinish)
-                    .font(.footnote.weight(.medium))
-                    .tint(.accentInk)
-                    .accessibilityIdentifier("setup.recovery.skip")
             }
         }
         .sheet(item: $shown) { secret in

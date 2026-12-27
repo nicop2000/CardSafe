@@ -10,6 +10,8 @@ enum VaultItemKind: CaseIterable {
     case retiredKey
     case device
     case revocation
+    case envelope
+    case keptSheet
 
     init(key: String) {
         self = Self.allCases.first { kind in kind.prefix.map(key.hasPrefix) ?? false } ?? .card
@@ -23,31 +25,36 @@ enum VaultItemKind: CaseIterable {
             case .retiredKey: "retiredKey."
             case .device: "device."
             case .revocation: "revoked."
+            case .envelope: "envelope."
+            case .keptSheet: "sheetKept."
         }
     }
 
-    /// The keychain key of the key record, retired key, device record or revocation that belongs to `id`.
+    /// The keychain key of the key record, retired key, device record, revocation or envelope that belongs to `id`.
     func key(for id: UUID) -> String {
         (prefix ?? "") + id.uuidString
     }
 }
 
-/// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes
-/// and device records and revocations.
+/// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes,
+/// device records, revocations and the envelopes that carry a new secret to a device.
 class KeychainAccessor {
     private let keychainManager: KeychainManager
     let biometricKeys: BiometricKeyStore
     let failedAttempts: FailedAttemptStore
     let secret: VaultSecretStore
+    let deviceKey: DeviceKeyStore
 
     init(keychainManager: KeychainManager = KeychainManager(serviceName: "CardSafe", accessGroup: nil),
          biometricKeys: BiometricKeyStore = BiometricKeyStore(service: "CardSafe.biometric"),
          failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts"),
-         secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret")) {
+         secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret"),
+         deviceKey: DeviceKeyStore = DeviceKeyStore(service: "CardSafe.deviceKey")) {
         self.keychainManager = keychainManager
         self.biometricKeys = biometricKeys
         self.failedAttempts = failedAttempts
         self.secret = secret
+        self.deviceKey = deviceKey
     }
 
     private var items: GenericItemsManager { keychainManager.genericItems }
@@ -284,6 +291,56 @@ class KeychainAccessor {
         return stored != nil
     }
 
+    // MARK: - Envelopes
+
+    func save(envelope: SecretEnvelope, sync: Bool) throws {
+        try store(try JSONEncoder().encode(envelope), key: VaultItemKind.envelope.key(for: envelope.deviceID), sync: sync)
+    }
+
+    /// Nil as well when the item holds an envelope made out to another device.
+    func envelope(for deviceID: UUID) -> SecretEnvelope? {
+        guard let data: Data = try? items.fetchItem(key: VaultItemKind.envelope.key(for: deviceID)),
+              let envelope = try? JSONDecoder().decode(SecretEnvelope.self, from: data), envelope.deviceID == deviceID else {
+            return nil
+        }
+        return envelope
+    }
+
+    /// The keychain keys of the envelopes, whatever they hold.
+    func envelopeKeys() -> [String] {
+        itemKeys(of: .envelope)
+    }
+
+    func deleteEnvelope(key: String) {
+        try? items.deleteItem(key: key)
+    }
+
+    // MARK: - Recovery sheet
+
+    private func keptSheetKey(secretID: Data) -> String {
+        "sheetKept." + secretID.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Tells the other devices that the recovery sheet of this secret exists. The item holds nothing but
+    /// the secret's id, which every key record shows as well. Anyone who reaches the keychain can write it:
+    /// then a reminder is missing, and nothing else follows from it.
+    func markSheetKept(secretID: Data, sync: Bool) throws {
+        try store(secretID, key: keptSheetKey(secretID: secretID), sync: sync)
+    }
+
+    func isSheetKept(secretID: Data) -> Bool {
+        let stored: Data? = try? items.fetchItem(key: keptSheetKey(secretID: secretID))
+        return stored == secretID
+    }
+
+    /// Removes the marks of every other secret.
+    func forgetKeptSheets(except secretID: Data) {
+        let kept = keptSheetKey(secretID: secretID)
+        for key in itemKeys(of: .keptSheet) where key != kept {
+            try? items.deleteItem(key: key)
+        }
+    }
+
     // MARK: - Sync
 
     /// Makes every stored item match the sync setting: one copy per item, either in iCloud or on this device only.
@@ -319,6 +376,7 @@ class KeychainAccessor {
         biometricKeys.delete()
         failedAttempts.reset()
         secret.delete()
+        deviceKey.delete()
         try keychainManager.wipeKeychain()
     }
 }

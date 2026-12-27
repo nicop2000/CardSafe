@@ -4,6 +4,22 @@
     "" : {
       "shouldTranslate" : false
     },
+    "„%@“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@»"
+          }
+        }
+      }
+    },
     "„%@“ ausschließen" : {
       "localizations" : {
         "en" : {
@@ -430,6 +446,22 @@
         }
       }
     },
+    "Auch der Tresorschlüssel wird ersetzt. Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vault key is replaced as well. Your previous recovery sheet will no longer work afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También se sustituye la llave de la caja fuerte. Tu hoja de recuperación anterior dejará de servir."
+          }
+        }
+      }
+    },
     "Auf „%@“ wurde dein Passwort eingegeben. Warst du das?" : {
       "localizations" : {
         "en" : {
@@ -462,18 +494,18 @@
         }
       }
     },
-    "Auf deinen anderen Geräten gibst du einmal das neue Passwort ein." : {
+    "Auf diesen Geräten brauchst du außerdem die 24 Wörter des neuen Tresorschlüssels: %@. Du findest sie hier in den Einstellungen unter „Weiteres Gerät hinzufügen“." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the new password once on each of your other devices."
+            "value" : "On these devices you also need the 24 words of the new vault key: %@. You’ll find them here in Settings under “Add another device”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En tus otros dispositivos introduces una vez la nueva contraseña."
+            "value" : "En estos dispositivos necesitas además las 24 palabras de la nueva llave de la caja fuerte: %@. Las encuentras aquí, en Configuración, en «Añadir otro dispositivo»."
           }
         }
       }
@@ -734,6 +766,22 @@
         }
       }
     },
+    "Bleiben dabei, dort gibst du nur das neue Passwort ein: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep access, you only enter the new password there: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguen dentro, allí solo introduces la nueva contraseña: %@"
+          }
+        }
+      }
+    },
     "Bo bewacht deine Karten. Entsperre CardSafe, um sie zu sehen." : {
       "localizations" : {
         "en" : {
@@ -794,6 +842,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar la hoja"
+          }
+        }
+      }
+    },
+    "Brauchen danach das neue Passwort und die 24 Wörter des neuen Tresorschlüssels, weil du sie auf diesem Gerät noch nicht als deine bestätigt hast: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will need the new password and the 24 words of the new vault key afterwards, because you haven’t confirmed them as yours on this device yet: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después necesitarán la nueva contraseña y las 24 palabras de la nueva llave de la caja fuerte, porque en este dispositivo aún no los has confirmado como tuyos: %@"
           }
         }
       }
@@ -1134,6 +1198,22 @@
         }
       }
     },
+    "Dein Tresorschlüssel wurde ersetzt, als ein Gerät ausgeschlossen wurde. Dein bisheriger Wiederherstellungsbogen gilt nicht mehr. Sichere den neuen: Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your vault key was replaced when a device was removed. Your previous recovery sheet no longer works. Save the new one: without it and without another device, you can’t reach your entries on a new device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu llave de la caja fuerte se sustituyó cuando se excluyó un dispositivo. Tu hoja de recuperación anterior ya no sirve. Guarda la nueva: sin ella y sin otro dispositivo, no llegarás a tus entradas en un dispositivo nuevo."
+          }
+        }
+      }
+    },
     "Dein Wiederherstellungsbogen fehlt noch. Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge." : {
       "localizations" : {
         "en" : {
@@ -1146,6 +1226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún falta tu hoja de recuperación. Sin ella y sin otro dispositivo, no podrás acceder a tus entradas en un dispositivo nuevo."
+          }
+        }
+      }
+    },
+    "Deine anderen Geräte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus otros dispositivos"
           }
         }
       }
@@ -1226,6 +1322,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La entrada también se elimina de iCloud si la sincronización está activada."
+          }
+        }
+      }
+    },
+    "Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vault key of your CardSafe was replaced when a device was removed on another device. This device did not receive the new one. You’ll find it on the device that did the removing, in Settings under “Add another device”, or on the new recovery sheet. The old sheet no longer works. After that you enter the new password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La llave de la caja fuerte de tu CardSafe se sustituyó cuando en otro dispositivo se excluyó un dispositivo. Este dispositivo no ha recibido la nueva. La encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. La hoja anterior ya no sirve. Después introduces la nueva contraseña."
           }
         }
       }
@@ -1850,6 +1962,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hay una contraseña nueva."
+          }
+        }
+      }
+    },
+    "Es gibt einen neuen Tresorschlüssel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is a new vault key."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay una nueva llave de la caja fuerte."
           }
         }
       }
@@ -3486,6 +3614,22 @@
         }
       }
     },
+    "Neuer Tresorschlüssel fehlt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New vault key missing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la nueva llave de la caja fuerte"
+          }
+        }
+      }
+    },
     "Neues CardSafe übernehmen" : {
       "localizations" : {
         "en" : {
@@ -3694,18 +3838,18 @@
         }
       }
     },
-    "Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen." : {
+    "Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without another device and without this sheet, your CardSafe cannot be opened on any new device."
+            "value" : "Without another device and without this sheet, your CardSafe can’t be opened on any new device. That is why you can only go on once you have saved the sheet and named three words from it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin otro dispositivo y sin esta hoja, tu CardSafe no se puede abrir en ningún dispositivo nuevo."
+            "value" : "Sin otro dispositivo y sin esta hoja, tu CardSafe no se puede abrir en ningún dispositivo nuevo. Por eso solo puedes continuar cuando hayas guardado la hoja y nombrado tres palabras de ella."
           }
         }
       }
@@ -4030,6 +4174,22 @@
         }
       }
     },
+    "Sichere den Wiederherstellungsbogen neu. Der Tresorschlüssel wurde ersetzt, der alte Bogen gilt nicht mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the recovery sheet again. The vault key was replaced, and the old sheet no longer works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda de nuevo la hoja de recuperación. La llave de la caja fuerte se ha sustituido y la hoja anterior ya no sirve."
+          }
+        }
+      }
+    },
     "Sichere Notiz" : {
       "localizations" : {
         "en" : {
@@ -4186,22 +4346,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otra tarjeta"
-          }
-        }
-      }
-    },
-    "Später in den Einstellungen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later, in Settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más tarde, en Configuración"
           }
         }
       }

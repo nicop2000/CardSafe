@@ -155,9 +155,11 @@ enum VaultCrypto {
         return SymmetricKey(data: keyData)
     }
 
-    static func unwrapAll(_ records: [VaultKeyRecord], password: String, secret: VaultSecret) -> [UUID: SymmetricKey] {
+    /// Every record is tried with the secret it names, if that one is among the given.
+    static func unwrapAll(_ records: [VaultKeyRecord], password: String, secrets: [VaultSecret]) -> [UUID: SymmetricKey] {
         var keys: [UUID: SymmetricKey] = [:]
         for record in records {
+            guard let secret = secrets.first(where: { $0.id == record.secretID }) else { continue }
             keys[record.id] = unwrap(record, password: password, secret: secret)
         }
         return keys

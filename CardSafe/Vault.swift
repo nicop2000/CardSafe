@@ -16,7 +16,7 @@ final class Vault: ObservableObject {
     enum Exclusion {
         /// The device is one's own and merely out of use: it is taken off the list and has to ask for the password again.
         case noLongerUsed
-        /// Somebody else may hold the device, and with it the password and the data key: both are replaced.
+        /// Somebody else may hold the device, and with it the password, the data key and the secret: all three are replaced.
         case unknown(newPassword: String)
     }
 
@@ -33,6 +33,20 @@ final class Vault: ObservableObject {
         case neverReceived
         /// The secret stored here belongs to another vault than the one that is found now.
         case ofAnotherVault
+        /// Another device has replaced the secret while excluding a device, and has left none for this one.
+        case replacedElsewhere
+    }
+
+    /// Whether a recovery sheet exists for the secret in use.
+    enum RecoverySheetStanding: Equatable {
+        /// The vault was made on this device and nobody has shown yet that its sheet exists.
+        /// Until then the entries are not shown: without the sheet, losing this device loses them.
+        case required
+        /// No sheet is known of, on a device that did not make the vault. The app reminds and stays usable.
+        case missing
+        /// A sheet was kept, but for a secret that has been replaced since. Its words open nothing any more.
+        case outdated
+        case kept
     }
 
     /// Why words were not taken for the vault's secret.
@@ -78,11 +92,20 @@ final class Vault: ObservableObject {
     @Published private(set) var foundDifferentVault = false
     /// Devices that joined since this one last looked and that nobody here has confirmed yet.
     @Published private(set) var unacknowledgedDevices: [DeviceRecord] = []
-    /// True once the user has shown, by naming words from it, that the recovery sheet of the current secret exists.
-    @Published private(set) var recoverySheetIsKept = false
+    /// Kept once the user has shown, by naming words from it, that the recovery sheet of the current secret exists,
+    /// on this device or on another. A device that was given the secret's words counts it as kept from the start:
+    /// the words came from the sheet, or from a device whose user was made to keep it.
+    /// It says nothing while the vault is shut.
+    @Published private(set) var recoverySheet = RecoverySheetStanding.missing
+
+    var recoverySheetIsKept: Bool {
+        recoverySheet == .kept
+    }
 
     /// The key this device seals with while unlocked. It is always the pinned key.
     private var writeKey: DataKey?
+    /// The secret the write key's record is wrapped with.
+    private var writeSecret: VaultSecret?
     /// Keys that read what has not been moved to the write key yet and never write: those it replaced,
     /// and others that the password opened along with it.
     private var readOnlyKeys: [UUID: SymmetricKey] = [:]
@@ -99,13 +122,15 @@ final class Vault: ObservableObject {
     /// Stretches a password with the given number of rounds. Slow, so it runs off the main thread.
     private let stretch: (String, Int) async -> PasswordKey
     private let pickRecoveryPositions: () -> [Int]
+    private let assumesRecoverySheet: Bool
     private static let openedHereKey = "vaultOpenedOnThisDevice"
     private static let deviceIDKey = "vaultDeviceID"
     private static let deviceNameKey = "vaultDeviceName"
-    private static let knownDevicesKey = "vaultKnownDeviceIDs"
+    private static let knownDevicesKey = "vaultKnownDeviceKeys"
     private static let pinnedKeyKey = "vaultPinnedPublicKey"
     private static let replacedKeysKey = "vaultReplacedKeyIDs"
-    private static let keptSheetKey = "vaultKeptRecoverySheet"
+    private static let keptSheetsKey = "vaultKeptRecoverySheets"
+    private static let requiredSheetKey = "vaultRequiredRecoverySheet"
     private static let lastSeenInterval: TimeInterval = 3600
     private var lockoutExpiry: Task<Void, Never>?
 
@@ -124,8 +149,10 @@ final class Vault: ObservableObject {
          stretch: @escaping (String, Int) async -> PasswordKey = { password, iterations in
              await Task.detached { VaultCrypto.stretch(password, iterations: iterations) }.value
          },
-         recoveryPositions: @escaping () -> [Int] = { RecoveryCheck.randomPositions() }) {
+         recoveryPositions: @escaping () -> [Int] = { RecoveryCheck.randomPositions() },
+         assumesRecoverySheet: Bool = false) {
         self.pickRecoveryPositions = recoveryPositions
+        self.assumesRecoverySheet = assumesRecoverySheet
         self.storage = storage
         self.promptForBiometricKey = promptForBiometricKey
         self.stretch = stretch
@@ -159,36 +186,51 @@ final class Vault: ObservableObject {
         let passwordKey = await stretch(password, iterations)
         // A vault can arrive while the password is stretched.
         checkForExistingVault()
-        guard state == .setupRequired, let created = makeVault(wrappedWith: passwordKey, secret: VaultSecret()) else {
+        let secret = VaultSecret()
+        guard state == .setupRequired, let created = makeVault(wrappedWith: passwordKey, secret: secret) else {
             return false
         }
-        open(with: created, refreshingBiometricCopy: true)
+        open(with: created, secret: secret, refreshingBiometricCopy: true)
         return true
     }
 
     func unlock(password: String) async -> Bool {
         refreshLockout()
-        guard lockedOutUntil == nil, let secret = storage.secret.load() else { return false }
+        guard lockedOutUntil == nil else { return false }
         // Other devices write while the password is being stretched. What it opened only counts
         // if the records are still the ones it was tried on.
         var records = storage.vaultRecords()
+        var atHand = secretsAtHand(for: records)
         var opened: [UUID: SymmetricKey] = [:]
         while true {
             let tried = records
-            opened = await Task.detached { VaultCrypto.unwrapAll(tried, password: password, secret: secret) }.value
+            let secrets = atHand.secrets
+            opened = await Task.detached { VaultCrypto.unwrapAll(tried, password: password, secrets: secrets) }.value
             records = storage.vaultRecords()
+            atHand = secretsAtHand(for: records)
             if records == tried {
                 break
             }
         }
-        // Without the secret of a record here, a password can be neither right nor wrong, so none is counted.
-        guard records.contains(where: { $0.secretID == secret.id }) else { return false }
+        let secrets = atHand.secrets
+        // Without the secret of a record here, a password can be neither right nor wrong, so none is counted,
+        // and the screen is told that the secret is what is missing.
+        guard atHand.missing == nil, records.contains(where: { record in secrets.contains { $0.id == record.secretID } }) else {
+            if !records.isEmpty, records.allSatisfy({ replacedKeyIDs.contains($0.id) }) {
+                // Only records of replaced keys are stored, and this device opens none of them.
+                passwordChangedElsewhere = true
+            }
+            refreshMissingSecret()
+            return false
+        }
         guard !opened.isEmpty, let admitted = admit(opened, records: records) else {
             countFailedAttempt()
             return false
         }
         clearFailedAttempts()
-        open(with: admitted.key, alsoReading: admitted.extras, refreshingBiometricCopy: true)
+        let secretID = records.first { $0.id == admitted.key.id }?.secretID
+        open(with: admitted.key, secret: secrets.first { $0.id == secretID }, alsoReading: admitted.extras,
+             refreshingBiometricCopy: true)
         return true
     }
 
@@ -231,9 +273,11 @@ final class Vault: ObservableObject {
         // An exclusion or a replacement can arrive while the prompt is on screen. The copy counts only
         // while its key is the pinned one.
         checkAccess()
-        guard state == .locked, settle(standing(of: copy, in: storage.vaultRecords())) else { return false }
+        let records = storage.vaultRecords()
+        guard state == .locked, settle(standing(of: copy, in: records)) else { return false }
         clearFailedAttempts()
-        open(with: copy, refreshingBiometricCopy: false)
+        let secretID = records.first { $0.id == copy.id }?.secretID
+        open(with: copy, secret: storage.secret.all().first { $0.id == secretID }, refreshingBiometricCopy: false)
         return true
     }
 
@@ -245,6 +289,7 @@ final class Vault: ObservableObject {
 
     private func dropKeys() {
         writeKey = nil
+        writeSecret = nil
         readOnlyKeys = [:]
         unacknowledgedDevices = []
     }
@@ -258,7 +303,13 @@ final class Vault: ObservableObject {
     /// Call it when the app returns to the foreground and from time to time while it is open:
     /// both arrive through iCloud at any moment.
     func checkAccess() {
-        defer { refreshMissingSecret() }
+        defer {
+            refreshMissingSecret()
+            // Another device may have recorded the sheet as kept in the meantime.
+            if state == .unlocked {
+                refreshRecoverySheet()
+            }
+        }
         guard state != .setupRequired else { return }
         if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) {
             guard state != .excluded else { return }
@@ -356,9 +407,9 @@ final class Vault: ObservableObject {
     /// Whether this is the vault's password. It counts nothing, so it is not for letting somebody in:
     /// that is what `confirm(password:)` is for.
     func verify(password: String) async -> Bool {
-        guard let secret = storage.secret.load() else { return false }
+        let secrets = storage.secret.all()
         let records = storage.vaultRecords()
-        return await Task.detached { !VaultCrypto.unwrapAll(records, password: password, secret: secret).isEmpty }.value
+        return await Task.detached { !VaultCrypto.unwrapAll(records, password: password, secrets: secrets).isEmpty }.value
     }
 
     /// The password asked for inside the open app. A wrong one counts like a wrong one on the lock screen,
@@ -381,7 +432,7 @@ final class Vault: ObservableObject {
     func changePassword(to newPassword: String) async -> Bool {
         guard newPassword.count >= Self.minimumPasswordLength else { return false }
         checkAccess()
-        guard let asked = writeKey, let secret = storage.secret.load() else { return false }
+        guard let asked = writeKey, let secret = writeSecret else { return false }
         let passwordKey = await stretch(newPassword, iterations)
         // The key may have been replaced while the new password was stretched.
         // Its record must not come back then, least of all under a password the user goes on to trust.
@@ -405,11 +456,11 @@ final class Vault: ObservableObject {
         passwordChangedElsewhere = false
         foundDifferentVault = false
         for key in [Self.openedHereKey, Self.deviceIDKey, Self.deviceNameKey, Self.knownDevicesKey,
-                    Self.pinnedKeyKey, Self.replacedKeysKey, Self.keptSheetKey] {
+                    Self.pinnedKeyKey, Self.replacedKeysKey, Self.keptSheetsKey, Self.requiredSheetKey] {
             defaults.removeObject(forKey: key)
         }
         awaitsFirstUnlockHere = true
-        recoverySheetIsKept = false
+        recoverySheet = .missing
         refreshLockout()
         state = storage.hasPassword ? .locked : .setupRequired
         refreshMissingSecret()
@@ -417,6 +468,7 @@ final class Vault: ObservableObject {
 
     /// A vault that starts on this device. Its key and its secret are made here, so nobody else holds them,
     /// and the key becomes the pin. The secret is stored first: a record whose secret was lost opens for nobody.
+    /// A secret that is already here stays. Its vault may have been out of reach only for a while.
     private func makeVault(wrappedWith passwordKey: PasswordKey, secret: VaultSecret) -> DataKey? {
         let key = DataKey(id: UUID(), key: SymmetricKey(size: .bits256))
         guard (try? storage.secret.save(secret)) != nil,
@@ -425,6 +477,11 @@ final class Vault: ObservableObject {
             return nil
         }
         pin = Pin(key: key.identity)
+        if assumesRecoverySheet {
+            recordSheetAsKept(of: secret)
+        } else {
+            defaults.set(secret.id, forKey: Self.requiredSheetKey)
+        }
         return key
     }
 
@@ -438,8 +495,19 @@ final class Vault: ObservableObject {
         }
     }
 
-    private func open(with key: DataKey, alsoReading extras: [UUID: SymmetricKey] = [:], refreshingBiometricCopy: Bool) {
+    /// A secret that an envelope brought is stored here and not before: by now the password has opened
+    /// the pinned key with it.
+    private func open(
+        with key: DataKey, secret: VaultSecret?, alsoReading extras: [UUID: SymmetricKey] = [:], refreshingBiometricCopy: Bool) {
         writeKey = key
+        writeSecret = secret
+        if let secret, !storage.secret.all().contains(secret) {
+            do {
+                try storage.secret.save(secret)
+            } catch {
+                print("Error saving the secret: \(error)")
+            }
+        }
         readOnlyKeys = extras
         reconcileSync()
         moveEntriesToWriteKey()
@@ -448,8 +516,9 @@ final class Vault: ObservableObject {
         registerThisDevice()
         passwordChangedElsewhere = false
         foundDifferentVault = false
+        // Before the state, so that no screen sees an open vault whose sheet is still required as anything else.
+        refreshRecoverySheet()
         state = .unlocked
-        refreshRecoverySheetIsKept()
         refreshDevices()
         if refreshingBiometricCopy {
             applyBiometricSetting()
@@ -489,24 +558,57 @@ final class Vault: ObservableObject {
     // MARK: - Secret
 
     private func refreshMissingSecret() {
-        let missing = findMissingSecret()
+        let isShut = state == .locked || state == .excluded
+        let missing = isShut ? secretsAtHand(for: storage.vaultRecords()).missing : nil
         if missing != missingSecret {
             missingSecret = missing
         }
     }
 
-    private func findMissingSecret() -> MissingSecret? {
-        guard state == .locked || state == .excluded else { return nil }
-        let wanted = Set(storage.vaultRecords().map(\.secretID))
-        guard !wanted.isEmpty else { return nil }
-        guard let secret = storage.secret.load() else { return .neverReceived }
-        return wanted.contains(secret.id) ? nil : .ofAnotherVault
+    /// The secrets a password can be tried with on the given records, and why none of them will do.
+    /// A device that has a pin goes by the record of the pinned key: the secret of any other record is of
+    /// no use to it. For that record it also takes the secret an envelope brings. The envelope decides
+    /// nothing: which record is followed is settled by the pin and the handovers before it is looked at,
+    /// and what it brings is only stored once the password has opened the pinned key with it.
+    private func secretsAtHand(for records: [VaultKeyRecord]) -> (secrets: [VaultSecret], missing: MissingSecret?) {
+        let held = storage.secret.all()
+        followHandovers(in: records)
+        let replaced = replacedKeyIDs
+        let current = records.filter { !replaced.contains($0.id) }
+        if let pin, !pin.isContested, let followed = current.first(where: { $0.id == pin.key.id }) {
+            if held.contains(where: { $0.id == followed.secretID }) {
+                return (held, nil)
+            }
+            if let received = secretFromEnvelope(for: [followed]) {
+                return (held + [received], nil)
+            }
+            return (held, held.isEmpty ? .neverReceived : .replacedElsewhere)
+        }
+        // Without a record to follow, every record is a candidate, as it is for a new device: whichever the
+        // password opens is held against the pin, or asked about, afterwards.
+        let secrets = held + [secretFromEnvelope(for: current)].compactMap { $0 }
+        let wanted = Set(current.map(\.secretID))
+        guard !wanted.isEmpty, !secrets.contains(where: { wanted.contains($0.id) }) else { return (secrets, nil) }
+        return (secrets, secrets.isEmpty ? .neverReceived : .ofAnotherVault)
+    }
+
+    /// The secret another device has left for this one when it replaced the secret, if it is the one that
+    /// one of the records names. Anyone who reaches the keychain can put an envelope there, so one that names
+    /// another data key or another secret than these records is not even opened.
+    private func secretFromEnvelope(for records: [VaultKeyRecord]) -> VaultSecret? {
+        guard let deviceID = storedDeviceID, let envelope = storage.envelope(for: deviceID),
+              records.contains(where: { $0.id == envelope.keyID && $0.secretID == envelope.secretID }),
+              !storage.secret.all().contains(where: { $0.id == envelope.secretID }) else {
+            return nil
+        }
+        return storage.deviceKey.load()?.open(envelope, for: deviceID)
     }
 
     /// Takes the secret from the words another device or the recovery sheet shows. It is only kept if a
     /// key record here was wrapped with it. A record states that itself and anyone who reaches the keychain
     /// can write one, but a secret taken on their word still opens nothing without the password, and what
-    /// the password then opens is held against the pin like any other vault.
+    /// the password then opens is held against the pin like any other vault. It is kept next to the secrets
+    /// already here: the vault those belong to may come back.
     /// Nil when the secret was taken.
     func enterSecret(phrase: String) -> SecretRejection? {
         guard let secret = VaultSecret(phrase: phrase) else { return .unreadable }
@@ -517,13 +619,15 @@ final class Vault: ObservableObject {
             print("Error saving the secret: \(error)")
             return .notStored
         }
+        // Whoever can give a device the words has the sheet, or a device that was made to keep it.
+        rememberSheetAsKept(of: secret)
         refreshMissingSecret()
         return nil
     }
 
     /// The secret, to be shown so that another device or a sheet of paper can take it. Only an open vault gives it out.
     var secretToShow: VaultSecret? {
-        state == .unlocked ? storage.secret.load() : nil
+        state == .unlocked ? writeSecret : nil
     }
 
     /// Which words of the recovery sheet the user is asked for.
@@ -532,17 +636,46 @@ final class Vault: ObservableObject {
     }
 
     /// Records the sheet as kept if every answer is the word at its position. The record names the secret,
-    /// so it does not carry over to another one. It stays on this device.
+    /// so it does not carry over to another one, and it is passed on to the other devices.
     func confirmRecoverySheet(_ check: RecoveryCheck, answers: [String]) -> Bool {
         guard let secret = secretToShow, check.isPassed(by: answers, for: secret) else { return false }
-        defaults.set(secret.id, forKey: Self.keptSheetKey)
-        recoverySheetIsKept = true
+        recordSheetAsKept(of: secret)
+        refreshRecoverySheet()
         return true
     }
 
-    private func refreshRecoverySheetIsKept() {
-        let kept = defaults.data(forKey: Self.keptSheetKey)
-        recoverySheetIsKept = kept != nil && kept == storage.secret.load()?.id
+    /// The ids of the secrets whose sheet this device takes as kept.
+    private var keptSheets: [Data] {
+        defaults.array(forKey: Self.keptSheetsKey) as? [Data] ?? []
+    }
+
+    private func rememberSheetAsKept(of secret: VaultSecret) {
+        guard !keptSheets.contains(secret.id) else { return }
+        defaults.set(keptSheets + [secret.id], forKey: Self.keptSheetsKey)
+    }
+
+    private func recordSheetAsKept(of secret: VaultSecret) {
+        rememberSheetAsKept(of: secret)
+        do {
+            try storage.markSheetKept(secretID: secret.id, sync: syncEnabled())
+        } catch {
+            print("Error passing on that the sheet is kept: \(error)")
+        }
+    }
+
+    private func refreshRecoverySheet() {
+        guard let secret = writeSecret else { return }
+        let kept = keptSheets
+        let standing: RecoverySheetStanding = if kept.contains(secret.id) || storage.isSheetKept(secretID: secret.id) {
+            .kept
+        } else if defaults.data(forKey: Self.requiredSheetKey) == secret.id {
+            .required
+        } else {
+            kept.isEmpty ? .missing : .outdated
+        }
+        if standing != recoverySheet {
+            recoverySheet = standing
+        }
     }
 
     // MARK: - Key rotation
@@ -585,6 +718,8 @@ final class Vault: ObservableObject {
                 guard let newest = successors.last else { return }
                 replacedKeyIDs.formUnion([pin.key.id] + successors.dropLast().map(\.id))
                 self.pin = Pin(key: newest)
+                // A key is only ever replaced together with the password.
+                passwordChangedElsewhere = true
             case .contested:
                 pin.isContested = true
                 self.pin = pin
@@ -608,52 +743,72 @@ final class Vault: ObservableObject {
             replaces: replaces.isEmpty ? nil : replaces, handovers: handovers.isEmpty ? nil : handovers)
     }
 
-    /// Replaces the password and the data key. The new password is stretched first, because that takes time
-    /// in which this device can be locked and other devices write. Everything after it happens without a wait:
-    /// the old key is sealed with the new one, the new key is stored under the new password, this device moves
-    /// its pin, and only then does the old record go. Stopping after any of these leaves a vault that the
-    /// next unlock brings to the same end. No record that the new password opens ever holds an old key.
+    /// Replaces the password, the data key and the secret. The new password is stretched first, because that
+    /// takes time in which this device can be locked and other devices write. Everything after it happens
+    /// without a wait: the new secret is stored next to the old one, the old key is sealed with the new one,
+    /// the new secret is sealed to every remaining device this one has taken note of, the new key is stored
+    /// under the new password and the new secret, this device moves its pin, and only then do the old record
+    /// and the old secret go. Stopping after any of these leaves a vault that the next unlock brings to the
+    /// same end, and this device holds the secret of whichever record is stored. No record that the new
+    /// password opens ever holds an old key.
+    /// The excluded device knows the old secret and never gets the new one, so the new password alone opens
+    /// nothing for whoever holds it, and the stored record gives them nothing to guess the password against.
     /// A device that has seen the replacement, open or locked, keeps to the new key: its pin is on it,
     /// and the excluded device cannot sign a handover away from it.
     /// A device that has not seen it yet cannot tell the genuine handover from one the excluded device signs
     /// with the old key, nor an old record put back from the current one. Finding two handovers it asks the user;
     /// finding only the false one, or only the old record, it follows that.
-    /// The secret stays the one it was. The excluded device knows it, so against whoever holds that device
-    /// only the new password stands, as it did before there was a secret. A new secret would have to be
-    /// carried to every remaining device by hand, and until then none of them could open the vault.
     /// True once the old password has stopped working. When false, nothing was replaced.
-    private func replaceKeys(newPassword: String) async -> Bool {
+    private func replaceKeys(newPassword: String, excluding excluded: UUID) async -> Bool {
         checkAccess()
-        guard let asked = writeKey, let secret = storage.secret.load(),
-              newPassword.count >= Self.minimumPasswordLength else {
-            return false
-        }
+        guard let asked = writeKey, newPassword.count >= Self.minimumPasswordLength else { return false }
         let passwordKey = await stretch(newPassword, iterations)
         checkAccess()
         guard let old = writeKey, old.identity == asked.identity else { return false }
+        let oldSecret = writeSecret
         let new = DataKey(id: UUID(), key: SymmetricKey(size: .bits256))
+        let secret = VaultSecret()
+        let recipients = remainingDevices(afterExcluding: excluded).keepingAccess
         do {
+            try storage.secret.save(secret)
             let handover = try VaultCrypto.makeHandover(from: old.id, key: old.key, to: new.id, key: new.key)
             let record = try makeRecord(
                 of: new, wrappedWith: passwordKey, secret: secret, replacing: [old.id],
                 handovers: storedHandovers(of: old) + [handover])
             try storage.save(
                 retired: VaultCrypto.retire(old.key, id: old.id, at: now(), sealedBy: new.id, sealer: new.key), sync: syncEnabled())
+            // Before the record, so that a device which sees the record finds its envelope.
+            for device in recipients {
+                try storage.save(
+                    envelope: DeviceKey.seal(secret, for: device.id, publicKey: device.publicKey, keyID: new.id), sync: syncEnabled())
+            }
             try storage.save(record: record, sync: syncEnabled())
         } catch {
             print("Error replacing the key: \(error)")
+            storage.secret.forget(secret)
             return false
         }
         replacedKeyIDs.insert(old.id)
         pin = Pin(key: new.identity)
         writeKey = new
+        writeSecret = secret
         // No other record stays: whatever the old password still opens, the excluded device opens too,
         // and a device that started out on such a key would go on writing with it.
         for id in storage.keyRecordIDs() where id != new.id {
             storage.deleteRecord(id: id)
         }
+        if let oldSecret {
+            storage.secret.forget(oldSecret)
+        }
+        // What an earlier replacement left for the excluded device, or for one that is no longer taken note of.
+        let kept = Set(recipients.map { VaultItemKind.envelope.key(for: $0.id) })
+        for key in storage.envelopeKeys() where !kept.contains(key) {
+            storage.deleteEnvelope(key: key)
+        }
+        storage.forgetKeptSheets(except: secret.id)
         moveEntriesToWriteKey()
         applyBiometricSetting()
+        refreshRecoverySheet()
         return true
     }
 
@@ -708,9 +863,22 @@ final class Vault: ObservableObject {
         defaults.string(forKey: Self.deviceNameKey)
     }
 
-    private var knownDeviceIDs: Set<UUID> {
-        get { Set((defaults.stringArray(forKey: Self.knownDevicesKey) ?? []).compactMap(UUID.init)) }
-        set { defaults.set(newValue.map(\.uuidString), forKey: Self.knownDevicesKey) }
+    /// The devices this one has taken note of, each with the fingerprint of the public key its record carried then.
+    /// A record is sealed with the data key alone, and whoever holds a device that is about to be excluded has
+    /// that key: they can write a record of their own or put their public key into another device's.
+    /// Such a record is not among these, so no new secret is sealed to it.
+    private var knownDevices: [UUID: Data] {
+        get {
+            let stored = defaults.dictionary(forKey: Self.knownDevicesKey) as? [String: Data] ?? [:]
+            return Dictionary(uniqueKeysWithValues: stored.compactMap { id, fingerprint in UUID(uuidString: id).map { ($0, fingerprint) } })
+        }
+        set {
+            defaults.set(Dictionary(uniqueKeysWithValues: newValue.map { ($0.key.uuidString, $0.value) }), forKey: Self.knownDevicesKey)
+        }
+    }
+
+    private func isKnown(_ device: DeviceRecord) -> Bool {
+        knownDevices[device.id] == DeviceKey.fingerprint(of: device.publicKey)
     }
 
     /// The devices that have opened the vault, this one first. A device that only received the items
@@ -727,17 +895,27 @@ final class Vault: ObservableObject {
 
     /// Call when other devices may have joined, such as on return to the foreground.
     func refreshDevices() {
-        let known = knownDeviceIDs
         let own = storedDeviceID
-        let unacknowledged = devices().filter { $0.id != own && !known.contains($0.id) }
+        let unacknowledged = devices().filter { $0.id != own && !isKnown($0) }
         if unacknowledged != unacknowledgedDevices {
             unacknowledgedDevices = unacknowledged
         }
     }
 
-    func acknowledge(_ id: UUID) {
-        knownDeviceIDs.insert(id)
+    /// The user says that the device is theirs. What is remembered is the record they were shown, with its
+    /// public key: a record of the same device that carries another key later on is a new one to this device.
+    func acknowledge(_ device: DeviceRecord) {
+        knownDevices[device.id] = DeviceKey.fingerprint(of: device.publicKey)
         refreshDevices()
+    }
+
+    /// What becomes of the other devices when the given one is excluded as unknown and the secret is replaced:
+    /// those this device has taken note of are sent the new secret, the others have to be given its words.
+    func remainingDevices(afterExcluding excluded: UUID) -> (keepingAccess: [DeviceRecord], needingWords: [DeviceRecord]) {
+        let own = storedDeviceID
+        let others = devices().filter { $0.id != own && $0.id != excluded }
+        let keeping = others.filter { isKnown($0) && DeviceKey.isPublicKey($0.publicKey) }
+        return (keeping, others.filter { !keeping.contains($0) })
     }
 
     /// An empty name returns to the one the device reports itself.
@@ -760,18 +938,25 @@ final class Vault: ObservableObject {
             // The excluded id stays excluded. This device returns as a new entry that the others get to see.
             defaults.removeObject(forKey: Self.deviceIDKey)
         }
-        guard let writeKey else { return }
+        // The key pair is made here, the first time the device opens the vault, and again if its private half is gone.
+        guard let writeKey, let deviceKey = storage.deviceKey.loadOrCreate() else { return }
         let present = storage.deviceRecords(keys: readableKeys)
         if defaults.object(forKey: Self.knownDevicesKey) == nil {
-            knownDeviceIDs = Set(present.map(\.id))
+            // The devices that are there when this one joins are taken as the user's, with the public keys
+            // their records carry now. The user has just given this device the words and the password,
+            // and a record that somebody slipped in before shows up as a new device on every older device.
+            knownDevices = Dictionary(present.map { ($0.id, DeviceKey.fingerprint(of: $0.publicKey)) }) { first, _ in first }
         }
         let id = thisDeviceID
         let description = describeDevice()
         let stored = present.first { $0.id == id }
         let name = chosenDeviceName ?? description.name
-        var record = stored ?? DeviceRecord(id: id, name: name, kind: description.kind, addedAt: now(), lastSeenAt: now())
+        var record = stored ?? DeviceRecord(
+            id: id, name: name, kind: description.kind, publicKey: deviceKey.publicKey, addedAt: now(), lastSeenAt: now())
         record.name = name
         record.kind = description.kind
+        // Also puts this device's key back where somebody has written another into its record.
+        record.publicKey = deviceKey.publicKey
         // Every write travels through iCloud to all devices, so the time is only kept roughly current.
         if now().timeIntervalSince(record.lastSeenAt) > Self.lastSeenInterval {
             record.lastSeenAt = now()
@@ -785,13 +970,13 @@ final class Vault: ObservableObject {
     }
 
     /// Takes a device off the list and makes it ask for the password again.
-    /// For a device that may be in somebody else's hands the password and the data key are replaced first:
+    /// For a device that may be in somebody else's hands the password, the data key and the secret are replaced first:
     /// the device is only reported as excluded once what it knows has stopped working.
     func exclude(deviceID: UUID, _ exclusion: Exclusion) async -> ExclusionResult {
         guard state == .unlocked, deviceID != storedDeviceID else { return .nothingChanged }
         var passwordReplaced = false
         if case .unknown(let newPassword) = exclusion {
-            guard await replaceKeys(newPassword: newPassword) else { return .nothingChanged }
+            guard await replaceKeys(newPassword: newPassword, excluding: deviceID) else { return .nothingChanged }
             passwordReplaced = true
         }
         do {
@@ -801,6 +986,7 @@ final class Vault: ObservableObject {
             return passwordReplaced ? .passwordReplacedOnly : .nothingChanged
         }
         storage.deleteDevice(id: deviceID)
+        storage.deleteEnvelope(key: VaultItemKind.envelope.key(for: deviceID))
         if state == .unlocked {
             refreshDevices()
         }
