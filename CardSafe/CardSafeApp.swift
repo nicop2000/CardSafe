@@ -7,6 +7,7 @@ struct CardSafeApp: App {
     @StateObject private var navigationModel = NavigationModel()
     @StateObject private var settingsAccessor: SettingsAccessor
     @StateObject private var vault: Vault
+    private let privacyCurtain = PrivacyCurtain()
 
     init() {
         let settingsAccessor = SettingsAccessor()
@@ -50,7 +51,6 @@ struct CardSafeApp: App {
         WindowGroup {
             NavRoot()
                 .environmentObject(navigationModel)
-                .privacy()
                 .locked(by: vault)
                 #if DEBUG
                 .task(id: vault.state) { await OtherDeviceScenario.launched?.play(against: vault) }
