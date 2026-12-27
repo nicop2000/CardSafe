@@ -9,6 +9,7 @@ COL = {
     'blue': ('#0969da', '#ddf4ff'),
     'purple': ('#8250df', '#fbefff'),
     'green': ('#1a7f37', '#dafbe1'),
+    'teal': ('#0a7b83', '#dff7f8'),
     'grey': ('#6e7781', '#f6f8fa'),
     'red': ('#cf222e', '#ffebe9'),
     'white': (INK, '#ffffff'),
@@ -161,7 +162,7 @@ def places():
 
     y = zone(88, 'In deinem Kopf', None, [
         ('App-Passwort', '–', 'wird nirgends gespeichert, auch nicht als Hash', 'grey', 'nicht gespeichert')])
-    y = zone(y, 'Auf Papier oder als PDF, wo du es ablegst', 'Die App erzeugt den Bogen nur, wenn du ihn druckst oder sicherst, und behält selbst keine Datei davon.', [
+    y = zone(y, 'Auf Papier oder als PDF, wo du es ablegst', 'Die App baut den Bogen im Arbeitsspeicher und übergibt ihn dem Teilen-Menü des Systems.', [
         ('Wiederherstellungsbogen', '–', 'der Tresorschlüssel als 24 Wörter und als QR-Code', 'grey', 'nicht verschlüsselt')])
     y = zone(y, 'Arbeitsspeicher der App', 'Nur solange die App entsperrt ist. Beim Sperren wird alles verworfen.', [
         ('Vault.writeKey', 'DataKey', 'der Datenschlüssel, mit dem gelesen und geschrieben wird', 'grey', 'nur im Speicher'),
@@ -171,19 +172,23 @@ def places():
         ('vaultKey.<uuid>', 'VaultKeyRecord', 'der Datenschlüssel', 'orange', 'Passwort + Tresorschlüssel'),
         ('<Karten-ID>', 'EncryptedCard', 'eine Karte', 'blue', 'Datenschlüssel'),
         ('note.<uuid>', 'EncryptedCard', 'eine sichere Notiz', 'blue', 'Datenschlüssel'),
-        ('device.<uuid>', 'EncryptedCard', 'ein Gerät: Name, Art, hinzugefügt, zuletzt gesehen', 'blue', 'Datenschlüssel'),
+        ('device.<uuid>', 'EncryptedCard', 'ein Gerät: Name, Art, öffentlicher Schlüssel, Zeitpunkte', 'blue', 'Datenschlüssel'),
         ('retiredKey.<uuid>', 'RetiredKey', 'ein ersetzter Datenschlüssel, 30 Tage lang nutzbar', 'blue', 'neuer Datenschlüssel'),
-        ('revoked.<uuid>', 'DeviceRevocation', 'Kennung eines ausgeschlossenen Geräts und Zeitpunkt', 'grey', 'nicht verschlüsselt')])
+        ('envelope.<Geräte-ID>', 'SecretEnvelope', 'ein neuer Tresorschlüssel für genau dieses Gerät (Bild 4)', 'teal', 'Schlüssel des Empfängers'),
+        ('revoked.<uuid>', 'DeviceRevocation', 'Kennung eines ausgeschlossenen Geräts und Zeitpunkt', 'grey', 'nicht verschlüsselt'),
+        ('sheetKept.<Kennung>', '–', 'Vermerk: der Bogen zu diesem Tresorschlüssel ist gesichert', 'grey', 'nicht verschlüsselt')])
     y = zone(y, 'Schlüsselbund, nur dieses Gerät', 'Wird nie synchronisiert und wandert nicht auf ein neues Gerät. Den Tresorschlüssel bringst du selbst hinüber.', [
-        ('CardSafe.secret / secret', 'VaultSecret', 'der Tresorschlüssel, als 24 Wörter', 'grey', 'nicht verschlüsselt'),
+        ('CardSafe.secret / secret.<Kennung>', 'VaultSecret', 'der Tresorschlüssel, als 24 Wörter', 'grey', 'nicht verschlüsselt'),
+        ('CardSafe.deviceKey / deviceKey', 'DeviceKey', 'privater Schlüssel dieses Geräts, öffnet seine Umschläge', 'grey', 'nicht verschlüsselt'),
         ('CardSafe.biometric / dataKeys', 'BiometricKeyStore', 'Kopie des Datenschlüssels für Face ID und Touch ID', 'green', 'Face ID / Touch ID'),
         ('CardSafe.attempts / failedAttempts', 'FailedAttempts', 'Zahl der Fehlversuche und Zeitpunkt des letzten', 'grey', 'nicht verschlüsselt')])
     y = zone(y, 'UserDefaults, nur dieses Gerät', 'Einstellungen der App. Enthält keine Schlüssel und keine Inhalte.', [
         ('vaultPinnedPublicKey', 'Vault.Pin', 'Kennung und öffentlicher Teil des vertrauten Schlüssels', 'grey', 'nicht verschlüsselt'),
         ('vaultReplacedKeyIDs', '[String]', 'Kennungen der Schlüssel, die als ersetzt bekannt sind', 'grey', 'nicht verschlüsselt'),
-        ('vaultKeptRecoverySheet', 'Data', 'Kennung des Tresorschlüssels mit bestätigtem Bogen', 'grey', 'nicht verschlüsselt'),
+        ('vaultKeptRecoverySheets', '[Data]', 'Kennungen der Tresorschlüssel mit gesichertem Bogen', 'grey', 'nicht verschlüsselt'),
+        ('vaultRequiredRecoverySheet', 'Data', 'Tresor hier angelegt: ohne Bogen geht es nicht weiter', 'grey', 'nicht verschlüsselt'),
         ('vaultDeviceID, vaultDeviceName', 'String', 'Kennung und Name dieses Geräts', 'grey', 'nicht verschlüsselt'),
-        ('vaultKnownDeviceIDs', '[String]', 'Geräte, die dieses Gerät schon in der Liste gesehen hat', 'grey', 'nicht verschlüsselt'),
+        ('vaultKnownDeviceKeys', '[String: Data]', 'bestätigte Geräte mit Fingerabdruck ihres Schlüssels', 'grey', 'nicht verschlüsselt'),
         ('vaultOpenedOnThisDevice', 'Bool', 'ob der Tresor hier schon einmal entsperrt wurde', 'grey', 'nicht verschlüsselt')])
     g.t(40, y + 12, 'Die Farben zeigen, was CardSafe selbst verschlüsselt. Zusätzlich gibt iOS Schlüsselbund-Einträge nur bei entsperrtem Gerät heraus.', 13, fill=MUTED)
     g.h = int(y + 36)
@@ -239,15 +244,17 @@ def unlock():
 
 
 def replace():
-    g = Svg(1180, 916, 'Schlüsseltausch beim Ausschluss eines Geräts: vorher, nachher, Reihenfolge, Folgen')
-    g.t(40, 42, 'Bild 4 · Ein Gerät ausschließen und das Passwort ersetzen', 22, bold=True)
-    g.t(40, 66, 'Vault.exclude(deviceID:, .unknown(newPassword:)) tauscht Passwort und Datenschlüssel in Vault.replaceKeys.', 14, fill=MUTED)
+    g = Svg(1180, 1076, 'Schlüsseltausch beim Ausschluss eines Geräts: vorher, nachher, Umschläge, Reihenfolge, Folgen')
+    g.t(40, 42, 'Bild 4 · Ein unbekanntes Gerät ausschließen', 22, bold=True)
+    g.t(40, 66, 'Vault.exclude(deviceID:, .unknown(newPassword:)) tauscht Passwort, Datenschlüssel und Tresorschlüssel in Vault.replaceKeys.', 14, fill=MUTED)
 
     g.rect(40, 86, 500, 334, 'grey', stroke=LINE)
     g.t(56, 112, 'Vorher', 15, bold=True)
     g.box(60, 126, 200, 36, 'grey', [('altes Passwort', 'b')], center=True)
+    g.box(280, 126, 240, 36, 'grey', [('Tresorschlüssel 1', 'b')], center=True)
     g.arrow([(160, 162), (160, 185)])
-    g.box(60, 186, 460, 60, 'orange', [('vaultKey.A', 'm'), ('Datenschlüssel A, verpackt mit altem Passwort + Tresorschlüssel', 'n')])
+    g.arrow([(400, 162), (400, 185)])
+    g.box(60, 186, 460, 60, 'orange', [('vaultKey.A', 'm'), ('Datenschlüssel A, verpackt mit altem Passwort + Tresorschlüssel 1', 'n')])
     g.arrow([(160, 246), (160, 269)])
     g.box(60, 270, 460, 44, 'blue', [('Datenschlüssel A', 'b')])
     g.arrow([(160, 314), (160, 337)])
@@ -261,49 +268,67 @@ def replace():
         g.t(56, 482 + i * 19, line, 13)
     g.t(56, 545, 'VaultCrypto.makeHandover', 12.5, mono=True)
 
+    g.rect(40, 576, 500, 150, 'grey', stroke=LINE)
+    g.t(56, 602, 'Der Umschlag für ein Gerät', 15, bold=True)
+    for i, line in enumerate(['Tresorschlüssel 2, verschlüsselt an den öffentlichen Schlüssel des',
+                              'Geräts: HPKE mit X-Wing (ML-KEM-768 + X25519) und AES-256-GCM.',
+                              'Gebunden an Schlüssel B, das Empfängergerät und Tresorschlüssel 2.',
+                              'Nur für Geräte, die du auf diesem Gerät als deine bestätigt hast.']):
+        g.t(56, 624 + i * 19, line, 13)
+    g.t(56, 709, 'DeviceKey.seal', 12.5, mono=True)
+
     g.arrow([(548, 250), (632, 250)])
     g.t(590, 238, 'Tausch', 12.5, bold=True, anchor='middle')
 
-    g.rect(640, 86, 500, 476, 'grey', stroke=LINE)
+    g.rect(640, 86, 500, 640, 'grey', stroke=LINE)
     g.t(656, 112, 'Nachher', 15, bold=True)
     g.box(660, 126, 200, 36, 'grey', [('neues Passwort', 'b')], center=True)
+    g.box(880, 126, 240, 36, 'grey', [('Tresorschlüssel 2 · neu', 'b')], center=True)
     g.arrow([(760, 162), (760, 185)])
-    g.box(660, 186, 460, 60, 'orange', [('vaultKey.B', 'm'), ('Datenschlüssel B, verpackt mit neuem Passwort + Tresorschlüssel', 'n')])
+    g.arrow([(1000, 162), (1000, 185)])
+    g.box(660, 186, 460, 60, 'orange', [('vaultKey.B', 'm'), ('Datenschlüssel B, verpackt mit neuem Passwort + Tresorschlüssel 2', 'n')])
     g.arrow([(760, 246), (760, 269)])
     g.box(660, 270, 460, 44, 'purple', [('Datenschlüssel B · neu und zufällig', 'b')])
     g.arrow([(760, 314), (760, 337)])
     g.box(660, 338, 460, 60, 'purple', [('Karten, Notizen, Geräteeinträge', 'b'), ('neu verschlüsselt mit B', 'n')])
     g.box(660, 412, 460, 78, 'purple', [('retiredKey.A', 'm'), ('Schlüssel A, verschlüsselt mit B. Gilt 30 Tage für Einträge', 'n'),
                                          ('von Geräten, die den Tausch noch nicht kennen.', 'n')], dash=True)
-    g.box(660, 502, 460, 46, 'red', [('vaultKey.A', 'x'), ('gelöscht: das alte Passwort öffnet nichts mehr', 'n')])
+    g.box(660, 502, 460, 78, 'teal', [('envelope.<Gerät>', 'm'), ('Tresorschlüssel 2, je einmal für jedes bestätigte Gerät.', 'n'),
+                                       ('Für das ausgeschlossene Gerät gibt es keinen.', 'n')])
+    g.box(660, 592, 460, 46, 'red', [('vaultKey.A', 'x'), ('gelöscht: das alte Passwort öffnet nichts mehr', 'n')])
+    g.box(660, 650, 460, 62, 'red', [('Tresorschlüssel 1', 'x'), ('auf diesem Gerät gelöscht, der alte', 'n'),
+                                      ('Wiederherstellungsbogen gilt nicht mehr', 'n')])
 
-    g.t(40, 598, 'Reihenfolge in Vault.replaceKeys', 15, bold=True)
+    g.t(40, 762, 'Reihenfolge in Vault.replaceKeys', 15, bold=True)
     steps = [
-        ('1', ['Schlüssel B erzeugen,', 'neues Passwort strecken'], 'VaultCrypto.stretch'),
-        ('2', ['Schlüssel A mit B', 'verschlüsselt ablegen'], 'retiredKey.A'),
-        ('3', ['Neuen Datensatz mit', 'Handover speichern'], 'vaultKey.B'),
-        ('4', ['Pin auf B setzen, übrige', 'Datensätze löschen'], 'vaultKey.*'),
-        ('5', ['Alle Einträge mit B', 'neu verschlüsseln'], 'KeychainAccessor.reseal'),
+        ('1', ['Schlüssel B und', 'Tresorschlüssel 2', 'erzeugen, 2 neben 1', 'ablegen'], 'VaultSecretStore.save'),
+        ('2', ['Schlüssel A mit B', 'verschlüsselt', 'ablegen'], 'retiredKey.A'),
+        ('3', ['Umschläge für die', 'bestätigten Geräte', 'ablegen'], 'envelope.*'),
+        ('4', ['Neuen Datensatz', 'mit Handover', 'speichern: ab hier', 'gilt der Tausch'], 'vaultKey.B'),
+        ('5', ['Pin auf B, übrige', 'Datensätze und', 'Tresorschlüssel 1', 'löschen'], 'vaultKey.*'),
+        ('6', ['Alle Einträge', 'mit B neu', 'verschlüsseln'], 'reseal'),
     ]
     for i, (n, lines, code) in enumerate(steps):
-        x = 40 + i * 222
-        g.rect(x, 610, 212, 96, 'white', stroke=COL['grey'][0])
-        g.out.append(f'<circle cx="{x + 22}" cy="632" r="12" fill="{INK}"/>')
-        g.t(x + 22, 637, n, 13, bold=True, fill='#ffffff', anchor='middle')
-        g.t(x + 42, 630, lines[0], 12.5)
-        g.t(x + 42, 647, lines[1], 12.5)
-        g.t(x + 14, 688, code, 12, mono=True)
+        x = 40 + i * 185
+        g.rect(x, 774, 175, 122, 'white', stroke=COL['grey'][0])
+        g.out.append(f'<circle cx="{x + 22}" cy="796" r="12" fill="{INK}"/>')
+        g.t(x + 22, 801, n, 13, bold=True, fill='#ffffff', anchor='middle')
+        for j, line in enumerate(lines):
+            g.t(x + 42, 794 + j * 17, line, 12.5)
+        g.t(x + 14, 884, code, 12, mono=True)
         if i:
-            g.arrow([(x - 9, 658), (x - 1, 658)])
+            g.arrow([(x - 9, 835), (x - 1, 835)])
 
-    g.t(40, 742, 'Was die Geräte danach können', 15, bold=True)
-    g.box(40, 754, 354, 136, 'green', [('Dieses Gerät', 'b'), ('Hat Schlüssel B und schreibt', 'n'), ('nur noch mit B.', 'n')])
-    g.box(413, 754, 354, 136, 'blue', [('Deine anderen Geräte', 'b'), ('Ihr Pin zeigt noch auf A. Sie prüfen die', 'n'),
-                                        ('Signatur im Handover, erkennen B als', 'n'), ('Nachfolger und fragen einmal nach dem', 'n'),
-                                        ('neuen Passwort.', 'n')])
-    g.box(786, 754, 354, 136, 'red', [('Ausgeschlossenes Gerät', 'b'), ('Kennt Schlüssel A, das alte Passwort und', 'n'),
-                                       ('den Tresorschlüssel, der gleich bleibt.', 'n'), ('Liest nichts, was danach gespeichert wird,', 'n'),
-                                       ('solange es das neue Passwort nicht errät.', 'n'), ('Löschen und stören kann es weiterhin.', 'n')])
+    g.t(40, 930, 'Was die Geräte danach können', 15, bold=True)
+    g.box(40, 942, 266, 118, 'green', [('Dieses Gerät', 'b'), ('Hat Schlüssel B und', 'n'), ('Tresorschlüssel 2. Zeigt den', 'n'),
+                                        ('neuen Bogen zum Sichern.', 'n')])
+    g.box(318, 942, 266, 118, 'teal', [('Bestätigte Geräte', 'b'), ('Prüfen den Handover, öffnen', 'n'),
+                                        ('ihren Umschlag und fragen nur', 'n'), ('nach dem neuen Passwort.', 'n')])
+    g.box(596, 942, 266, 118, 'blue', [('Nicht bestätigte Geräte', 'b'), ('Prüfen den Handover, haben', 'n'),
+                                        ('keinen Umschlag und brauchen', 'n'), ('die 24 neuen Wörter.', 'n')])
+    g.box(874, 942, 266, 118, 'red', [('Ausgeschlossenes Gerät', 'b'), ('Kennt A, das alte Passwort und', 'n'),
+                                       ('Tresorschlüssel 1. Öffnet auch', 'n'), ('mit dem neuen Passwort nichts.', 'n'),
+                                       ('Löschen und stören kann es.', 'n')])
     g.save('verschluesselung-4-schluesseltausch.svg')
 
 

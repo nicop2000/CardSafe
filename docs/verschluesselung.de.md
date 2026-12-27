@@ -3,7 +3,8 @@
 Vier Bilder mit den Namen aus dem Code. Die Begründungen und Quellen stehen im [White-Paper](whitepaper.de.md).
 
 Der Code dazu liegt in `CardSafe/IO/VaultCrypto.swift`, `CardSafe/IO/VaultSecret.swift`,
-`CardSafe/IO/KeychainAccessor.swift`, `CardSafe/IO/BiometricKeyStore.swift` und `CardSafe/Vault.swift`.
+`CardSafe/IO/DeviceKey.swift`, `CardSafe/IO/KeychainAccessor.swift`, `CardSafe/IO/BiometricKeyStore.swift` und
+`CardSafe/Vault.swift`.
 
 ## Das Wichtigste in fünf Sätzen
 
@@ -21,6 +22,7 @@ Die Farben bedeuten in allen Bildern dasselbe:
 | Blau | der Datenschlüssel oder mit ihm verschlüsselt |
 | Violett | der neue Datenschlüssel nach einem Tausch |
 | Grün | durch Face ID oder Touch ID geschützt |
+| Türkis | an den öffentlichen Schlüssel eines Geräts verschlüsselt |
 | Grau | nicht von CardSafe verschlüsselt, oder nur im Arbeitsspeicher |
 
 ## Bild 1: Vom Passwort zur Karte
@@ -47,8 +49,10 @@ erzeugt deshalb nur einen Eintrag, der sich nicht mehr öffnen lässt.
 Alles, was Inhalte oder den Datenschlüssel enthält, liegt im Schlüsselbund und ist dort zusätzlich von CardSafe
 verschlüsselt. Der Tresorschlüssel ist die Ausnahme: Er liegt unverschlüsselt im Schlüsselbund dieses Geräts und auf
 dem Wiederherstellungsbogen. Allein öffnet er nichts, dazu braucht es auch das Passwort und den Schlüsseldatensatz.
+Ebenso unverschlüsselt liegt dort der private Schlüssel des Geräts. Mit ihm öffnet das Gerät den Umschlag, in dem es
+nach einem Ausschluss den neuen Tresorschlüssel bekommt. Der Umschlag selbst wird synchronisiert.
 Die übrigen unverschlüsselten Angaben öffnen ebenfalls nichts: welches Gerät ausgeschlossen wurde, wie viele
-Fehlversuche es gab und welchem Schlüssel dieses Gerät vertraut.
+Fehlversuche es gab, welchem Schlüssel dieses Gerät vertraut und für welchen Tresorschlüssel der Bogen gesichert ist.
 
 ## Bild 3: Entsperren und Sperren
 
@@ -59,16 +63,28 @@ selben Datenschlüssel. Danach prüft das Gerät, ob es der Schlüssel ist, den 
 ersten Entsperren gemerkt hat. So fällt auf, wenn jemand im Schlüsselbund einen fremden Schlüsseldatensatz
 untergeschoben hat.
 
-## Bild 4: Ein Gerät ausschließen und das Passwort ersetzen
+## Bild 4: Ein unbekanntes Gerät ausschließen
 
-![Schlüsseltausch: Zustand vorher und nachher, Reihenfolge der Schritte, Folgen für die Geräte](bilder/verschluesselung-4-schluesseltausch.svg)
+![Schlüsseltausch: Zustand vorher und nachher, Umschläge mit dem neuen Tresorschlüssel, Reihenfolge der Schritte, Folgen für die Geräte](bilder/verschluesselung-4-schluesseltausch.svg)
 
-Beim Ausschluss eines unbekannten Geräts entstehen ein neues Passwort und ein neuer Datenschlüssel. Der Handover ist
-der Beleg dafür, dass der neue Schlüssel vom alten eingesetzt wurde. Deine anderen Geräte können ihn prüfen, ohne
-entsperrt zu sein, weil sie dafür nur den öffentlichen Teil ihres bisherigen Schlüssels brauchen.
+Beim Ausschluss eines unbekannten Geräts entstehen ein neues Passwort, ein neuer Datenschlüssel und ein neuer
+Tresorschlüssel. Der Handover ist der Beleg dafür, dass der neue Schlüssel vom alten eingesetzt wurde. Deine anderen
+Geräte können ihn prüfen, ohne entsperrt zu sein, weil sie dafür nur den öffentlichen Teil ihres bisherigen Schlüssels
+brauchen.
+
+Den neuen Tresorschlüssel bekommt jedes Gerät, das du auf dem ausschließenden Gerät als deins bestätigt hast, in einem
+eigenen Umschlag. Öffnen kann ihn nur der private Schlüssel dieses Geräts. Das ausgeschlossene Gerät bekommt keinen
+Umschlag. Sein Besitzer öffnet deshalb auch dann nichts, wenn er das neue Passwort erfährt. Ein Gerät ohne Umschlag
+fragt nach den 24 Wörtern des neuen Tresorschlüssels. Der Umschlag entscheidet nicht, welchem Schlüssel ein Gerät
+folgt. Das tun allein Pin und Handover.
+
+Bricht der Tausch ab, sperrt sich das Gerät nicht aus: Der alte Tresorschlüssel bleibt neben dem neuen liegen, bis der
+neue Schlüsseldatensatz gespeichert ist.
 
 Der Ausschluss wirkt nur nach vorn. Was das ausgeschlossene Gerät vorher lesen konnte, kennt sein Besitzer weiterhin.
-Auch der Tresorschlüssel bleibt gleich. Gegen das ausgeschlossene Gerät schützt danach allein das neue Passwort.
+Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr. Die App erinnert daran, den neuen zu sichern.
+
+Ein gewöhnlicher Passwortwechsel und „Es ist meins, aber ausgedient“ ersetzen den Tresorschlüssel nicht.
 
 ## Die Bilder ändern
 
