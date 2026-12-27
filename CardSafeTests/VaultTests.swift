@@ -22,8 +22,10 @@ final class VaultTests {
         storage.failedAttempts.reset()
     }
 
+    private lazy var defaults = freshDefaults()
+
     private func makeVault() -> Vault {
-        Vault(storage: storage, iterations: 10, syncEnabled: { false })
+        Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: defaults)
     }
 
     /// Stands for a device that has never opened the vault.

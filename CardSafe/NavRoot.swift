@@ -14,6 +14,20 @@ struct NavRoot: View {
         }
     }
 
+    private enum Sheet: Identifiable {
+        case settings
+        case addDevice
+        case excludeUnknown(DeviceRecord)
+
+        var id: String {
+            switch self {
+                case .settings: "settings"
+                case .addDevice: "addDevice"
+                case .excludeUnknown(let device): device.id.uuidString
+            }
+        }
+    }
+
     private let tip = AddTip()
     @EnvironmentObject private var settingsAccessor: SettingsAccessor
     @EnvironmentObject private var vault: Vault
@@ -23,12 +37,16 @@ struct NavRoot: View {
     @State private var draft: CardDraft?
     @State private var noteDraft: NoteDraft?
     @State private var toDelete: Entry?
-    @State private var showSettings = false
+    @State private var devices: [DeviceRecord] = []
+    @State private var sheet: Sheet?
     @State private var searchText = ""
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selectedID) {
+                if query.isEmpty {
+                    overview
+                }
                 if !visibleCards.isEmpty {
                     Section("Karten") {
                         ForEach(visibleCards) { card in
@@ -76,28 +94,23 @@ struct NavRoot: View {
                 }
             }
             .overlay {
-                if cards.isEmpty && notes.isEmpty {
-                    ContentUnavailableView {
-                        Label("Noch keine Einträge", systemImage: "lock.doc")
-                    } description: {
-                        Text("Deine Karten und Notizen werden verschlüsselt gespeichert.")
-                    } actions: {
-                        Button("Karte hinzufügen", action: addCard)
-                            .buttonStyle(.borderedProminent)
-                            .accessibilityIdentifier("list.addFirst")
-                        Button("Notiz hinzufügen", action: addNote)
-                            .accessibilityIdentifier("list.addFirstNote")
-                    }
-                } else if visibleCards.isEmpty && visibleNotes.isEmpty {
+                if !query.isEmpty && visibleCards.isEmpty && visibleNotes.isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 }
             }
             .searchable(text: $searchText, prompt: "Durchsuchen")
             .refreshable(action: reload)
-            .onAppear(perform: reload)
-            .onChange(of: settingsAccessor.globalSyncIndicator) {
-                vault.applySyncSetting()
+            .task(id: vault.unacknowledgedDevices) {
+                while !Task.isCancelled {
+                    // On a new device the entries can take longer to arrive than the key that opens them.
+                    if isEmpty {
+                        reload()
+                    }
+                    devices = vault.devices()
+                    try? await Task.sleep(for: .seconds(5))
+                }
             }
+            .onAppear(perform: reload)
             .navigationTitle("CardSafe")
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
@@ -134,13 +147,17 @@ struct NavRoot: View {
                 }
                 ToolbarItem(placement: .navigation) {
                     Button("Einstellungen", systemImage: "gearshape.fill") {
-                        showSettings = true
+                        sheet = .settings
                     }
                     .accessibilityIdentifier("list.settings")
                 }
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsView()
+            .sheet(item: $sheet, onDismiss: reload) { sheet in
+                switch sheet {
+                    case .settings: SettingsView()
+                    case .addDevice: AddDeviceSheet()
+                    case .excludeUnknown(let device): ExcludeDeviceView(device: device, choice: .unknown)
+                }
             }
         } detail: {
             if let card = cards.first(where: { $0.id == selectedID }) {
@@ -181,6 +198,31 @@ struct NavRoot: View {
         }
     }
 
+    private var isEmpty: Bool { cards.isEmpty && notes.isEmpty }
+
+    @ViewBuilder
+    private var overview: some View {
+        let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices)
+        if !isEmpty || status != .allQuiet {
+            HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device in
+                sheet = .excludeUnknown(device)
+            }
+        }
+        if isEmpty {
+            EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
+        }
+        if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
+            AddDeviceHint {
+                sheet = .addDevice
+                settingsAccessor.addDeviceHintDismissed = true
+            } onDismiss: {
+                withAnimation {
+                    settingsAccessor.addDeviceHintDismissed = true
+                }
+            }
+        }
+    }
+
     private var deleteTitle: LocalizedStringKey {
         if case .note = toDelete { return "Diese Notiz wirklich löschen?" }
         return "Diese Karte wirklich löschen?"
@@ -215,8 +257,10 @@ struct NavRoot: View {
     }
 
     private func reload() {
+        vault.moveEntriesToWriteKey()
         cards = vault.cards()
         notes = vault.notes()
+        devices = vault.devices()
     }
 
     private func addCard() {

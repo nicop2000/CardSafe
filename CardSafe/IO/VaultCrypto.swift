@@ -8,6 +8,68 @@ struct VaultKeyRecord: Codable, Equatable {
     let salt: Data
     let iterations: Int
     let wrappedKey: Data
+    /// Every key this one has taken over from, directly or through the keys before it.
+    /// Only whoever opens the record with the password can rely on it.
+    var replaces: [UUID]? = nil
+    /// How this key came to be the vault's: one step for every replacement that led to it.
+    var handovers: [Handover]? = nil
+}
+
+/// One replacement of a key by another, signed with the replaced key. Checking it takes only the public half
+/// of that key, which a device may keep while locked and which signs nothing. Whoever holds a replaced key
+/// can sign further handovers away from it, but none away from the key that replaced it.
+struct Handover: Codable, Equatable {
+    let from: UUID
+    let to: UUID
+    /// The public signing key of `to`, against which the next handover is checked.
+    let successor: Data
+    let signature: Data
+}
+
+/// What the handovers say became of a key.
+enum Succession: Equatable {
+    case none
+    /// The keys that took over one after the other, the newest last, each with its public signing key.
+    case line([Successor])
+    /// More than one key was signed in as the next. Whoever holds a replaced key can do that,
+    /// and nothing tells their handover from the genuine one.
+    case contested
+
+    /// What identifies a key: its id together with its public signing key. The id alone names a record,
+    /// and a record can hold any key.
+    struct Successor: Codable, Equatable {
+        let id: UUID
+        let publicKey: Data
+    }
+}
+
+/// A data key as a device holds it while unlocked.
+struct DataKey {
+    let id: UUID
+    let key: SymmetricKey
+    let identity: Succession.Successor
+
+    init(id: UUID, key: SymmetricKey) {
+        self.id = id
+        self.key = key
+        identity = .init(id: id, publicKey: VaultCrypto.publicKey(for: key))
+    }
+}
+
+/// The key a password was stretched to, with the salt and the rounds that lead to it again.
+struct PasswordKey: Sendable {
+    let salt: Data
+    let iterations: Int
+    let key: SymmetricKey
+}
+
+/// A replaced data key, sealed with the key that replaced it. Whoever holds the new key can still read
+/// what a device that was behind on sync saved with the old one.
+struct RetiredKey: Codable {
+    let keyID: UUID
+    let sealedBy: UUID
+    let retiredAt: Date
+    let wrappedKey: Data
 }
 
 /// One card or note as it is stored: encrypted with the data key named by `keyID`.
@@ -23,19 +85,47 @@ enum VaultCrypto {
         id: UUID = UUID(),
         password: String,
         dataKey: SymmetricKey,
-        iterations: Int = defaultIterations) throws -> VaultKeyRecord {
-            let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
-            let wrappingKey = deriveKey(password: password, salt: salt, iterations: iterations)
-            let sealed = try AES.GCM.seal(dataKey.withUnsafeBytes { Data($0) }, using: wrappingKey, authenticating: Data(id.uuidString.utf8))
-            guard let wrappedKey = sealed.combined else { throw VaultError.sealingFailed }
-            return VaultKeyRecord(id: id, salt: salt, iterations: iterations, wrappedKey: wrappedKey)
+        iterations: Int = defaultIterations,
+        replaces: [UUID]? = nil,
+        handovers: [Handover]? = nil) throws -> VaultKeyRecord {
+            try makeRecord(
+                id: id, wrappedWith: stretch(password, iterations: iterations), dataKey: dataKey, replaces: replaces, handovers: handovers)
         }
+
+    /// The slow part of making a record. Everything after it is quick, so it can be done first
+    /// and the record written without a wait in between.
+    static func stretch(_ password: String, iterations: Int = defaultIterations) -> PasswordKey {
+        let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
+        return PasswordKey(salt: salt, iterations: iterations, key: deriveKey(password: password, salt: salt, iterations: iterations))
+    }
+
+    static func makeRecord(
+        id: UUID,
+        wrappedWith passwordKey: PasswordKey,
+        dataKey: SymmetricKey,
+        replaces: [UUID]? = nil,
+        handovers: [Handover]? = nil) throws -> VaultKeyRecord {
+            let sealed = try AES.GCM.seal(
+                dataKey.withUnsafeBytes { Data($0) }, using: passwordKey.key, authenticating: authenticatedData(id: id, replaces: replaces))
+            guard let wrappedKey = sealed.combined else { throw VaultError.sealingFailed }
+            return VaultKeyRecord(
+                id: id, salt: passwordKey.salt, iterations: passwordKey.iterations, wrappedKey: wrappedKey,
+                replaces: replaces, handovers: handovers)
+        }
+
+    /// The replaced keys are authenticated along with the id, but only the password can check that.
+    /// To everybody else `replaces` is a claim anyone with access to the keychain could have written,
+    /// which is why a device without the password goes by the handovers instead. Those are left out here:
+    /// they carry their own signatures.
+    private static func authenticatedData(id: UUID, replaces: [UUID]?) -> Data {
+        Data(([id] + (replaces ?? [])).map(\.uuidString).joined().utf8)
+    }
 
     /// Returns the data key, or nil when the password does not fit this record.
     static func unwrap(_ record: VaultKeyRecord, password: String) -> SymmetricKey? {
         let wrappingKey = deriveKey(password: password, salt: record.salt, iterations: record.iterations)
         guard let box = try? AES.GCM.SealedBox(combined: record.wrappedKey),
-              let keyData = try? AES.GCM.open(box, using: wrappingKey, authenticating: Data(record.id.uuidString.utf8)) else {
+              let keyData = try? AES.GCM.open(box, using: wrappingKey, authenticating: authenticatedData(id: record.id, replaces: record.replaces)) else {
             return nil
         }
         return SymmetricKey(data: keyData)
@@ -49,19 +139,109 @@ enum VaultCrypto {
         return keys
     }
 
+    // MARK: - Replaced keys
+
+    private static func signingKey(for key: SymmetricKey) -> Curve25519.Signing.PrivateKey {
+        let seed = HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: Data("CardSafe handover signing".utf8), outputByteCount: 32)
+        // Any 32 bytes are a valid seed.
+        return try! Curve25519.Signing.PrivateKey(rawRepresentation: seed.withUnsafeBytes { Data($0) })
+    }
+
+    /// What stands for a data key wherever a handover is checked. It neither signs nor leads back to the data key.
+    static func publicKey(for key: SymmetricKey) -> Data {
+        signingKey(for: key).publicKey.rawRepresentation
+    }
+
+    static func makeHandover(from old: UUID, key oldKey: SymmetricKey, to new: UUID, key newKey: SymmetricKey) throws -> Handover {
+        let successor = publicKey(for: newKey)
+        let signature = try signingKey(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor))
+        return Handover(from: old, to: new, successor: successor, signature: signature)
+    }
+
+    static func succession(of id: UUID, publicKey: Data, in handovers: [Handover]) -> Succession {
+        var line: [Succession.Successor] = []
+        var seen: Set<UUID> = [id]
+        var last = Succession.Successor(id: id, publicKey: publicKey)
+        while true {
+            var next: [Succession.Successor] = []
+            for handover in handovers where handover.from == last.id && isGenuine(handover, signedBy: last.publicKey) {
+                let successor = Succession.Successor(id: handover.to, publicKey: handover.successor)
+                if !next.contains(successor) {
+                    next.append(successor)
+                }
+            }
+            guard next.count <= 1 else { return .contested }
+            guard let successor = next.first, seen.insert(successor.id).inserted else {
+                return line.isEmpty ? .none : .line(line)
+            }
+            line.append(successor)
+            last = successor
+        }
+    }
+
+    private static func isGenuine(_ handover: Handover, signedBy publicKey: Data) -> Bool {
+        guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: publicKey) else { return false }
+        return key.isValidSignature(
+            handover.signature, for: handoverData(from: handover.from, to: handover.to, successor: handover.successor))
+    }
+
+    private static func handoverData(from old: UUID, to new: UUID, successor: Data) -> Data {
+        Data(("handover" + old.uuidString + new.uuidString).utf8) + successor
+    }
+
+    static func retire(_ key: SymmetricKey, id: UUID, at date: Date, sealedBy: UUID, sealer: SymmetricKey) throws -> RetiredKey {
+        let sealed = try AES.GCM.seal(
+            key.withUnsafeBytes { Data($0) }, using: sealer, authenticating: retirementData(id: id, sealedBy: sealedBy, at: date))
+        guard let combined = sealed.combined else { throw VaultError.sealingFailed }
+        return RetiredKey(keyID: id, sealedBy: sealedBy, retiredAt: date, wrappedKey: combined)
+    }
+
+    /// Returns the replaced key, or nil when `sealer` did not seal this item or anything about it was altered.
+    static func open(_ retired: RetiredKey, with sealer: SymmetricKey) -> SymmetricKey? {
+        guard let box = try? AES.GCM.SealedBox(combined: retired.wrappedKey),
+              let keyData = try? AES.GCM.open(
+                box, using: sealer,
+                authenticating: retirementData(id: retired.keyID, sealedBy: retired.sealedBy, at: retired.retiredAt)) else {
+            return nil
+        }
+        return SymmetricKey(data: keyData)
+    }
+
+    /// The date is part of it, so the time a replaced key stays accepted cannot be stretched.
+    private static func retirementData(id: UUID, sealedBy: UUID, at date: Date) -> Data {
+        Data(("retired" + id.uuidString + sealedBy.uuidString + String(date.timeIntervalSinceReferenceDate.bitPattern)).utf8)
+    }
+
+    // MARK: - Items
+
     static func seal<Item: Encodable & Identifiable>(_ item: Item, keyID: UUID, key: SymmetricKey) throws -> EncryptedCard
     where Item.ID == String {
-        let plaintext = try JSONEncoder().encode(item)
-        let sealed = try AES.GCM.seal(plaintext, using: key, authenticating: Data(item.id.utf8))
+        try seal(item, id: item.id, keyID: keyID, key: key)
+    }
+
+    static func seal<Item: Encodable>(_ item: Item, id: String, keyID: UUID, key: SymmetricKey) throws -> EncryptedCard {
+        try seal(plaintext: try JSONEncoder().encode(item), id: id, keyID: keyID, key: key)
+    }
+
+    private static func seal(plaintext: Data, id: String, keyID: UUID, key: SymmetricKey) throws -> EncryptedCard {
+        let sealed = try AES.GCM.seal(plaintext, using: key, authenticating: Data(id.utf8))
         guard let combined = sealed.combined else { throw VaultError.sealingFailed }
         return EncryptedCard(keyID: keyID, sealed: combined)
     }
 
     /// The item id is authenticated, so a ciphertext cannot be moved to another item's slot.
     static func open<Item: Decodable>(_ encrypted: EncryptedCard, id: String, key: SymmetricKey) throws -> Item {
+        try JSONDecoder().decode(Item.self, from: try plaintext(of: encrypted, id: id, key: key))
+    }
+
+    /// Moves an item to another key without needing to know what kind of item it is.
+    static func reseal(_ encrypted: EncryptedCard, id: String, from oldKey: SymmetricKey, to keyID: UUID, key: SymmetricKey) throws -> EncryptedCard {
+        try seal(plaintext: try plaintext(of: encrypted, id: id, key: oldKey), id: id, keyID: keyID, key: key)
+    }
+
+    private static func plaintext(of encrypted: EncryptedCard, id: String, key: SymmetricKey) throws -> Data {
         let box = try AES.GCM.SealedBox(combined: encrypted.sealed)
-        let plaintext = try AES.GCM.open(box, using: key, authenticating: Data(id.utf8))
-        return try JSONDecoder().decode(Item.self, from: plaintext)
+        return try AES.GCM.open(box, using: key, authenticating: Data(id.utf8))
     }
 
     /// The unsalted SHA-512 hash that versions before the encrypted vault stored. Only used to migrate.

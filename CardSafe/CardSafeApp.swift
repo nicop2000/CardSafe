@@ -11,20 +11,24 @@ struct CardSafeApp: App {
     init() {
         let settingsAccessor = SettingsAccessor()
         #if DEBUG
-        if ProcessInfo().arguments.contains("--reset") {
-            try? ResetController(keychainAccessor: .init(), settingsAccessor: settingsAccessor).reset()
-        }
         // UI tests on a real device or a Mac cannot answer Face ID or Touch ID.
         if ProcessInfo().arguments.contains("--no-biometrics") {
             settingsAccessor.biometricUnlockEnabled = false
         }
         #endif
         _settingsAccessor = StateObject(wrappedValue: settingsAccessor)
-        _vault = StateObject(wrappedValue: Vault(
+        let vault = Vault(
             syncEnabled: { settingsAccessor.globalSyncIndicator },
             adoptSync: { settingsAccessor.globalSyncIndicator = true },
             biometricsEnabled: { settingsAccessor.biometricUnlockEnabled }
-        ))
+        )
+        #if DEBUG
+        if ProcessInfo().arguments.contains("--reset") {
+            settingsAccessor.reset()
+            vault.wipe()
+        }
+        #endif
+        _vault = StateObject(wrappedValue: vault)
     }
 
     var body: some Scene {
@@ -32,7 +36,10 @@ struct CardSafeApp: App {
             NavRoot()
                 .environmentObject(navigationModel)
                 .privacy()
-                .locked()
+                .locked(by: vault)
+                #if DEBUG
+                .task(id: vault.state) { await OtherDeviceScenario.launched?.play(against: vault) }
+                #endif
                 .environmentObject(settingsAccessor)
                 .environmentObject(vault)
         }
