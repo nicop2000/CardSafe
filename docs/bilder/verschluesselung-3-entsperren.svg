@@ -5,7 +5,7 @@
 <rect x="60" y="62" width="1060" height="88" rx="8" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.5"/>
 <text x="74" y="92.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Nur auf einem neuen Gerät: zuerst den Tresorschlüssel holen</text>
 <text x="74" y="111.0" font-size="13" fill="#1f2328" text-anchor="start">QR-Code auf einem anderen Gerät oder dem Wiederherstellungsbogen scannen, oder die 24 Wörter eintippen (Vault.enterSecret).</text>
-<text x="74" y="130.0" font-size="12.5" fill="#57606a" text-anchor="start">Vorher fragt die App nicht nach dem Passwort. Face ID braucht ihn nicht: die Kopie dort ist der Datenschlüssel selbst.</text>
+<text x="74" y="130.0" font-size="12.5" fill="#57606a" text-anchor="start">Vorher fragt die App nicht nach dem Passwort, und auch Face ID öffnet nicht, solange er auf dem Gerät fehlt.</text>
 <g transform="translate(0,108)">
 <text x="60" y="86" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Weg 1: mit dem Passwort</text>
 <text x="640" y="86" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Weg 2: mit Face ID oder Touch ID</text>

@@ -39,7 +39,7 @@ CardSafe does not defend against a compromised operating system, a modified copy
 | Someone copies the items and has the vault key, for example from the recovery sheet | They can guess the app password offline, at 600,000 PBKDF2 iterations per guess. |
 | Your Apple Account password is stolen | Apple states that iCloud Keychain contents stay protected in this case [19]. If the attacker still gets a device into the sync group, that device lacks the vault key, and the app there does not even ask for the password. |
 | Someone knows the app password and has a device in your sync group | They can read everything until you replace the key. |
-| You exclude that device as unknown | The password, the data key and the vault key are replaced. The device does not get the new vault key. Its holder therefore opens nothing even with the new password and has nothing to try passwords against. It can still delete, disrupt and, within the limits below, insert. |
+| You exclude that device as unknown | The password, the data key and the vault key are replaced. The device does not get the new vault key, and the device that excluded it never sends it one later either. Its holder therefore opens nothing even with the new password and has nothing to try passwords against. It can still delete, disrupt and, within the limits below, insert. Item 2 names the case in which another of your devices could still send it a vault key. |
 
 ## Data at rest
 
@@ -98,11 +98,11 @@ A device accepts only a vault key for which it finds a key record. It keeps a va
 
 The device that creates the vault shows the recovery sheet at the end of setup. Later it is in the settings. It contains the QR code, the 24 numbered words, the date and short instructions. You can print it or save it as a PDF. The app builds the PDF in memory and hands it to the system share sheet. Whether the system writes a temporary file while sharing was not checked.
 
-The app then asks for three randomly chosen words of the sheet, for example words 7, 15 and 22. Nothing can be pasted into these fields, and the words are not visible meanwhile. You can go back from the check to the sheet. Only when all three are right does the sheet count as kept. The step cannot be skipped. If you quit the app before that, the same page stands in front of your entries after the next unlock, whether you unlock with the password or with Face ID. The check only shows that you could look the words up somewhere. It cannot tell whether the sheet is in a safe place.
+The app then asks for three randomly chosen words of the sheet, for example words 7, 15 and 22. Nothing can be pasted into these fields, and the words are not visible meanwhile. You can go back from the check to the sheet. Only when all three are right does the sheet count as kept. The step cannot be skipped. If you quit the app before that, the same page stands in front of your entries after the next unlock, whether you unlock with the password or with Face ID. Only the check passed on this device removes the page. A note in the synced keychain does not. The check only shows that you could look the words up somewhere. It cannot tell whether the sheet is in a safe place.
 
 A device that received the vault key through the QR code or the words does not ask about the sheet. It assumes that the sheet exists.
 
-When an exclusion replaces the vault key, the old sheet stops working. The overview then says so on each of your devices until you have saved the new sheet and named the three words on one of them. The app stays usable in the meantime. A note in the synced keychain records that the sheet is kept. It contains only the identifier of the vault key.
+When an exclusion replaces the vault key, the old sheet stops working. The overview then says so on each of your devices until you have saved the new sheet and named the three words on one of them. The app stays usable in the meantime. A note in the synced keychain records that the sheet is kept. It contains only the identifier of the vault key, and the app reads it for this reminder only.
 
 Whoever finds the sheet also needs the synced items and your app password.
 
@@ -122,13 +122,13 @@ The limit covers only the password field on the lock screen. Entering the vault 
 
 ### Face ID and Touch ID
 
-If biometric unlock is on, CardSafe keeps a second copy of the data key in the keychain. This copy stays on the device [13]. It is the data key itself, so biometric unlock needs neither the password nor the vault key. It carries the flag `biometryCurrentSet`, so the system invalidates it when someone adds or removes a finger or enrolls Face ID again [15]. The Secure Enclave evaluates the condition [11]. The device passcode does not open this copy.
+If biometric unlock is on, CardSafe keeps a second copy of the data key in the keychain. This copy stays on the device [13]. It is the data key itself, so it reads the entries without the password and without the vault key. The app still does not open the vault with it while the vault key that the stored key record names is missing on the device. It then asks for the 24 words, as on a new device. The copy carries the flag `biometryCurrentSet`, so the system invalidates it when someone adds or removes a finger or enrolls Face ID again [15]. The Secure Enclave evaluates the condition [11]. The device passcode does not open this copy.
 
 Apple gives the chance that a random person passes as less than 1 in 1,000,000 for Face ID and less than 1 in 50,000 for Touch ID. The chance is higher for twins, for siblings who look alike and for children under 13 [16]. You can turn biometric unlock off in the settings.
 
 ### While the app is open
 
-The data key is in memory while the vault is unlocked. The app blurs its content when it is not in the foreground. The automatic lock has a delay from zero to five minutes, with five seconds as the default. CardSafe checks this delay when you return to the app. Until then the key can stay in the memory of the suspended app, even with the setting **Immediately**.
+The data key is in memory while the vault is unlocked. When a window of the app is not in the foreground, the app covers it, so the picture in the app switcher shows none of its content. On iPad the app can have several windows, and each gets its own cover. The automatic lock has a delay from zero to five minutes, with five seconds as the default. CardSafe checks this delay when you return to the app. Until then the key can stay in the memory of the suspended app, even with the setting **Immediately**.
 
 Showing or copying a CVV, a PIN or the content of a note requires Face ID, Touch ID or the device passcode [17]. Editing an entry requires the same. The full card number needs no extra confirmation. On a device without a passcode, these confirmations are skipped. Copied values stay on the device and expire after 60 seconds.
 
@@ -156,9 +156,11 @@ You can exclude a device in two ways. Both need sync, because the exclusion reac
 
 Each device generates a key pair when it first opens the vault. The scheme is X-Wing [27], which combines ML-KEM-768 [26] with X25519 and, according to its specification, is secure as long as one of the two is. ML-KEM is the key encapsulation scheme standardised by NIST that is meant to withstand a quantum computer. CryptoKit provides X-Wing from iOS 26 [28]. The private key stays in the device's keychain, and the public key is in the device record.
 
-When an unknown device is excluded, the excluding device generates a new vault key. For each remaining device that it knows, it encrypts the new vault key to that device's public key with HPKE [25] and stores the result as an envelope in the synced keychain. The excluded device gets no envelope. A device that finds its envelope opens it with its private key and then asks only for the new password. It stores the new vault key only once the password has used it to open the key that the device follows anyway.
+When an unknown device is excluded, the excluding device generates a new vault key. For each remaining device that it knows, it encrypts the new vault key to that device's public key with HPKE [25] and stores the result as an envelope in the synced keychain. The excluded device gets no envelope, and the excluding device sends it none at any later exclusion either. A device that finds its envelope opens it with its private key and then asks only for the new password. It stores the new vault key only once the password has used it to open the key that the device follows anyway.
 
-A device knows another one if you confirmed that one there as yours, or if that one was already registered when this device joined the vault. What it remembers is a fingerprint of the public key. The reason: a device record is sealed only with the data key, and the holder of the device you are about to exclude has that key too. They can write a record of their own or put their public key into the record of one of your devices. Such a record matches no remembered fingerprint and gets no envelope. The affected device shows up as new again, and it writes its own key back the next time it opens the vault.
+A device knows another one if you confirmed that one there as yours, or if that one was already registered when this device joined the vault. What it remembers is a fingerprint of the public key. The reason: a device record is sealed only with the data key, and the holder of the device you are about to exclude has that key too. They can write a record of their own or put their public key into the record of one of your devices. Such a record matches no remembered fingerprint and gets no envelope. If the record belongs to a device you confirmed, the overview says that a known device has changed and asks whether to keep or exclude it. That also happens without an attacker, when the device was restored from a backup, because a backup does not carry the private key. The device itself writes its own key back the next time it opens the vault.
+
+A device also remembers which devices it has excluded, by id and by the fingerprint of the public key, for both kinds of exclusion. The list is stored on the device, outside the synced keychain, so the holder of an excluded device cannot remove it. If the record of such a device appears again, because its holder put it back or because the device wrote it late, the excluding device shows it as excluded and offers only to exclude it again. It sends it no vault key and does not seal it again with the new data key. A record that carries the same public key under another id is treated the same way. Your other devices learn of an exclusion through the exclusion note. A device that sees the note for a device it knows adds that device to its own list. An excluded device that comes back with the password registers under a new id and with a new key pair.
 
 The envelope creates no trust. HPKE in base mode says nothing about the sender [25], and anyone who can write to the keychain can add, replace and delete envelopes. Which key record a device follows is therefore decided by the pin and the handovers alone, as the next section describes. An envelope is opened only if it names exactly the data key and the vault key that this record names. A damaged, foreign or older envelope only makes the device ask for the 24 words.
 
@@ -175,6 +177,7 @@ sequenceDiagram
     participant B as Your second device
     participant X as Excluded device
     A->>A: Generate new data key and new vault key
+    A->>A: Remember X as excluded
     A->>A: Store the new vault key next to the old one
     A->>K: Old data key, sealed with the new one
     A->>K: Envelope with the new vault key for B
@@ -201,7 +204,7 @@ Two mechanisms keep your devices on the right key.
 
 The holder of the old key can also sign a handover away from A. If a device finds two different successors, it does not choose. It stays locked and offers **Adopt the new CardSafe**. It shows the same offer when it finds a vault without a connection to its own. Agree only if you reset CardSafe or replaced the key yourself. Then type only the new password. A vault planted by an attacker who does not know the new password does not open with it.
 
-If the replacement is interrupted, either nothing has changed or the next unlock finishes it. No entries are lost, because the old data key is stored under the new one first. The excluding device does not lock itself out: it keeps the old vault key until the new key record is stored, so at every moment it has the vault key of the record that is in the keychain. It writes the envelopes before the record, so that a device that sees the record finds its envelope.
+If the replacement is interrupted, either nothing has changed or the next unlock finishes it. No entries are lost, because the old data key is stored under the new one first. The excluding device does not lock itself out. It stores the new vault key before anything else and keeps the old one until the new key record is stored. If the keychain reports a failure while storing the new record, the device discards the new vault key only after checking that the record is not in the keychain. It therefore always has the vault key of the key record it follows. It writes the envelopes before the record, so that a device that sees the record finds its envelope.
 
 ### The 30-day period
 
@@ -212,7 +215,7 @@ A device that was offline may still save entries with the old key. For 30 days, 
 **Apple Account and sync**
 
 1. Every device in the sync group can read, write and delete the encrypted items. An excluded device can delete the vault, damage records and so lock your devices out. Remove the device from your Apple Account and change that password. CardSafe keeps no backup of its own.
-2. An excluded device still receives the new key record and every envelope. Without the new vault key it cannot try a password against them. This holds only as long as none of the envelopes goes to a key whose private half its holder has. See item 20.
+2. An excluded device still receives the new key record and every envelope. Without the new vault key it cannot try a password against them. This holds only as long as none of the envelopes goes to a key whose private half its holder has. The device that excluded it never makes out an envelope to its id or its public key again. Another of your devices does so only if it never saw the exclusion note. If the holder deleted the note and put the device record back before that device looked, and you later exclude from there, the excluded device gets the new vault key. See also items 20 and 21.
 
 **Exclusion**
 
@@ -240,33 +243,35 @@ A device that was offline may still save entries with the old key. For 30 days, 
 15. Without a device that has the vault key and without a recovery sheet, the vault can no longer be opened, not even with the right password and all items from iCloud. Restoring a backup onto a different device does not bring the vault key along [13].
 16. The vault key is stored in the device's keychain without further encryption by CardSafe. Whoever can read the keychain of an unlocked device has it. On the sheet it is in plain text. If you copy the words, they stay on this device's clipboard for up to 60 seconds.
 17. Two devices that each set up a vault of their own have different vault keys. The same password no longer merges them.
-18. The app reads the vault key identifier in a key record before anything can authenticate it. Whoever changes it makes a device ask for the vault key although it has it. They cannot read anything that way.
+18. The app reads the vault key identifier in a key record before anything can authenticate it. Whoever changes it makes a device ask for the vault key although it has it. Face ID does not open the vault on that device then either. They cannot read anything that way.
 
-19. The note that the recovery sheet is kept is stored unprotected in the synced keychain. Whoever can write there can forge it. The reminder about the new sheet is then missing after an exclusion, and nothing else follows from it. A device that received the words assumes without a check that the sheet exists.
+19. The note that the recovery sheet is kept is stored unprotected in the synced keychain. Whoever can write there can forge it. The reminder about the new sheet is then missing after an exclusion, and nothing else follows from it. The sheet that a new vault requires on the device that created it is cleared only by the check passed on that device. A device that received the words assumes without a check that the sheet exists.
 
 **New vault key after an exclusion**
 
 20. Which devices get the new vault key depends on which ones you confirmed on the excluding device. The app shows you only a name, a type and a time for that, and none of these is protected against the holder of the old data key. If they add a device record with their own key before the exclusion and you confirm it, they get the new vault key. The same holds if they put their key into the record of a device that you confirm only afterwards. The app offers no comparison of fingerprints between two devices. Confirm only devices that you have just added yourself, and look at the list of devices that keep access before you exclude.
-21. A device that newly joins the vault takes the devices it finds there as known without asking. If you later exclude from that device, a record that someone slipped in before it joined gets an envelope too. Your older devices would have reported it as a new device.
+21. A device that newly joins the vault takes the devices it finds there as known without asking. If you later exclude from that device, a record that someone slipped in before it joined gets an envelope too. Your older devices would have reported it as a new device. A record whose id has an exclusion note is not taken as known.
 22. A device that the excluding device does not know needs the 24 words of the new vault key. The same holds if its envelope was deleted or damaged before it opened the vault with the new password, and if it has lost its private key.
 23. If a second exclusion fails after the envelopes are written and before the new key record is stored, it has overwritten the envelopes of the first. A device that had not yet caught up with the first then needs the words.
 24. If a device finds two successors for its key and you adopt the new CardSafe, it accepts an envelope for any key record it finds. Which vault opens is then decided by the password alone, as on a new device.
 25. The device's private key is stored in the keychain without further encryption by CardSafe. Whoever has it and the envelopes has the vault key.
 26. X-Wing is specified in an Internet-Draft and is not an adopted standard [27]. CardSafe uses the version that ships with CryptoKit [28].
+27. A record with the public key of an excluded device counts as excluded on the excluding device. The holder of the old data key can read public keys. If they put the public key of one of your devices into a record of their own and you exclude that record, your device counts as excluded there too. It gets no envelope and cannot be confirmed. To bring it back, exclude it there as retired and enter the password on it. It then registers with a new key pair.
+28. The list of excluded devices is kept in the app's settings on the device, not in a keychain. It is lost when the app is deleted or reset. After that the device goes by the exclusion notes alone.
 
 **Verification**
 
-27. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
+29. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
 
 ## How it was tested
 
-The project has 155 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 46 user interface tests, which were not run for this paper.
+The project has 170 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 46 user interface tests, which were not run for this paper.
 
-Of the unit tests, 28 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one.
+Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
 
 Of the unit tests, 36 deal with key replacement. Many of them model an attacker who holds the old password and the old data key and changes stored items at will. Ten scripted attack sequences check that this attacker cannot read anything saved by a device that uses the new key. Each runs twice, once with an attacker who also knows the new vault key. The moves include planting and deleting envelopes. Other tests stop the replacement at four points and check that no entry is lost.
 
-Of the unit tests, 10 deal with replacing the vault key. In them, every device has its own vault key store and its own key pair. One test gives the excluded device the new password and checks that it opens neither a key record nor an envelope. The same test fails when the code is changed so that the vault key stays the same on exclusion. Further tests check that a confirmed device follows without the words, that a forged device record and a swapped public key get no envelope, and that a damaged, a foreign and an older envelope lead no device anywhere. One test stops the exclusion after every single write to the keychain and checks that the device then opens with the old or the new password.
+Of the unit tests, 18 deal with replacing the vault key. In them, every device has its own vault key store and its own key pair. One test gives the excluded device the new password and checks that it opens neither a key record nor an envelope. The same test fails when the code is changed so that the vault key stays the same on exclusion. Further tests check that a confirmed device follows without the words, that a forged device record and a swapped public key get no envelope, and that a damaged, a foreign and an older envelope lead no device anywhere. One test puts the record of an excluded device back, deletes its exclusion note and checks that a second exclusion sends that device nothing. It fails when the excluding device forgets whom it excluded. Further tests check that such a record cannot be confirmed, that a device keeps an exclusion it saw on another device, and that an excluded device comes back with a new key pair. One test stops the exclusion after every single write, to the keychain and to the app's settings, and checks that the device then opens with the old or the new password. Another lets every keychain write succeed and then report a failure, and checks the same. Two tests let an envelope arrive or vanish while the password is being tried. One follows a device after you adopted the new CardSafe and checks that a planted vault with its envelope does not open with a password its author does not know. Three more tests cover when a device makes a new key pair, and one covers the window that hides the app in the app switcher.
 
 The tests leave these gaps:
 

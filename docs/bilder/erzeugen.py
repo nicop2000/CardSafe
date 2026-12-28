@@ -189,6 +189,7 @@ def places():
         ('vaultRequiredRecoverySheet', 'Data', 'Tresor hier angelegt: ohne Bogen geht es nicht weiter', 'grey', 'nicht verschlüsselt'),
         ('vaultDeviceID, vaultDeviceName', 'String', 'Kennung und Name dieses Geräts', 'grey', 'nicht verschlüsselt'),
         ('vaultKnownDeviceKeys', '[String: Data]', 'bestätigte Geräte mit Fingerabdruck ihres Schlüssels', 'grey', 'nicht verschlüsselt'),
+        ('vaultExcludedDeviceKeys', '[String: Data]', 'ausgeschlossene Geräte mit Fingerabdruck ihres Schlüssels', 'grey', 'nicht verschlüsselt'),
         ('vaultOpenedOnThisDevice', 'Bool', 'ob der Tresor hier schon einmal entsperrt wurde', 'grey', 'nicht verschlüsselt')])
     g.t(40, y + 12, 'Die Farben zeigen, was CardSafe selbst verschlüsselt. Zusätzlich gibt iOS Schlüsselbund-Einträge nur bei entsperrtem Gerät heraus.', 13, fill=MUTED)
     g.h = int(y + 36)
@@ -201,7 +202,7 @@ def unlock():
     g.box(60, 62, 1060, 88, 'grey', [
         ('Nur auf einem neuen Gerät: zuerst den Tresorschlüssel holen', 'b'),
         ('QR-Code auf einem anderen Gerät oder dem Wiederherstellungsbogen scannen, oder die 24 Wörter eintippen (Vault.enterSecret).', 'n'),
-        ('Vorher fragt die App nicht nach dem Passwort. Face ID braucht ihn nicht: die Kopie dort ist der Datenschlüssel selbst.', 's')])
+        ('Vorher fragt die App nicht nach dem Passwort, und auch Face ID öffnet nicht, solange er auf dem Gerät fehlt.', 's')])
     g.out.append('<g transform="translate(0,108)">')
     g.t(60, 86, 'Weg 1: mit dem Passwort', 15, bold=True)
     g.t(640, 86, 'Weg 2: mit Face ID oder Touch ID', 15, bold=True)
@@ -294,7 +295,7 @@ def replace():
     g.box(660, 412, 460, 78, 'purple', [('retiredKey.A', 'm'), ('Schlüssel A, verschlüsselt mit B. Gilt 30 Tage für Einträge', 'n'),
                                          ('von Geräten, die den Tausch noch nicht kennen.', 'n')], dash=True)
     g.box(660, 502, 460, 78, 'teal', [('envelope.<Gerät>', 'm'), ('Tresorschlüssel 2, je einmal für jedes bestätigte Gerät.', 'n'),
-                                       ('Für das ausgeschlossene Gerät gibt es keinen.', 'n')])
+                                       ('Für das ausgeschlossene Gerät gibt es keinen, auch später nicht.', 'n')])
     g.box(660, 592, 460, 46, 'red', [('vaultKey.A', 'x'), ('gelöscht: das alte Passwort öffnet nichts mehr', 'n')])
     g.box(660, 650, 460, 62, 'red', [('Tresorschlüssel 1', 'x'), ('auf diesem Gerät gelöscht, der alte', 'n'),
                                       ('Wiederherstellungsbogen gilt nicht mehr', 'n')])

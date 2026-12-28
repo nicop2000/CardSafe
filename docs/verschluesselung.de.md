@@ -52,14 +52,15 @@ dem Wiederherstellungsbogen. Allein öffnet er nichts, dazu braucht es auch das 
 Ebenso unverschlüsselt liegt dort der private Schlüssel des Geräts. Mit ihm öffnet das Gerät den Umschlag, in dem es
 nach einem Ausschluss den neuen Tresorschlüssel bekommt. Der Umschlag selbst wird synchronisiert.
 Die übrigen unverschlüsselten Angaben öffnen ebenfalls nichts: welches Gerät ausgeschlossen wurde, wie viele
-Fehlversuche es gab, welchem Schlüssel dieses Gerät vertraut und für welchen Tresorschlüssel der Bogen gesichert ist.
+Fehlversuche es gab, welchem Schlüssel dieses Gerät vertraut, welche Geräte es kennt und welche es ausgeschlossen hat
+und für welchen Tresorschlüssel der Bogen gesichert ist.
 
 ## Bild 3: Entsperren und Sperren
 
 ![Tresorschlüssel auf einem neuen Gerät, Entsperren mit Passwort oder Face ID, Prüfung gegen den Pin, Sperren](bilder/verschluesselung-3-entsperren.svg)
 
 Ein neues Gerät braucht zuerst den Tresorschlüssel. Vorher zeigt es kein Passwortfeld. Danach enden beide Wege beim
-selben Datenschlüssel. Danach prüft das Gerät, ob es der Schlüssel ist, den es sich beim
+selben Datenschlüssel. Auch Face ID öffnet nicht, solange der Tresorschlüssel auf dem Gerät fehlt. Danach prüft das Gerät, ob es der Schlüssel ist, den es sich beim
 ersten Entsperren gemerkt hat. So fällt auf, wenn jemand im Schlüsselbund einen fremden Schlüsseldatensatz
 untergeschoben hat.
 
@@ -74,12 +75,14 @@ brauchen.
 
 Den neuen Tresorschlüssel bekommt jedes Gerät, das du auf dem ausschließenden Gerät als deins bestätigt hast, in einem
 eigenen Umschlag. Öffnen kann ihn nur der private Schlüssel dieses Geräts. Das ausgeschlossene Gerät bekommt keinen
-Umschlag. Sein Besitzer öffnet deshalb auch dann nichts, wenn er das neue Passwort erfährt. Ein Gerät ohne Umschlag
+Umschlag, auch bei keinem späteren Ausschluss von diesem Gerät aus: Es merkt sich in den UserDefaults, wen es
+ausgeschlossen hat, und dort kommt der Besitzer des ausgeschlossenen Geräts nicht hin. Sein Besitzer öffnet deshalb auch dann nichts, wenn er das neue Passwort erfährt. Ein Gerät ohne Umschlag
 fragt nach den 24 Wörtern des neuen Tresorschlüssels. Der Umschlag entscheidet nicht, welchem Schlüssel ein Gerät
 folgt. Das tun allein Pin und Handover.
 
 Bricht der Tausch ab, sperrt sich das Gerät nicht aus: Der alte Tresorschlüssel bleibt neben dem neuen liegen, bis der
-neue Schlüsseldatensatz gespeichert ist.
+neue Schlüsseldatensatz gespeichert ist. Den neuen verwirft es nach einem Fehler nur, wenn der neue Datensatz
+nachweislich nicht im Schlüsselbund liegt.
 
 Der Ausschluss wirkt nur nach vorn. Was das ausgeschlossene Gerät vorher lesen konnte, kennt sein Besitzer weiterhin.
 Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr. Die App erinnert daran, den neuen zu sichern.

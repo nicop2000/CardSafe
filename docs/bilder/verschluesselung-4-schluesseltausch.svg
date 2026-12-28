@@ -61,7 +61,7 @@
 <rect x="660" y="502" width="460" height="78" rx="8" fill="#dff7f8" stroke="#0a7b83" stroke-width="1.5"/>
 <text x="674" y="527.0" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="start">envelope.&lt;Gerät&gt;</text>
 <text x="674" y="546.0" font-size="13" fill="#1f2328" text-anchor="start">Tresorschlüssel 2, je einmal für jedes bestätigte Gerät.</text>
-<text x="674" y="565.0" font-size="13" fill="#1f2328" text-anchor="start">Für das ausgeschlossene Gerät gibt es keinen.</text>
+<text x="674" y="565.0" font-size="13" fill="#1f2328" text-anchor="start">Für das ausgeschlossene Gerät gibt es keinen, auch später nicht.</text>
 <rect x="660" y="592" width="460" height="46" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
 <text x="674" y="610.5" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-decoration="line-through" fill="#1f2328" text-anchor="start">vaultKey.A</text>
 <text x="674" y="629.5" font-size="13" fill="#1f2328" text-anchor="start">gelöscht: das alte Passwort öffnet nichts mehr</text>
