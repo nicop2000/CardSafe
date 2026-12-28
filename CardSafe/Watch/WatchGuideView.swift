@@ -100,7 +100,9 @@ struct WatchGuideView: View {
                 .font(.headline)
                 .foregroundStyle(.green)
                 .accessibilityIdentifier("watch.isOn")
-            Text("Noch zeigt sie nichts. Öffne eine Karte oder Notiz und schalte dort „Auf der Watch zeigen“ ein.")
+            Text(watch.sharedIDs.isEmpty
+                 ? "Noch zeigt sie nichts. Öffne eine Karte oder Notiz und schalte dort „Auf der Watch zeigen“ ein."
+                 : "Sie zeigt die Einträge, die du freigegeben hast. Weitere gibst du frei, indem du eine Karte oder Notiz öffnest und dort „Auf der Watch zeigen“ einschaltest.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

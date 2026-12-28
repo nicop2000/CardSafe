@@ -67,6 +67,9 @@ struct LockedModifier: ViewModifier {
             vault.applySyncSetting()
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase != .background {
+                vault.catchUpWithLaunch()
+            }
             if newPhase == .active {
                 let wasAwayTooLong = leftActiveAt.map { ContinuousClock.now - $0 >= settingsAccessor.autoLockDelay.duration } ?? false
                 leftActiveAt = nil

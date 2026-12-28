@@ -108,7 +108,7 @@ final class KeychainAccessorTests {
 
         try accessor.revoke(deviceID: id, at: Date(timeIntervalSince1970: 5), sync: false)
 
-        #expect(accessor.isRevoked(deviceID: id))
+        #expect(accessor.isRevoked(deviceID: id) == true)
         let stored: Data = try manager.genericItems.fetchItem(key: "revoked." + id.uuidString)
         #expect(try JSONDecoder().decode(DeviceRevocation.self, from: stored).deviceID == id)
     }
@@ -133,6 +133,21 @@ final class KeychainAccessorTests {
 
         #expect(copy(of: Card.visa.id, synced: true) == nil)
         #expect(copy(of: Card.visa.id, synced: false) != nil)
+    }
+
+    @Test("An exclusion can be read while the device is locked, also one that was stored otherwise before, and stays so when sync changes")
+    func exclusionIsReadableWhileLocked() throws {
+        let id = UUID()
+        let itemKey = VaultItemKind.revocation.key(for: id)
+        try manager.genericItems.saveItem(item: Data(), key: itemKey, accessLevel: .whenUnlocked, synchronize: false)
+
+        try accessor.revoke(deviceID: id, at: .distantPast, sync: false)
+        #expect(manager.genericItems.accessLevelFor(key: itemKey) == .afterFirstUnlock)
+
+        accessor.setSync(true)
+        #expect(manager.genericItems.accessLevelFor(key: itemKey) == .afterFirstUnlock)
+        #expect(accessor.isRevoked(deviceID: id) == true)
+        #expect(manager.genericItems.allKeys() == [itemKey])
     }
 
     @Test("setSync merges leftover duplicates and keeps the iCloud version")
@@ -172,7 +187,7 @@ final class KeychainAccessorTests {
         try accessor.resetEverything()
 
         #expect(manager.genericItems.allKeys().isEmpty)
-        #expect(!accessor.hasPassword)
+        #expect(accessor.storedVault == .absent)
     }
 
     private func allCards() -> [Card] {

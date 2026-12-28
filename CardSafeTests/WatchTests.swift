@@ -274,6 +274,221 @@ final class WatchTests {
         #expect(store.entryIDs().isEmpty)
     }
 
+    /// Another device that replaces the password, the key and the secret because a third one is lost.
+    private func replaceTheKeyElsewhere() async {
+        let tablet = Vault(storage: storage, iterations: 10, syncEnabled: { false }, defaults: freshDefaults("tablet"),
+                           device: { DeviceDescription(name: "Tablet", kind: .tablet) })
+        _ = await tablet.unlock(password: "secret-12")
+        #expect(await tablet.exclude(deviceID: UUID(), .unknown(newPassword: "secret-34")) == .excluded)
+    }
+
+    private func expectNothingIsLeftForTheWatch() async {
+        #expect(await watchSituation() == .off)
+        #expect(share.isOn == false)
+        #expect((try? store.watchPublicKey()) == nil)
+        #expect(store.entryIDs().isEmpty)
+        #expect(watch.keys.key == nil)
+    }
+
+    @Test("A key that another device replaced ends the watch, whether the vault is locked or open at that time", arguments: [true, false])
+    func replacedKeySwitchesTheWatchOff(isLocked: Bool) async throws {
+        let vault = await makeVaultWithWatch()
+        try vault.save(Card.visa)
+        vault.showOnWatch(true, entryID: Card.visa.id)
+        if isLocked {
+            vault.lock()
+        }
+
+        await replaceTheKeyElsewhere()
+
+        await expectNothingIsLeftForTheWatch()
+        #expect(vault.state == .locked)
+        #expect(vault.passwordChangedElsewhere)
+    }
+
+    @Test("A replacement that the new password is the first to come upon ends the watch as well")
+    func replacementFoundWhileUnlockingSwitchesTheWatchOff() async throws {
+        let vault = await makeVaultWithWatch()
+        try vault.save(Card.visa)
+        vault.showOnWatch(true, entryID: Card.visa.id)
+        vault.lock()
+        await replaceTheKeyElsewhere()
+
+        #expect(await vault.unlock(password: "secret-34"))
+
+        await expectNothingIsLeftForTheWatch()
+    }
+
+    @Test("A vault deleted on another device ends the watch while this one is locked")
+    func vaultDeletedElsewhereSwitchesTheWatchOff() async throws {
+        let vault = await makeVaultWithWatch()
+        try vault.save(Card.visa)
+        vault.showOnWatch(true, entryID: Card.visa.id)
+        vault.lock()
+        storage.keyRecordIDs().forEach(storage.deleteRecord)
+
+        await expectNothingIsLeftForTheWatch()
+    }
+
+    @Test("A vault deleted while the app was not running ends the watch when the watch wakes the app")
+    func vaultDeletedBeforeTheLaunchSwitchesTheWatchOff() async throws {
+        let vault = await makeVaultWithWatch()
+        try vault.save(Card.visa)
+        vault.showOnWatch(true, entryID: Card.visa.id)
+        storage.keyRecordIDs().forEach(storage.deleteRecord)
+
+        let relaunched = makeVault()
+
+        #expect(relaunched.state == .setupRequired)
+        await expectNothingIsLeftForTheWatch()
+    }
+
+    @Test("While it cannot be read whether this device was excluded, the watch gets nothing and nothing is deleted")
+    func unreadableExclusionIsNotTakenForNone() async throws {
+        let vault = await makeVaultWithWatch()
+        try vault.save(Card.visa)
+        vault.showOnWatch(true, entryID: Card.visa.id)
+        vault.lock()
+        let note = VaultItemKind.revocation.key(for: vault.thisDeviceID)
+        // Not what the note is read as, so reading it fails with something else than "not found".
+        try manager.genericItems.saveItem(item: "?", key: note, synchronize: false)
+
+        #expect(await watchSituation() == .phoneLocked)
+        #expect(await watch.client.entry(id: Card.visa.id) == nil)
+        #expect(vault.state == .locked)
+        #expect(share.isOn)
+        #expect(watch.keys.key != nil)
+
+        try manager.genericItems.deleteItem(key: note)
+        #expect(await watchSituation() == .list([item(.visa)]))
+    }
+
+    @Test("An iPhone that cannot read what it keeps for the watch says so, and the watch keeps its key")
+    func unreadableKeychainIsNotOff() async throws {
+        let vault = await makeVaultWithWatch()
+        try KeychainManager(serviceName: "WatchTests.watch", accessGroup: nil).genericItems
+            .saveItem(item: "?", key: "watchKey", accessLevel: .afterFirstUnlockThisDeviceOnly, synchronize: false)
+
+        #expect(await watchSituation() == .phoneLocked)
+        #expect(watch.keys.key != nil)
+        #expect(vault.state == .unlocked)
+    }
+
+    // MARK: - Switching on takes a while
+
+    @Test("A vault that was locked, deleted or shut out while the watch was asked for its key does not switch it on",
+          arguments: ["locked", "wiped", "excluded"])
+    func switchingOnStopsWhenTheVaultShuts(event: String) async throws {
+        let slowWatch = SlowWatch(watch)
+        share = WatchShare(store: store, link: slowWatch)
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        slowWatch.whileAsked = { [storage] in
+            switch event {
+                case "locked": vault.lock()
+                case "wiped": vault.wipe()
+                default: try? storage.revoke(deviceID: vault.thisDeviceID, at: .now, sync: false)
+            }
+        }
+
+        #expect(await vault.switchOnWatch(password: "secret-12") == .failed)
+
+        #expect(vault.state != .unlocked)
+        await expectNothingIsLeftForTheWatch()
+    }
+
+    @Test("A watch that asks before the iPhone has stored its key is not told that it is off, and keeps the key")
+    func watchAsksWhileItIsSwitchedOn() async throws {
+        let slowWatch = SlowWatch(watch)
+        share = WatchShare(store: store, link: slowWatch)
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+        slowWatch.whileAsked = { [watch] in
+            await watch.client.setLookedAt(true)
+            #expect(watch.keys.key != nil)
+        }
+
+        #expect(await vault.switchOnWatch(password: "secret-12") == .on)
+
+        #expect(await watchSituation() == .empty)
+        #expect(share.isOn)
+    }
+
+    @Test("An \"off\" that was sent before the iPhone asked for the key does not cost the watch that key")
+    func lateOffKeepsTheKey() async throws {
+        let phone = CannedPhone()
+        let keys = LoopbackWatch.Keys()
+        keys.key = try WatchKey()
+        let client = WatchClient(keys: keys, phone: phone)
+        phone.answer = {
+            _ = client.answer(.publicKey)
+            return .off
+        }
+        await client.setLookedAt(true)
+        #expect(client.situation == .off)
+        #expect(keys.key != nil)
+
+        phone.answer = { .off }
+        await client.refresh()
+        #expect(keys.key == nil)
+    }
+
+    // MARK: - Started on a locked iPhone
+
+    /// The keychain of a locked iPhone names none of the vault's items. An empty one stands for that here.
+    private final class Lock {
+        var isUnlocked = false
+    }
+
+    private func makeVaultOfLockedPhone(_ lock: Lock) -> Vault {
+        let locked = KeychainAccessor(
+            keychainManager: manager, biometricKeys: storage.biometricKeys, failedAttempts: storage.failedAttempts,
+            secret: storage.secret, deviceKey: storage.deviceKey, isReadable: { lock.isUnlocked })
+        return Vault(storage: locked, iterations: 10, syncEnabled: { false }, defaults: defaults, watch: share)
+    }
+
+    @Test("Started on a locked iPhone, the vault counts as locked and no second one can be made")
+    func startOnALockedPhone() async throws {
+        let lock = Lock()
+        let vault = makeVaultOfLockedPhone(lock)
+        #expect(vault.state == .locked)
+        #expect(AppScreen(state: vault.state, stage: AppStage(launchingInto: vault.state), sheet: vault.recoverySheet) == .lock)
+        #expect(await vault.createPassword("secret-99") == false)
+        vault.catchUpWithLaunch()
+        #expect(vault.state == .locked)
+        #expect(storage.vaultRecords().isEmpty)
+
+        _ = await makeVault().createPassword("secret-12")
+        lock.isUnlocked = true
+        vault.catchUpWithLaunch()
+
+        #expect(vault.state == .locked)
+        #expect(vault.awaitsFirstUnlockHere == false)
+        #expect(vault.canUnlockWithBiometrics == storage.biometricKeys.hasKeys)
+        #expect(await vault.createPassword("secret-99") == false)
+        #expect(storage.vaultRecords().count == 1)
+        #expect(await vault.unlock(password: "secret-12"))
+    }
+
+    @Test("Started on a locked iPhone without a vault, the setup comes once the keychain can be read")
+    func startOnALockedPhoneWithoutAVault() async {
+        let lock = Lock()
+        let vault = makeVaultOfLockedPhone(lock)
+        #expect(vault.state == .locked)
+
+        lock.isUnlocked = true
+        vault.catchUpWithLaunch()
+        #expect(vault.state == .setupRequired)
+
+        // Locked again during the setup.
+        lock.isUnlocked = false
+        #expect(await vault.createPassword("secret-12") == false)
+        #expect(vault.state == .locked)
+        lock.isUnlocked = true
+        vault.catchUpWithLaunch()
+        #expect(await vault.createPassword("secret-12"))
+    }
+
     // MARK: - The watch's key
 
     @Test("A watch that shows up with another key, or with none, gets nothing: the copies are dropped and the watch is off")
@@ -365,6 +580,50 @@ final class WatchTests {
         watch.obstacle = .notInReach
         #expect(await watchSituation() == .off)
     }
+
+    @Test("A connection that did not start is explained, and trying again starts it")
+    func connectionThatDidNotStart() async {
+        let phone = CannedPhone()
+        phone.connection = .starting
+        let client = WatchClient(keys: LoopbackWatch.Keys(), phone: phone)
+        await client.setLookedAt(true)
+        #expect(client.situation == .loading)
+
+        phone.connection = .failed
+        await client.refresh()
+        #expect(client.situation == .notConnected)
+
+        await client.retry()
+        #expect(client.situation == .empty)
+    }
+}
+
+/// The watch, with something happening between the iPhone's question for its key and the arrival of the key.
+@MainActor
+private final class SlowWatch: WatchLink {
+    private let watch: LoopbackWatch
+    var whileAsked: () async -> Void = {}
+
+    init(_ watch: LoopbackWatch) {
+        self.watch = watch
+    }
+
+    var isSupported: Bool { watch.isSupported }
+    var obstacle: WatchLinkObstacle? { watch.obstacle }
+    var answer: ((WatchRequest) -> PhoneReply?)? {
+        get { watch.answer }
+        set { watch.answer = newValue }
+    }
+
+    func askWatch(_ request: PhoneRequest) async -> WatchReply? {
+        let reply = await watch.askWatch(request)
+        await whileAsked()
+        return reply
+    }
+
+    func publish(_ state: PhoneState) {
+        watch.publish(state)
+    }
 }
 
 /// An iPhone that answers with whatever it was given, whatever it is asked.
@@ -372,12 +631,19 @@ final class WatchTests {
 private final class CannedPhone: PhoneLink {
     var list: WatchCopy?
     var entry: WatchCopy?
-    let isStarted = true
+    /// Says something else than what was asked for.
+    var answer: (() -> PhoneReply)?
+    var connection = PhoneConnection.up
     let isReachable = true
     let phoneState: PhoneState? = nil
 
+    func connect() {
+        connection = .up
+    }
+
     func ask(_ request: WatchRequest) async -> PhoneReply? {
-        switch request {
+        if let answer { return answer() }
+        return switch request {
             case .list: list.map(PhoneReply.list) ?? .nothing
             case .entry: entry.map(PhoneReply.entry) ?? .nothing
         }

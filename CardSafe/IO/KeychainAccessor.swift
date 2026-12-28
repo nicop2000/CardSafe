@@ -44,17 +44,30 @@ class KeychainAccessor {
     let failedAttempts: FailedAttemptStore
     let secret: VaultSecretStore
     let deviceKey: DeviceKeyStore
+    /// Whether the keychain hands out items that need an unlocked device. A listing leaves them out while
+    /// the device is locked, so an empty one means nothing then.
+    private let isReadable: () -> Bool
 
     init(keychainManager: KeychainManager = KeychainManager(serviceName: "CardSafe", accessGroup: nil),
          biometricKeys: BiometricKeyStore = BiometricKeyStore(service: "CardSafe.biometric"),
          failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts"),
          secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret"),
-         deviceKey: DeviceKeyStore = DeviceKeyStore(service: "CardSafe.deviceKey")) {
+         deviceKey: DeviceKeyStore = DeviceKeyStore(service: "CardSafe.deviceKey"),
+         isReadable: @escaping () -> Bool = KeychainAccessor.canStoreUnlockedItem) {
+        self.isReadable = isReadable
         self.keychainManager = keychainManager
         self.biometricKeys = biometricKeys
         self.failedAttempts = failedAttempts
         self.secret = secret
         self.deviceKey = deviceKey
+    }
+
+    /// An item of the class the vault's items have can only be stored while such items can be read.
+    static func canStoreUnlockedItem() -> Bool {
+        let probe = KeychainManager(serviceName: "CardSafe.probe", accessGroup: nil).genericItems
+        defer { try? probe.deleteItem(key: "probe", synchronize: false) }
+        return (try? probe.saveItem(
+            item: true, key: "probe", accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false, updateWhenExists: true)) != nil
     }
 
     private var items: GenericItemsManager { keychainManager.genericItems }
@@ -102,12 +115,14 @@ class KeychainAccessor {
     enum StoredVault {
         case present
         case absent
-        /// Items with a key record's name are there and could not be read. They may well be a vault.
+        /// Items with a key record's name are there and could not be read, or the device is locked and
+        /// nothing can be said about what is there. It may well be a vault.
         case unreadable
     }
 
     var storedVault: StoredVault {
-        var unreadable = false
+        // Before the listing: a device that is unlocked in between has then not been taken for an empty one.
+        var unreadable = !isReadable()
         for key in itemKeys(of: .keyRecord) {
             do {
                 if record(from: try keyRecordData(itemKey: key), itemKey: key) != nil {
@@ -119,10 +134,6 @@ class KeychainAccessor {
             }
         }
         return unreadable ? .unreadable : .absent
-    }
-
-    var hasPassword: Bool {
-        storedVault != .absent
     }
 
     /// True when a key record lives in iCloud, which only happens while sync is turned on on some device.
@@ -293,9 +304,17 @@ class KeychainAccessor {
         try store(try JSONEncoder().encode(revocation), key: VaultItemKind.revocation.key(for: deviceID), sync: sync)
     }
 
-    func isRevoked(deviceID: UUID) -> Bool {
-        let stored: Data? = try? items.fetchItem(key: VaultItemKind.revocation.key(for: deviceID))
-        return stored != nil
+    /// Nil when that could not be read. A note that an earlier version of the app stored is not readable
+    /// while the device is locked.
+    func isRevoked(deviceID: UUID) -> Bool? {
+        do {
+            let _: Data = try items.fetchItem(key: VaultItemKind.revocation.key(for: deviceID))
+            return true
+        } catch KeychainError.itemNotFound {
+            return false
+        } catch {
+            return nil
+        }
     }
 
     // MARK: - Envelopes
@@ -371,7 +390,10 @@ class KeychainAccessor {
     }
 
     func store<T: Encodable>(_ item: T, key: String, sync: Bool) throws {
-        try items.saveItem(item: item, key: key, synchronize: sync, updateWhenExists: true)
+        // The watch is answered while the device is locked, and an exclusion has to be seen then.
+        // The note holds a device's id and a date, neither of which is secret.
+        let accessLevel: KeychainItemAccessLevel = VaultItemKind(key: key) == .revocation ? .afterFirstUnlock : .whenUnlocked
+        try items.saveItem(item: item, key: key, accessLevel: accessLevel, synchronize: sync, updateWhenExists: true)
         do {
             try items.deleteItem(key: key, synchronize: !sync)
         } catch KeychainError.itemNotFound {

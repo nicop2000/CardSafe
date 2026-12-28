@@ -147,6 +147,9 @@ final class Vault: ObservableObject {
     private static let requiredSheetKey = "vaultRequiredRecoverySheet"
     private static let lastSeenInterval: TimeInterval = 3600
     private var lockoutExpiry: Task<Void, Never>?
+    /// Set when the keychain could not be read when it was looked for a vault, as when the watch wakes the app
+    /// on a locked iPhone. The vault counts as locked until it is known whether there is one.
+    private var vaultIsUncertain: Bool
 
     init(storage: KeychainAccessor = KeychainAccessor(),
          iterations: Int = VaultCrypto.defaultIterations,
@@ -181,12 +184,34 @@ final class Vault: ObservableObject {
         self.syncEnabled = syncEnabled
         self.adoptSync = adoptSync
         self.biometricsEnabled = biometricsEnabled
-        self.state = storage.hasPassword ? .locked : .setupRequired
+        let storedVault = storage.storedVault
+        self.state = storedVault == .absent ? .setupRequired : .locked
+        self.vaultIsUncertain = storedVault == .unreadable
         self.canUnlockWithBiometrics = biometricsEnabled() && storage.biometricKeys.hasKeys
         refreshLockout()
         checkAccess()
         // The watch asks while the app is in the background, where nothing else looks for an exclusion.
-        watch?.beforeAnswering = { [weak self] in self?.checkAccess() }
+        watch?.mayAnswer = { [weak self] in self?.mayAnswerWatch() ?? false }
+    }
+
+    /// Call before the app is seen. Takes in what could not be read when the app was started.
+    func catchUpWithLaunch() {
+        guard vaultIsUncertain else { return }
+        let found = lookForVault()
+        guard !vaultIsUncertain else { return }
+        awaitsFirstUnlockHere = !defaults.bool(forKey: Self.openedHereKey)
+        canUnlockWithBiometrics = biometricsEnabled() && storage.biometricKeys.hasKeys
+        if state == .locked, found != state {
+            state = found
+        }
+        refreshLockout()
+        checkAccess()
+    }
+
+    private func lookForVault() -> State {
+        let storedVault = storage.storedVault
+        vaultIsUncertain = storedVault == .unreadable
+        return storedVault == .absent ? .setupRequired : .locked
     }
 
     // MARK: - Locking
@@ -194,7 +219,7 @@ final class Vault: ObservableObject {
     /// While the setup screen is showing, a vault from another device can arrive through iCloud.
     /// Creating a second password then would leave two vaults that cannot read each other's entries.
     func checkForExistingVault() {
-        guard state == .setupRequired, storage.hasPassword else { return }
+        guard state == .setupRequired, lookForVault() == .locked else { return }
         state = .locked
     }
 
@@ -351,6 +376,7 @@ final class Vault: ObservableObject {
     /// both arrive through iCloud at any moment.
     func checkAccess() {
         defer {
+            endWatchWithoutVault()
             noteExclusionsElsewhere()
             refreshMissingSecret()
             // Another device may have recorded the sheet as kept in the meantime.
@@ -359,7 +385,7 @@ final class Vault: ObservableObject {
             }
         }
         guard state != .setupRequired else { return }
-        if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) {
+        if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) == true {
             guard state != .excluded else { return }
             dropKeys()
             forgetAccessWithoutPassword()
@@ -370,6 +396,24 @@ final class Vault: ObservableObject {
             // A locked device holds no key, but its pin is enough to see a replacement as soon as it arrives.
             followHandovers(in: storage.vaultRecords())
         }
+    }
+
+    /// The watch reads its copies without a key of the vault, so a locked vault that is deleted elsewhere
+    /// has to end that by itself. The pinned key's record is what tells: a device without a pin knows no
+    /// vault, unless the pin is out of reach because the device was not unlocked since it restarted.
+    private func endWatchWithoutVault() {
+        guard let watch, watch.isOn else { return }
+        let isGone = pin.map { storage.hasRecord(id: $0.key.id) == false } ?? (storage.storedVault != .unreadable)
+        if isGone {
+            watch.switchOff()
+        }
+    }
+
+    /// False when it could not be read whether another device has excluded this one.
+    private func mayAnswerWatch() -> Bool {
+        checkAccess()
+        guard let storedDeviceID else { return pin != nil }
+        return storage.isRevoked(deviceID: storedDeviceID) == false
     }
 
     private func standing(of key: DataKey, in records: [VaultKeyRecord]) -> Standing {
@@ -512,7 +556,7 @@ final class Vault: ObservableObject {
         awaitsFirstUnlockHere = true
         recoverySheet = .required
         refreshLockout()
-        state = storage.hasPassword ? .locked : .setupRequired
+        state = lookForVault()
         refreshMissingSecret()
     }
 
@@ -773,11 +817,13 @@ final class Vault: ObservableObject {
                 break
             case .line(let successors):
                 guard let newest = successors.last else { return }
+                watch?.switchOff()
                 replacedKeyIDs.formUnion([pin.key.id] + successors.dropLast().map(\.id))
                 self.pin = Pin(key: newest)
                 // A key is only ever replaced together with the password.
                 passwordChangedElsewhere = true
             case .contested:
+                watch?.switchOff()
                 pin.isContested = true
                 self.pin = pin
         }
@@ -978,7 +1024,7 @@ final class Vault: ObservableObject {
     /// Another device's exclusion reaches this one as a note in the keychain, which whoever holds the excluded
     /// device can delete again. Once this device has seen the note for a device it knows, it keeps that itself.
     private func noteExclusionsElsewhere() {
-        for (id, fingerprint) in knownDevices where storage.isRevoked(deviceID: id) {
+        for (id, fingerprint) in knownDevices where storage.isRevoked(deviceID: id) == true {
             rememberAsExcluded(id, fingerprint: fingerprint)
         }
     }
@@ -991,7 +1037,7 @@ final class Vault: ObservableObject {
         guard device.id != storedDeviceID else { return .known }
         let fingerprint = DeviceKey.fingerprint(of: device.publicKey)
         let excluded = excludedDevices
-        if excluded[device.id] != nil || excluded.values.contains(fingerprint) || storage.isRevoked(deviceID: device.id) {
+        if excluded[device.id] != nil || excluded.values.contains(fingerprint) || storage.isRevoked(deviceID: device.id) == true {
             return .excluded
         }
         guard let remembered = knownDevices[device.id] else { return .new }
@@ -1061,7 +1107,7 @@ final class Vault: ObservableObject {
     }
 
     private func registerThisDevice() {
-        if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) {
+        if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) == true {
             // The excluded id stays excluded, and so does its key pair: the device that excluded this one
             // remembers both. This device returns as a new entry that the others get to see.
             defaults.removeObject(forKey: Self.deviceIDKey)

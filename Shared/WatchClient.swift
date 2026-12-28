@@ -7,17 +7,28 @@ enum WatchSituation: Equatable {
     /// The iPhone shares nothing with this watch.
     case off
     case noPasscode
+    /// The connection to the iPhone did not start.
+    case notConnected
     /// Switched on, but the iPhone does not answer.
     case unreachable
+    /// The iPhone answers, but has to be unlocked before it can read anything.
+    case phoneLocked
     /// Switched on, and no entry is marked for the watch.
     case empty
     case list([WatchListItem])
 }
 
+/// Nothing is known about the iPhone before the connection is up.
+enum PhoneConnection {
+    case starting
+    case failed
+    case up
+}
+
 @MainActor
 protocol PhoneLink: AnyObject {
-    /// False until the connection is up. Before that nothing is known about the iPhone.
-    var isStarted: Bool { get }
+    var connection: PhoneConnection { get }
+    func connect()
     var isReachable: Bool { get }
     /// What the iPhone last told about itself, nil if it never has.
     var phoneState: PhoneState? { get }
@@ -42,6 +53,10 @@ final class WatchClient: ObservableObject {
     private let keys: WatchKeyStoring
     private let phone: PhoneLink
     private var isLookedAt = false
+    /// How often the iPhone has asked for the key. It is about to share with a key it was just given,
+    /// so an "off" it sent before that says nothing about that key.
+    private var keyRequests = 0
+    private var refreshes = 0
 
     init(keys: WatchKeyStoring, phone: PhoneLink) {
         self.keys = keys
@@ -60,11 +75,22 @@ final class WatchClient: ObservableObject {
 
     /// Call as well when the iPhone comes into reach, goes out of it, or says something new about itself.
     func refresh() async {
-        guard isLookedAt, phone.isStarted else { return }
-        let found = await currentSituation()
-        if isLookedAt, found != situation {
+        guard isLookedAt, phone.connection != .starting else { return }
+        refreshes += 1
+        let refresh = refreshes
+        let found = await phone.connection == .up ? currentSituation() : .notConnected
+        // An answer that a later question has overtaken no longer counts.
+        if isLookedAt, refresh == refreshes, found != situation {
             situation = found
         }
+    }
+
+    func retry() async {
+        if phone.connection == .failed {
+            situation = .loading
+            phone.connect()
+        }
+        await refresh()
     }
 
     private func currentSituation() async -> WatchSituation {
@@ -74,6 +100,7 @@ final class WatchClient: ObservableObject {
         } catch {
             return .unreachable
         }
+        let keyRequestsBefore = keyRequests
         // The iPhone is asked even without a key: if it still shares with a key this watch has lost,
         // it drops those copies on hearing so.
         guard phone.isReachable, let reply = await phone.ask(.list(watchKey: key?.fingerprint ?? Data())) else {
@@ -84,9 +111,13 @@ final class WatchClient: ObservableObject {
         guard keys.deviceHasPasscode else { return .noPasscode }
         switch reply {
             case .off:
-                // Nothing is sealed to this key any more.
-                keys.delete()
+                if keyRequests == keyRequestsBefore {
+                    // Nothing is sealed to this key any more.
+                    keys.delete()
+                }
                 return .off
+            case .phoneLocked:
+                return .phoneLocked
             case .list(let copy):
                 guard let opened = key?.open(copy, as: .list),
                       let items = try? JSONDecoder().decode([WatchListItem].self, from: opened), !items.isEmpty else {
@@ -114,6 +145,7 @@ final class WatchClient: ObservableObject {
     func answer(_ request: PhoneRequest) -> WatchReply {
         switch request {
             case .publicKey:
+                keyRequests += 1
                 guard keys.deviceHasPasscode else { return .noPasscode }
                 guard let key = try? keys.loadOrCreate() else { return .failed }
                 return .publicKey(key.publicKey)

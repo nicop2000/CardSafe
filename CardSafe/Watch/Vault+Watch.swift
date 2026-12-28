@@ -5,7 +5,12 @@ extension Vault {
     /// can be read without it.
     func switchOnWatch(password: String) async -> WatchShare.SwitchOnResult {
         guard let watch else { return .failed }
-        return await watch.switchOn { await self.confirm(password: password) }
+        return await watch.switchOn {
+            await self.confirm(password: password)
+        } isStillAllowed: {
+            self.checkAccess()
+            return self.state == .unlocked
+        }
     }
 
     /// Marks an entry for the watch or takes the mark away.

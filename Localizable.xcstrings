@@ -4849,6 +4849,22 @@
         }
       }
     },
+    "Sie zeigt die Einträge, die du freigegeben hast. Weitere gibst du frei, indem du eine Karte oder Notiz öffnest und dort „Auf der Watch zeigen“ einschaltest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It shows the entries you have shared. To share more, open a card or note and turn on “Show on the watch” there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las entradas que has compartido. Para compartir más, abre una tarjeta o nota y activa allí «Mostrar en el reloj»."
+          }
+        }
+      }
+    },
     "Sieh auf deinem Ausdruck oder in deiner PDF nach und gib diese drei Wörter ein." : {
       "localizations" : {
         "en" : {

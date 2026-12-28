@@ -45,6 +45,24 @@ struct WatchRootView: View {
                         "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt.",
                         "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein."
                     ])
+            case .notConnected:
+                WatchExplanation(
+                    mood: .worried,
+                    title: "Keine Verbindung zum iPhone",
+                    paragraphs: [
+                        "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen.",
+                        "Versuche es erneut. Hilft das nicht, starte die Watch neu."
+                    ],
+                    retry: retry)
+            case .phoneLocked:
+                WatchExplanation(
+                    mood: .asleep,
+                    title: "Entsperre dein iPhone einmal",
+                    paragraphs: [
+                        "Dein iPhone ist in Reichweite, darf die freigegebenen Einträge aber gerade nicht lesen. Nach einem Neustart ist das so, bis du es einmal entsperrt hast.",
+                        "Entsperre dein iPhone und versuche es dann hier erneut."
+                    ],
+                    retry: retry)
             case .unreachable:
                 WatchExplanation(
                     mood: .searching,
@@ -80,7 +98,7 @@ struct WatchRootView: View {
 
     private func retry() {
         Task {
-            await client.refresh()
+            await client.retry()
         }
     }
 }

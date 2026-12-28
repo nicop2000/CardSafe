@@ -30,6 +30,8 @@ enum PhoneReply: Codable, Equatable {
     case entry(WatchCopy)
     /// Switched on, but what was asked for is not there: no list yet, or an entry that is no longer shared.
     case nothing
+    /// The iPhone is there but cannot read its keychain, as after a restart until it is unlocked once.
+    case phoneLocked
 }
 
 /// What the iPhone asks the watch for.

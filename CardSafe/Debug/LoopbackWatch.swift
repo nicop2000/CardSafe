@@ -31,8 +31,10 @@ final class LoopbackWatch: WatchLink, PhoneLink {
     private(set) var phoneState: PhoneState?
 
     var isSupported: Bool { true }
-    var isStarted: Bool { true }
+    var connection: PhoneConnection { .up }
     var isReachable: Bool { obstacle == nil }
+
+    func connect() {}
 
     func askWatch(_ request: PhoneRequest) async -> WatchReply? {
         guard isReachable, let request = Self.sent(request) else { return nil }

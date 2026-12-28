@@ -41,8 +41,12 @@ final class WatchShare: ObservableObject {
     /// Set when the watch was switched off here because its key was no longer the one the copies were sealed to,
     /// as after the app was installed on the watch anew.
     @Published private(set) var watchKeyChanged = false
-    /// Run before every answer to the watch. The vault looks there whether this device was shut out in the meantime.
-    var beforeAnswering: (() -> Void)?
+    /// Asked before every answer to the watch. The vault looks there whether this device was shut out in the
+    /// meantime. False when that could not be found out: then nothing is handed out.
+    var mayAnswer: (() -> Bool)?
+    /// Set from asking the watch for its key until the key is stored. "Off" would be wrong by the time
+    /// the watch hears it, and the watch deletes its key on hearing it.
+    private var isTakingKey = false
     private let store: WatchShareStore
     private let link: WatchLink
 
@@ -59,15 +63,21 @@ final class WatchShare: ObservableObject {
     /// Reads again what is stored. Until the iPhone was unlocked once after a restart nothing can be read,
     /// and the app may have been started in the background before that.
     func reload() {
-        guard let publicKey = try? store.watchPublicKey() else {
-            isOn = false
-            sharedIDs = []
-            watchKeyChanged = store.watchKeyChanged
-            return
+        let isOn = (try? store.watchPublicKey()) != nil
+        if isOn != self.isOn {
+            self.isOn = isOn
         }
-        isOn = true
-        sharedIDs = store.entryIDs()
-        watchKeyChanged = false
+        note(sharedIDs: isOn ? store.entryIDs() : [])
+        let watchKeyChanged = !isOn && store.watchKeyChanged
+        if watchKeyChanged != self.watchKeyChanged {
+            self.watchKeyChanged = watchKeyChanged
+        }
+    }
+
+    private func note(sharedIDs: Set<String>) {
+        if sharedIDs != self.sharedIDs {
+            self.sharedIDs = sharedIDs
+        }
     }
 
     /// Tells the watch where it stands. Nothing is said while the keychain cannot be read: "off" could be wrong then.
@@ -82,7 +92,9 @@ final class WatchShare: ObservableObject {
 
     /// Takes the watch's public key once `confirm` has asked for the vault's password and got it.
     /// The watch is looked for first, so the password is not asked for nothing.
-    func switchOn(confirmedBy confirm: () async -> Bool) async -> SwitchOnResult {
+    /// - Parameter isStillAllowed: Asked once more when the key has arrived. The watch can take a while to answer,
+    ///   and the vault can be locked, shut out or deleted in that time.
+    func switchOn(confirmedBy confirm: () async -> Bool, isStillAllowed: () -> Bool) async -> SwitchOnResult {
         switch link.obstacle {
             case .noWatch: return .noWatch
             case .noWatchApp: return .noWatchApp
@@ -90,6 +102,8 @@ final class WatchShare: ObservableObject {
             case nil: break
         }
         guard await confirm() else { return .wrongPassword }
+        isTakingKey = true
+        defer { isTakingKey = false }
         switch await link.askWatch(.publicKey) {
             case nil:
                 return .notInReach
@@ -98,7 +112,7 @@ final class WatchShare: ObservableObject {
             case .failed:
                 return .failed
             case .publicKey(let publicKey):
-                guard WatchKey.isPublicKey(publicKey) else { return .failed }
+                guard WatchKey.isPublicKey(publicKey), isStillAllowed() else { return .failed }
                 store.deleteEverything()
                 do {
                     try store.save(watchPublicKey: publicKey)
@@ -128,7 +142,6 @@ final class WatchShare: ObservableObject {
     /// renewed is deleted as well, so the watch never shows an entry as it used to be.
     /// - Parameter shared: The entries to mark. Without it the marks stay as they are.
     func refresh(with entries: [WatchEntry], shared: Set<String>? = nil) {
-        reload()
         guard isOn, let publicKey = try? store.watchPublicKey() else { return }
         let shared = shared ?? sharedIDs
         guard !shared.isEmpty || !sharedIDs.isEmpty else { return }
@@ -142,7 +155,8 @@ final class WatchShare: ObservableObject {
                 print("Error sealing an entry for the watch: \(error)")
             }
         }
-        for id in store.entryIDs().subtracting(listed.map(\.id)) {
+        let listedIDs = Set(listed.map(\.id))
+        for id in sharedIDs.subtracting(listedIDs) {
             store.deleteEntry(id: id)
         }
         do {
@@ -151,8 +165,9 @@ final class WatchShare: ObservableObject {
             // Without a list that fits them the copies are of no use, and an older list would name other entries.
             print("Error sealing the list for the watch: \(error)")
             switchOff()
+            return
         }
-        reload()
+        note(sharedIDs: listedIDs)
     }
 
     private func sealedList(of items: [WatchListItem], for publicKey: Data) throws -> WatchCopy {
@@ -163,9 +178,15 @@ final class WatchShare: ObservableObject {
     /// A watch that names another key than the one the copies were sealed to has lost that key, so the copies
     /// are of no use any more: they are deleted, and the watch has to be switched on again.
     func answer(_ request: WatchRequest) -> PhoneReply? {
-        beforeAnswering?()
+        guard !isTakingKey else { return nil }
+        if !isOn {
+            // The app may have been started before the keychain could be read.
+            reload()
+        }
+        let mayAnswer = mayAnswer?() ?? true
         do {
             guard let publicKey = try store.watchPublicKey() else { return .off }
+            guard mayAnswer else { return .phoneLocked }
             guard request.watchKey == WatchKey.fingerprint(of: publicKey) else {
                 store.deleteEverything()
                 store.noteWatchKeyChanged()
@@ -180,7 +201,7 @@ final class WatchShare: ObservableObject {
                     return try store.entry(id: id).map(PhoneReply.entry) ?? .nothing
             }
         } catch {
-            return nil
+            return .phoneLocked
         }
     }
 }
