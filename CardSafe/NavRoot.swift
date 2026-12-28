@@ -17,14 +17,14 @@ struct NavRoot: View {
     private enum Sheet: Identifiable {
         case settings
         case addDevice
-        case excludeUnknown(DeviceRecord)
+        case exclude(DeviceRecord, ExclusionChoice?)
         case recoverySheet(VaultSecret)
 
         var id: String {
             switch self {
                 case .settings: "settings"
                 case .addDevice: "addDevice"
-                case .excludeUnknown(let device): device.id.uuidString
+                case .exclude(let device, _): device.id.uuidString
                 case .recoverySheet: "recoverySheet"
             }
         }
@@ -158,7 +158,7 @@ struct NavRoot: View {
                 switch sheet {
                     case .settings: SettingsView()
                     case .addDevice: AddDeviceSheet()
-                    case .excludeUnknown(let device): ExcludeDeviceView(device: device, choice: .unknown)
+                    case .exclude(let device, let choice): ExcludeDeviceView(device: device, choice: choice)
                     case .recoverySheet(let secret): RecoverySheetView(secret: secret)
                 }
             }
@@ -205,10 +205,10 @@ struct NavRoot: View {
 
     @ViewBuilder
     private var overview: some View {
-        let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices)
+        let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices, standing: vault.standing(of:))
         if !isEmpty || status != .allQuiet {
-            HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device in
-                sheet = .excludeUnknown(device)
+            HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device, choice in
+                sheet = .exclude(device, choice)
             }
         }
         if isEmpty {

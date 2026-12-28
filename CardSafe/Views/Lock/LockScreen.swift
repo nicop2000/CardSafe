@@ -142,7 +142,9 @@ struct LockScreen: View {
                 hintText("Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
                     .accessibilityIdentifier("lock.differentVaultHint")
             case .excluded:
-                hintText("Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue.")
+                hintText(vault.missingSecret == nil
+                    ? "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue."
+                    : "Ein anderes Gerät hat dieses hier aus CardSafe entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.excludedHint")
         }
     }

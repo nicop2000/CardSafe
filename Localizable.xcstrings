@@ -52,6 +52,38 @@
         }
       }
     },
+    "„%@“ weist sich anders aus als bisher. Das ist harmlos, wenn du es aus einem Backup wiederhergestellt oder seine Daten auf ein neues Gerät übertragen hast. Sonst gibt sich vielleicht jemand als dieses Gerät aus und bekäme beim nächsten Ausschluss den neuen Tresorschlüssel. Warst du das?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” identifies itself differently than before. That is harmless if you restored it from a backup or moved its data to a new device. Otherwise someone may be posing as this device and would get the new vault key the next time a device is removed. Was that you?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» se identifica de otra forma que antes. Es inofensivo si lo has restaurado desde una copia de seguridad o has pasado sus datos a un dispositivo nuevo. Si no, puede que alguien se esté haciendo pasar por este dispositivo y recibiría la nueva llave de la caja fuerte la próxima vez que se excluya un dispositivo. ¿Has sido tú?"
+          }
+        }
+      }
+    },
+    "„%@“ wurde ausgeschlossen und steht jetzt wieder in der Liste. Vielleicht hat es sich nur verspätet gemeldet, vielleicht hat jemand den Eintrag zurückgelegt. Einen neuen Tresorschlüssel bekommt es von diesem Gerät nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was removed and is now in the list again. It may only have reported late, or someone may have put the entry back. It gets no new vault key from this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» fue excluido y ahora vuelve a estar en la lista. Puede que solo haya avisado tarde, o que alguien haya vuelto a poner la entrada. Este dispositivo no le da ninguna llave nueva de la caja fuerte."
+          }
+        }
+      }
+    },
     "„Passwörter & Schlüsselbund“ ist in den iCloud-Einstellungen aus. Das gilt für beide Geräte." : {
       "localizations" : {
         "en" : {
@@ -542,6 +574,38 @@
         }
       }
     },
+    "Ausgeschlossen, aber wieder in der Liste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed, but in the list again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluido, pero de nuevo en la lista"
+          }
+        }
+      }
+    },
+    "Ausschließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir"
+          }
+        }
+      }
+    },
     "Ausschließen und Passwort ersetzen" : {
       "localizations" : {
         "en" : {
@@ -618,6 +682,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar"
+          }
+        }
+      }
+    },
+    "Behalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar"
           }
         }
       }
@@ -1726,6 +1806,22 @@
         }
       }
     },
+    "Ein anderes Gerät hat dieses hier aus CardSafe entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device has removed this one from CardSafe and replaced the vault key while doing so. If it should belong again, you first need the 24 words of the new vault key. You find them on the device that removed it, in Settings under “Add another device”, or on the new recovery sheet. After that you enter the new password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo ha quitado este de CardSafe y, al hacerlo, ha sustituido la llave de la caja fuerte. Si debe volver a formar parte, primero necesitas las 24 palabras de la nueva llave de la caja fuerte. Las encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. Después introduces la nueva contraseña."
+          }
+        }
+      }
+    },
     "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue." : {
       "localizations" : {
         "en" : {
@@ -1738,6 +1834,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otro dispositivo ha quitado este de CardSafe. Para que vuelva, introduce la contraseña actual. Si se estableció una nueva, solo sirve la nueva."
+          }
+        }
+      }
+    },
+    "Ein ausgeschlossenes Gerät ist wieder da" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A removed device is back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo excluido ha vuelto"
+          }
+        }
+      }
+    },
+    "Ein bekanntes Gerät hat sich verändert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A known device has changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo conocido ha cambiado"
           }
         }
       }
@@ -4714,6 +4842,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo se llama este dispositivo?"
+          }
+        }
+      }
+    },
+    "Wieder ausschließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir de nuevo"
           }
         }
       }

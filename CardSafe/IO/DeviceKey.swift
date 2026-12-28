@@ -88,28 +88,41 @@ struct DeviceKeyStore {
     }
 
     func load() -> DeviceKey? {
-        guard let stored: Data = try? keychainManager.genericItems.fetchItem(key: Self.key, synchronize: false) else {
-            return nil
-        }
+        guard let stored = try? read() else { return nil }
         return try? DeviceKey(stored: stored)
     }
 
-    /// The key of this device, made now if there is none. Nil when a new one could not be stored:
-    /// a public key whose private half is lost must not be handed out.
-    func loadOrCreate() -> DeviceKey? {
-        if let key = load() {
-            return key
-        }
-        do {
-            let key = try DeviceKey()
+    /// The key of this device, made now if there is none. It throws when the key could not be read, which
+    /// says nothing about whether it is there, and when a new one could not be stored: a public key whose
+    /// private half is lost must not be handed out.
+    func loadOrCreate() throws -> DeviceKey {
+        try Self.loadOrCreate(read: read) { key in
             try keychainManager.genericItems.saveItem(
                 item: key.stored, key: Self.key, accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false,
                 updateWhenExists: true)
-            return key
-        } catch {
-            print("Error creating the device key: \(error)")
-            return nil
         }
+    }
+
+    private func read() throws -> Data {
+        try keychainManager.genericItems.fetchItem(key: Self.key, synchronize: false)
+    }
+
+    /// A new key is made in two cases only: none is stored, or what is stored is not a key and never will be.
+    /// A read that fails for any other reason leaves the stored key alone: it may be readable the next time,
+    /// and replacing it would lose what was sealed to it.
+    static func loadOrCreate(read: () throws -> Data, store: (DeviceKey) throws -> Void) throws -> DeviceKey {
+        var stored: Data?
+        do {
+            stored = try read()
+        } catch KeychainError.itemNotFound {
+        } catch is DecodingError {
+        }
+        if let stored, let key = try? DeviceKey(stored: stored) {
+            return key
+        }
+        let key = try DeviceKey()
+        try store(key)
+        return key
     }
 
     func delete() {

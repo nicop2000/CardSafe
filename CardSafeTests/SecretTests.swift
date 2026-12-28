@@ -368,6 +368,74 @@ final class SecretTests {
         #expect(afterwards.recoverySheet == .kept)
     }
 
+    @Test("A note in the synced keychain that the sheet is kept does not lift the sheet a new vault requires")
+    func forgedNoteDoesNotLiftTheRequiredSheet() async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        let record = try #require(KeychainAccessor(keychainManager: manager).vaultRecords().first)
+
+        // Anyone who reaches the keychain reads the secret's id off the key record and writes the note.
+        try KeychainAccessor(keychainManager: manager).markSheetKept(secretID: record.secretID, sync: false)
+
+        phone.checkAccess()
+        #expect(phone.recoverySheet == .required)
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.recoverySheet == .required)
+        #expect(AppScreen(state: relaunched.state, stage: .open, sheet: relaunched.recoverySheet) == .recoverySheet)
+    }
+
+    @Test("Once the check is passed on the device that made the vault, taking the synced note away does not bring the sheet back")
+    func deletedNoteDoesNotRequireTheSheetAgain() async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        let words = try #require(phone.secretToShow).words
+        #expect(phone.confirmRecoverySheet(phone.makeRecoveryCheck(), answers: askedPositions.map { words[$0 - 1] }))
+        let notes = manager.genericItems.allKeys().filter { $0.hasPrefix("sheetKept.") }
+        #expect(notes.count == 1)
+
+        for note in notes {
+            try manager.genericItems.deleteItem(key: note)
+        }
+
+        phone.checkAccess()
+        #expect(phone.recoverySheet == .kept)
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.recoverySheet == .kept)
+    }
+
+    @Test("Face ID opens nothing while the secret of the stored key record is not on this device",
+          arguments: [true, false])
+    func faceIDNeedsTheSecret(recordIsForged: Bool) async throws {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        try phone.save(Card.visa)
+        let record = try #require(KeychainAccessor(keychainManager: manager).vaultRecords().first)
+        let secret = try #require(phone.secretToShow)
+        let key = try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret))
+        if recordIsForged {
+            // Somebody who reaches the keychain overwrites the record with one that names another secret.
+            let forged = try VaultCrypto.makeRecord(
+                id: record.id, password: "secret-12", secret: VaultSecret(), dataKey: SymmetricKey(size: .bits256), iterations: 10)
+            try KeychainAccessor(keychainManager: manager).save(record: forged, sync: false)
+        } else {
+            phoneSecrets.delete()
+        }
+
+        let withFaceID = makeVault("Phone", secrets: phoneSecrets, defaults: defaults, biometricKey: DataKey(id: record.id, key: key))
+        let opened = await withFaceID.unlockWithBiometrics(reason: "")
+
+        #expect(opened == false)
+        #expect(withFaceID.state == .locked)
+        #expect(withFaceID.cards().isEmpty)
+        #expect(withFaceID.missingSecret != nil, "The lock screen says what is missing")
+        #expect(AppScreen(state: withFaceID.state, stage: .open, sheet: withFaceID.recoverySheet) != .content)
+    }
+
     @Test("Three different words of the 24 are asked for, in the order of the sheet")
     func askedPositionsAreDistinct() {
         for _ in 0..<50 {

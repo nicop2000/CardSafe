@@ -14,14 +14,15 @@ enum LockReason: CaseIterable {
 
     @MainActor
     init(vault: Vault) {
-        self = if let missing = vault.missingSecret {
+        // An excluded device mostly lacks the secret as well. That it was excluded is what its user has to hear.
+        self = if vault.state == .excluded {
+            .excluded
+        } else if let missing = vault.missingSecret {
             switch missing {
                 case .neverReceived: .secretMissing
                 case .ofAnotherVault: .secretOfAnotherVault
                 case .replacedElsewhere: .secretReplaced
             }
-        } else if vault.state == .excluded {
-            .excluded
         } else if vault.foundDifferentVault {
             .differentVault
         } else if vault.passwordChangedElsewhere {

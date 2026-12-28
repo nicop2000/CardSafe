@@ -7,27 +7,27 @@ struct AppStageTests {
     @Test("A new vault leads over the closing page, not straight to the entries")
     func firstPassword() {
         let stage = AppStage.setup(.newPassword).following(from: .setupRequired, to: .unlocked)
-        #expect(AppScreen(state: .unlocked, stage: stage) == .setupFinished)
-        #expect(AppScreen(state: .unlocked, stage: .open) == .content)
+        #expect(AppScreen(state: .unlocked, stage: stage, sheet: .kept) == .setupFinished)
+        #expect(AppScreen(state: .unlocked, stage: .open, sheet: .kept) == .content)
     }
 
     @Test("A vault that arrives during setup is announced before the lock screen", arguments: [SetupStep.welcome, .newPassword, .otherDevice])
     func vaultArrives(step: SetupStep) {
         let stage = AppStage.setup(step).following(from: .setupRequired, to: .locked)
-        #expect(AppScreen(state: .locked, stage: stage) == .vaultFound)
+        #expect(AppScreen(state: .locked, stage: stage, sheet: .kept) == .vaultFound)
     }
 
     @Test("Without an unlocked vault no stage shows the entries",
           arguments: [Vault.State.setupRequired, .locked, .excluded], [AppStage.open, .lockScreen, .setup(.newPassword)])
     func entriesNeedAnUnlockedVault(state: Vault.State, stage: AppStage) {
-        #expect(AppScreen(state: state, stage: stage) != .content)
+        #expect(AppScreen(state: state, stage: stage, sheet: .kept) != .content)
     }
 
     @Test("Locking and excluding lead to the lock screen from everywhere", arguments: [AppStage.open, .setup(.newPassword)])
     func locking(stage: AppStage) {
         for state in [Vault.State.locked, .excluded] {
             let next = stage.following(from: .unlocked, to: state)
-            #expect(AppScreen(state: state, stage: next) == .lock)
+            #expect(AppScreen(state: state, stage: next, sheet: .kept) == .lock)
         }
     }
 

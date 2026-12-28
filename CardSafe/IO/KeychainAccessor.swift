@@ -187,16 +187,23 @@ class KeychainAccessor {
         return usable
     }
 
-    /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key.
+    /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key,
+    /// except the device records that are to be left behind.
     /// What cannot be read or written now stays as it is and is moved by a later call.
-    func reseal(from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool) {
+    func reseal(
+        from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool,
+        leavingBehind isLeftBehind: (DeviceRecord) -> Bool = { _ in false }) {
         for itemID in items.allKeys() where [.card, .note, .device].contains(VaultItemKind(key: itemID)) {
             guard let data: Data = try? items.fetchItem(key: itemID),
                   let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
-                  let oldKey = retired[encrypted.keyID],
-                  let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else {
+                  let oldKey = retired[encrypted.keyID] else {
                 continue
             }
+            if VaultItemKind(key: itemID) == .device,
+               let device: DeviceRecord = try? VaultCrypto.open(encrypted, id: itemID, key: oldKey), isLeftBehind(device) {
+                continue
+            }
+            guard let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else { continue }
             do {
                 try store(try JSONEncoder().encode(moved), key: itemID, sync: sync)
             } catch {
@@ -322,8 +329,9 @@ class KeychainAccessor {
     }
 
     /// Tells the other devices that the recovery sheet of this secret exists. The item holds nothing but
-    /// the secret's id, which every key record shows as well. Anyone who reaches the keychain can write it:
-    /// then a reminder is missing, and nothing else follows from it.
+    /// the secret's id, which every key record shows as well. Anyone who reaches the keychain can write it,
+    /// so it is read for one thing only: whether to remind of a sheet for a secret that replaced another.
+    /// The sheet that a new vault requires on the device that made it is not lifted by it.
     func markSheetKept(secretID: Data, sync: Bool) throws {
         try store(secretID, key: keptSheetKey(secretID: secretID), sync: sync)
     }

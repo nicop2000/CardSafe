@@ -79,8 +79,11 @@ enum OtherDeviceScenario {
         let suite = "OtherDeviceScenario." + name
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
+        // Its own key pair, as on a real device: two devices with one key are one device to whoever excludes one of them.
+        let deviceKey = DeviceKeyStore(service: suite + ".deviceKey")
+        deviceKey.delete()
         // A device that sets up a vault is not let past its recovery sheet. The other device has been through that.
-        return Vault(syncEnabled: { false }, biometricsEnabled: { false }, defaults: defaults,
+        return Vault(storage: KeychainAccessor(deviceKey: deviceKey), syncEnabled: { false }, biometricsEnabled: { false }, defaults: defaults,
                      device: { DeviceDescription(name: name, kind: kind) }, assumesRecoverySheet: true)
     }
 }

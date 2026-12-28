@@ -37,7 +37,7 @@ enum AppScreen: Equatable {
 
     /// The sheet is asked about before the stage: however the vault was opened and wherever the user had got to,
     /// a required sheet stands in front of the entries. Only the setup keeps its own closing pages, which end in it.
-    init(state: Vault.State, stage: AppStage, sheet: Vault.RecoverySheetStanding = .kept) {
+    init(state: Vault.State, stage: AppStage, sheet: Vault.RecoverySheetStanding) {
         self = switch (state, stage) {
             case (.setupRequired, .setup(let step)): .setup(step)
             case (.setupRequired, _): .setup(.welcome)

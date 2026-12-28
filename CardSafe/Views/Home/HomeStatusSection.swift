@@ -3,11 +3,23 @@ import SwiftUI
 /// What Bo has to report on the overview.
 enum HomeStatus: Equatable {
     case newDevice(DeviceRecord)
+    /// A device that was confirmed here shows another public key than it did then.
+    case changedDevice(DeviceRecord)
+    /// The record of an excluded device is in the list again.
+    case excludedDevice(DeviceRecord)
     /// No unknown device has shown up. It says nothing more than that.
     case allQuiet
 
-    init(unacknowledged: [DeviceRecord]) {
-        self = unacknowledged.first.map(HomeStatus.newDevice) ?? .allQuiet
+    init(unacknowledged: [DeviceRecord], standing: (DeviceRecord) -> Vault.DeviceStanding) {
+        guard let device = unacknowledged.first else {
+            self = .allQuiet
+            return
+        }
+        self = switch standing(device) {
+            case .excluded: .excludedDevice(device)
+            case .keyChanged: .changedDevice(device)
+            case .new, .known: .newDevice(device)
+        }
     }
 }
 
@@ -15,7 +27,8 @@ struct HomeStatusSection: View {
     let status: HomeStatus
     let entryCount: Int
     let deviceCount: Int
-    let onUnknownDevice: (DeviceRecord) -> Void
+    /// Opens the exclusion, at the given choice or, without one, at the question which it is.
+    let onExclude: (DeviceRecord, ExclusionChoice?) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var vault: Vault
 
@@ -27,40 +40,61 @@ struct HomeStatusSection: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("home.status")
                 case .newDevice(let device):
-                    VStack(alignment: .leading, spacing: 14) {
-                        row(.worried, title: "Ein neues Gerät ist dabei",
-                            text: Text("Auf „\(device.name)“ wurde dein Passwort eingegeben. Warst du das?"))
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("home.newDevice")
-                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-                        layout {
-                            Button {
-                                withAnimation {
-                                    vault.acknowledge(device)
-                                }
-                            } label: {
-                                Text("Ja, das war ich")
-                                    .foregroundStyle(Color.onAccentInk)
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.accentInk)
-                            .accessibilityIdentifier("home.acknowledge")
-                            Button {
-                                onUnknownDevice(device)
-                            } label: {
-                                Text("Kenne ich nicht").frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(.red)
-                            .accessibilityIdentifier("home.unknownDevice")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                    }
-                    .padding(.vertical, 4)
+                    notice(
+                        "home.newDevice", title: "Ein neues Gerät ist dabei",
+                        text: Text("Auf „\(device.name)“ wurde dein Passwort eingegeben. Warst du das?"),
+                        keep: "Ja, das war ich", exclude: "Kenne ich nicht", device: device, choice: .unknown)
+                case .changedDevice(let device):
+                    notice(
+                        "home.changedDevice", title: "Ein bekanntes Gerät hat sich verändert",
+                        text: Text("„\(device.name)“ weist sich anders aus als bisher. Das ist harmlos, wenn du es aus einem Backup wiederhergestellt oder seine Daten auf ein neues Gerät übertragen hast. Sonst gibt sich vielleicht jemand als dieses Gerät aus und bekäme beim nächsten Ausschluss den neuen Tresorschlüssel. Warst du das?"),
+                        keep: "Behalten", exclude: "Ausschließen", device: device, choice: .unknown)
+                case .excludedDevice(let device):
+                    // It cannot be confirmed: whoever holds it could have put the record back.
+                    notice(
+                        "home.excludedDevice", title: "Ein ausgeschlossenes Gerät ist wieder da",
+                        text: Text("„\(device.name)“ wurde ausgeschlossen und steht jetzt wieder in der Liste. Vielleicht hat es sich nur verspätet gemeldet, vielleicht hat jemand den Eintrag zurückgelegt. Einen neuen Tresorschlüssel bekommt es von diesem Gerät nicht."),
+                        keep: nil, exclude: "Wieder ausschließen", device: device, choice: nil)
             }
         }
         .selectionDisabled()
+    }
+
+    private func notice(
+        _ identifier: String, title: LocalizedStringKey, text: Text, keep: LocalizedStringKey?, exclude: LocalizedStringKey,
+        device: DeviceRecord, choice: ExclusionChoice?) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            row(.worried, title: title, text: text)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(identifier)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                if let keep {
+                    Button {
+                        withAnimation {
+                            vault.acknowledge(device)
+                        }
+                    } label: {
+                        Text(keep)
+                            .foregroundStyle(Color.onAccentInk)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.accentInk)
+                    .accessibilityIdentifier("home.acknowledge")
+                }
+                Button {
+                    onExclude(device, choice)
+                } label: {
+                    Text(exclude).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .accessibilityIdentifier("home.unknownDevice")
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .padding(.vertical, 4)
     }
 
     private func row(_ mood: GuardianMood, title: LocalizedStringKey, text: Text) -> some View {
