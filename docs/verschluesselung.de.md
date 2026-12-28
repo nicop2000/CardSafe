@@ -89,6 +89,24 @@ Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr. Die App erinnert
 
 Ein gewöhnlicher Passwortwechsel und „Es ist meins, aber ausgedient“ ersetzen den Tresorschlüssel nicht.
 
+## Ohne Bild: Zwei Tresore zusammenführen
+
+Wird ein zweites Gerät eingerichtet, bevor der Tresor des ersten dort angekommen ist, liegen zwei Tresore im selben
+Schlüsselbund, jeder mit eigenem Datenschlüssel, Tresorschlüssel und Passwort. `Vault.separateVaults` nennt die
+Schlüsseldatensätze, die das entsperrte Gerät weder schreibt noch lesen kann, und die Übersicht meldet sie.
+
+`Vault.join(vaultWith:password:)` öffnet den anderen Schlüsseldatensatz mit dessen Tresorschlüssel und Passwort.
+`takeOver` legt dann den anderen Datenschlüssel als `RetiredKey` unter dem eigenen ab, hängt einen Handover der Art
+`join` vom anderen auf den eigenen Schlüssel an den eigenen Schlüsseldatensatz und löscht den anderen Datensatz. Die
+Reihenfolge ist dieselbe wie beim Tausch in Bild 4: erst der abgelegte Schlüssel, dann der Handover. Bricht es
+dazwischen ab, holt `finishTakeOvers` den Rest beim nächsten Laden der Liste nach.
+
+Das andere Gerät folgt dem Handover wie nach einem Tausch: Sein Pin wandert, es sperrt sich und fragt nach dem
+Tresorschlüssel und dem Passwort des verbleibenden Tresors. Ein Umschlag ist nicht dabei. Was es vorher noch mit
+seinem Schlüssel gespeichert hat, lesen die Geräte des verbleibenden Tresors 30 Tage lang über den abgelegten Schlüssel.
+
+Führen beide Geräte zugleich zusammen, kann am Ende kein Schlüsseldatensatz übrig sein. Das verhindert die App nicht.
+
 ## Die Bilder ändern
 
 Die vier SVG-Dateien erzeugt `docs/bilder/erzeugen.py`:

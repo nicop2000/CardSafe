@@ -210,6 +210,28 @@ If the replacement is interrupted, either nothing has changed or the next unlock
 
 A device that was offline may still save entries with the old key. For 30 days, your devices accept these entries and seal them again with the new key. The start date is authenticated and cannot be moved. Entries that arrive later are skipped. The holder of the old key can use the same period.
 
+## Two vaults in one keychain
+
+If you set CardSafe up anew on a second device before the first device's vault has arrived there, or while sync was off, two vaults end up in the same iCloud Keychain. Each has its own data key, its own vault key and its own password. Each device reads only the entries of its own vault and skips those of the other. Nothing is lost.
+
+**Detection.** An unlocked device reports a second CardSafe on the overview when it finds a key record that is not its own, that nothing has replaced as far as it knows, and whose key it cannot read. It checks this every time it looks for news. If you do not know of a second CardSafe, you hide the notice with **Not mine**. Only this device remembers that, and nothing is deleted.
+
+**Merging.** First the app explains what happens and what changes for the other device. Then you enter the vault key and the password of the other vault on one of the two devices. With them the device opens that vault's key record and has its data key. After that it does the following, in this order:
+
+1. The device stores the other data key encrypted under its own, as it does when a key is replaced. From then on, all devices of this vault read the entries of the other one.
+2. It signs a handover "the other key is followed by this one" with the other data key and appends it to its own key record. The handover is marked as a merge, and the mark is signed with the rest. The device does not need the password for this, because handovers are not part of what the record protects with the password.
+3. It deletes the key record of the other vault and seals that vault's entries with its own key.
+
+Which of the two keys has the lower id does not matter: the vault that remains is that of the device you merge on. The device does not store the vault key of the other vault. It records the devices of the other vault as known, because with the vault key and the password you have shown that the vault is yours.
+
+**The other device.** It finds the handover, its pin moves to the key of the remaining vault, and it locks. The lock screen says that the two CardSafes were merged. It asks for the vault key of the remaining vault first and for its password second. The device's previous password and its previous recovery sheet open nothing any more. Whatever the device saved before it learned of the merge is taken over by the devices of the remaining vault within the [30-day period](#the-30-day-period).
+
+**Wrong input.** Words that are not a vault key, that belong to this device's own vault or that belong to no second vault in the keychain are rejected before any password is tried. A wrong password for the other vault counts like one on the lock screen, and with the fifth the app locks. This input is the one place where somebody who has the open device and the other vault's sheet could try passwords on that vault. The right password does not reset the count, because it is not the password of the open vault.
+
+**Interruption.** If the merge stops before step 1, nothing has changed and the notice stays. If it stops later, the devices of this vault already read the entries of the other one. The next time the list is loaded, the rest is done, because the other data key is then at hand under the device's own. Until then the other device goes on as before.
+
+If both vaults have the same password and one device has both vault keys, the password opens both key records there. That device then merges the vaults without asking, in the same way, but only if its key has the lower id. That keeps two such devices from each putting the other's key away.
+
 ## Limits and open risks
 
 **Apple Account and sync**
@@ -242,7 +264,7 @@ A device that was offline may still save entries with the old key. For 30 days, 
 14. The vault key is replaced only when you exclude an unknown device. Until then, every device that opened your CardSafe knows it, and so does anyone who photographed the QR code or copied the sheet. Against them, only the app password helps until then.
 15. Without a device that has the vault key and without a recovery sheet, the vault can no longer be opened, not even with the right password and all items from iCloud. Restoring a backup onto a different device does not bring the vault key along [13].
 16. The vault key is stored in the device's keychain without further encryption by CardSafe. Whoever can read the keychain of an unlocked device has it. On the sheet it is in plain text. If you copy the words, they stay on this device's clipboard for up to 60 seconds.
-17. Two devices that each set up a vault of their own have different vault keys. The same password no longer merges them.
+17. Two devices that each set up a vault of their own have different vault keys. The same password does not merge them. They stay apart until you merge them by hand on one of the two. See [Two vaults in one keychain](#two-vaults-in-one-keychain) and items 29 to 35.
 18. The app reads the vault key identifier in a key record before anything can authenticate it. Whoever changes it makes a device ask for the vault key although it has it. Face ID does not open the vault on that device then either. They cannot read anything that way.
 
 19. The note that the recovery sheet is kept is stored unprotected in the synced keychain. Whoever can write there can forge it. The reminder about the new sheet is then missing after an exclusion, and nothing else follows from it. The sheet that a new vault requires on the device that created it is cleared only by the check passed on that device. A device that received the words assumes without a check that the sheet exists.
@@ -259,19 +281,33 @@ A device that was offline may still save entries with the old key. For 30 days, 
 27. A record with the public key of an excluded device counts as excluded on the excluding device. The holder of the old data key can read public keys. If they put the public key of one of your devices into a record of their own and you exclude that record, your device counts as excluded there too. It gets no envelope and cannot be confirmed. To bring it back, exclude it there as retired and enter the password on it. It then registers with a new key pair.
 28. The list of excluded devices is kept in the app's settings on the device, not in a keychain. It is lost when the app is deleted or reset. After that the device goes by the exclusion notes alone.
 
+**Merging two vaults**
+
+29. The notice about a second CardSafe rests on a key record that the app cannot authenticate. Whoever can write to the keychain can place one. It triggers nothing but the notice: a vault is only taken over once you enter its vault key and its password. Enter them only for a vault you set up yourself. Otherwise somebody else's entries end up among yours.
+30. If you merge on both devices before either has seen the other's merge, each deletes the other's key record. If no record is left afterwards, neither vault opens any more. The app warns against this and cannot prevent it, and the case was not tested. Merge on one device only.
+31. A reset deletes everything CardSafe has in the keychain, so both vaults. In Settings the app says so before deleting, as long as it detects the second vault. Under **Forgot password?** on the lock screen it does not, because a locked device does not detect the second vault.
+32. The merge replaces nothing. The password, the data key and the vault key of the remaining vault stay as they are. Item 7 applies to the data key of the vault that was taken over: whoever holds it can insert entries for 30 days. The devices of that vault count as known on the merging device without a question.
+33. Every device of the vault that was taken over then needs the 24 words and the password of the remaining vault. It gets no envelope.
+34. **Not mine** hides the notice on this device only, and only until the app is reset there. The second vault stays in the keychain.
+35. If sync is off on the merging device, the other device does not learn of the merge. What happens when sync is turned on again later was not tested.
+
 **Verification**
 
-29. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
+36. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
 
 ## How it was tested
 
-The project has 170 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 46 user interface tests, which were not run for this paper.
+The project has 187 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 49 user interface tests. Of those, only the three about merging were run for this paper.
 
 Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
 
 Of the unit tests, 36 deal with key replacement. Many of them model an attacker who holds the old password and the old data key and changes stored items at will. Ten scripted attack sequences check that this attacker cannot read anything saved by a device that uses the new key. Each runs twice, once with an attacker who also knows the new vault key. The moves include planting and deleting envelopes. Other tests stop the replacement at four points and check that no entry is lost.
 
 Of the unit tests, 18 deal with replacing the vault key. In them, every device has its own vault key store and its own key pair. One test gives the excluded device the new password and checks that it opens neither a key record nor an envelope. The same test fails when the code is changed so that the vault key stays the same on exclusion. Further tests check that a confirmed device follows without the words, that a forged device record and a swapped public key get no envelope, and that a damaged, a foreign and an older envelope lead no device anywhere. One test puts the record of an excluded device back, deletes its exclusion note and checks that a second exclusion sends that device nothing. It fails when the excluding device forgets whom it excluded. Further tests check that such a record cannot be confirmed, that a device keeps an exclusion it saw on another device, and that an excluded device comes back with a new key pair. One test stops the exclusion after every single write, to the keychain and to the app's settings, and checks that the device then opens with the old or the new password. Another lets every keychain write succeed and then report a failure, and checks the same. Two tests let an envelope arrive or vanish while the password is being tried. One follows a device after you adopted the new CardSafe and checks that a planted vault with its envelope does not open with a password its author does not know. Three more tests cover when a device makes a new key pair, and one covers the window that hides the app in the app switcher.
+
+Of the unit tests, 17 deal with two vaults that were set up separately. In them, each of the two devices has its own vault key, its own password, its own key pair and its own count of wrong passwords. The tests check that both devices report the second vault, that **Not mine** deletes nothing and survives a relaunch, and that wrong words and a wrong password change nothing. One test merges once from the one device and once from the other and so covers both orders of the key ids. It fails when the merge is tied to the lower id. One test stops the merge at three points and checks that the entries of both vaults stay readable and that the next load or a second run ends in the same state. Further tests follow the other device: it locks, counts no wrong password while the vault key is missing, opens with the vault key and the password of the remaining vault and sees the entries of both. They fail when the handover is left out. One test saves with the key that was taken over after the merge and checks that the entry is taken over, but no longer once the 30 days have passed. One checks that the mark that makes a handover a merge is covered by the signature.
+
+Three user interface tests walk through the notice, the explanation, the input with one wrong attempt each and the closing page, hide the notice and check it after a relaunch, and follow the lock screen of the device whose vault was taken over.
 
 The tests leave these gaps:
 
