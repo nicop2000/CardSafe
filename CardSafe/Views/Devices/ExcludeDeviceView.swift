@@ -169,8 +169,6 @@ struct ExcludeDeviceView: View {
                         .font(.headline)
                     consequence("person.crop.circle.badge.exclamationmark", "Sieh in den iOS-Einstellungen unter deinem Namen nach, welche Geräte bei deinem Apple-Account angemeldet sind. Entferne fremde und ändere dort das Passwort.")
                     consequence("doc.text", "Sichere den Wiederherstellungsbogen neu. Der Tresorschlüssel wurde ersetzt, der alte Bogen gilt nicht mehr.")
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("exclude.newSheet")
                     consequence("laptopcomputer.and.iphone", "Gib auf deinen anderen Geräten das neue CardSafe-Passwort ein.")
                     let needingWords = names(of: vault.remainingDevices(afterExcluding: device.id).needingWords)
                     if !needingWords.isEmpty {
