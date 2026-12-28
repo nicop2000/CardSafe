@@ -73,9 +73,9 @@ private final class CrashingStorage: KeychainAccessor {
         super.deleteDevice(id: id)
     }
 
-    override func forgetKeptSheets(except secretID: Data) {
+    override func forgetKeptSheets(except secretIDs: [Data]) {
         guard crash.allowsWrite() else { return }
-        super.forgetKeptSheets(except: secretID)
+        super.forgetKeptSheets(except: secretIDs)
     }
 }
 

@@ -8,6 +8,7 @@ enum VaultItemKind: CaseIterable {
     case note
     case keyRecord
     case retiredKey
+    case joinHandover
     case device
     case revocation
     case envelope
@@ -23,6 +24,7 @@ enum VaultItemKind: CaseIterable {
             case .note: SecureNote.idPrefix
             case .keyRecord: "vaultKey."
             case .retiredKey: "retiredKey."
+            case .joinHandover: "joinedKey."
             case .device: "device."
             case .revocation: "revoked."
             case .envelope: "envelope."
@@ -30,7 +32,8 @@ enum VaultItemKind: CaseIterable {
         }
     }
 
-    /// The keychain key of the key record, retired key, device record, revocation or envelope that belongs to `id`.
+    /// The keychain key of the key record, retired key, join handover, device record, revocation or envelope
+    /// that belongs to `id`.
     func key(for id: UUID) -> String {
         (prefix ?? "") + id.uuidString
     }
@@ -212,6 +215,28 @@ class KeychainAccessor {
         }
     }
 
+    // MARK: - Joined vaults
+
+    /// The handover that leads the devices of a joined vault to the vault that took it over, stored under
+    /// the key it leads away from. It has an item of its own because every device that joins the two vaults
+    /// writes the same one, while a key record is also written when its password changes: kept in the record,
+    /// the handover or the new password would be lost whenever two devices write at once.
+    func save(joinHandover: Handover, sync: Bool) throws {
+        try store(try JSONEncoder().encode(joinHandover), key: VaultItemKind.joinHandover.key(for: joinHandover.from), sync: sync)
+    }
+
+    /// Anyone who reaches the keychain can write one. Whether it holds is for its signature to say.
+    func joinHandovers() -> [Handover] {
+        itemKeys(of: .joinHandover).compactMap { key in
+            guard let data: Data = try? items.fetchItem(key: key),
+                  let handover = try? JSONDecoder().decode(Handover.self, from: data),
+                  handover.kind == .join, VaultItemKind.joinHandover.key(for: handover.from) == key else {
+                return nil
+            }
+            return handover
+        }
+    }
+
     // MARK: - Cards
 
     func getAllCards(keys: [UUID: SymmetricKey]) -> [Card] {
@@ -318,6 +343,12 @@ class KeychainAccessor {
         itemKeys(of: .envelope)
     }
 
+    /// The data key the envelope stored under the given keychain key says it belongs to.
+    func keyID(ofEnvelope key: String) -> UUID? {
+        guard let data: Data = try? items.fetchItem(key: key) else { return nil }
+        return (try? JSONDecoder().decode(SecretEnvelope.self, from: data))?.keyID
+    }
+
     func deleteEnvelope(key: String) {
         try? items.deleteItem(key: key)
     }
@@ -342,9 +373,9 @@ class KeychainAccessor {
     }
 
     /// Removes the marks of every other secret.
-    func forgetKeptSheets(except secretID: Data) {
-        let kept = keptSheetKey(secretID: secretID)
-        for key in itemKeys(of: .keptSheet) where key != kept {
+    func forgetKeptSheets(except secretIDs: [Data]) {
+        let kept = secretIDs.map(keptSheetKey)
+        for key in itemKeys(of: .keptSheet) where !kept.contains(key) {
             try? items.deleteItem(key: key)
         }
     }

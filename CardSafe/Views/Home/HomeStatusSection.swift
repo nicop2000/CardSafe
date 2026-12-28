@@ -3,6 +3,8 @@ import SwiftUI
 /// What Bo has to report on the overview.
 enum HomeStatus: Equatable {
     case newDevice(DeviceRecord)
+    /// A device that came with a vault that was joined with this one here. No password was entered on it for this vault.
+    case joinedDevice(DeviceRecord)
     /// A device that was confirmed here shows another public key than it did then.
     case changedDevice(DeviceRecord)
     /// The record of an excluded device is in the list again.
@@ -21,6 +23,7 @@ enum HomeStatus: Equatable {
         self = switch standing(device) {
             case .excluded: .excludedDevice(device)
             case .keyChanged: .changedDevice(device)
+            case .joined: .joinedDevice(device)
             case .new, .known: .newDevice(device)
         }
     }
@@ -48,6 +51,11 @@ struct HomeStatusSection: View {
                         "home.newDevice", title: "Ein neues Gerät ist dabei",
                         text: Text("Auf „\(device.name)“ wurde dein Passwort eingegeben. Warst du das?"),
                         keep: "Ja, das war ich", exclude: "Kenne ich nicht", device: device, choice: .unknown)
+                case .joinedDevice(let device):
+                    notice(
+                        "home.joinedDevice", title: "Ein Gerät aus dem anderen CardSafe",
+                        text: Text("„\(device.name)“ kam mit dem CardSafe dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?"),
+                        keep: "Ja, das ist meins", exclude: "Kenne ich nicht", device: device, choice: .unknown)
                 case .changedDevice(let device):
                     notice(
                         "home.changedDevice", title: "Ein bekanntes Gerät hat sich verändert",
@@ -62,7 +70,7 @@ struct HomeStatusSection: View {
                 case .separateVault(let separate):
                     VStack(alignment: .leading, spacing: 14) {
                         row(.worried, title: "Hier liegt ein zweites CardSafe",
-                            text: Text("Zwei deiner Geräte haben je ein eigenes CardSafe eingerichtet. Deshalb zeigt jedes nur seine eigenen Einträge. Verloren ist nichts, und du kannst beide zusammenführen."))
+                            text: Text("Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts."))
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("home.separateVault")
                         Button {

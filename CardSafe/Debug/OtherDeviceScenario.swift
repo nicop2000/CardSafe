@@ -19,8 +19,9 @@ enum OtherDeviceScenario {
     /// Another device deletes the vault this one has open and sets up a new one.
     case replacesVault(password: String)
     /// Another device has set up a vault of its own, with a secret this device was never shown, and it arrives now.
-    case setsUpSeparately(password: String)
-    /// Another device has set up a vault of its own and takes this device's vault into it.
+    /// `remains` says which of the two vaults a join leaves: the other one, or the one of this device.
+    case setsUpSeparately(password: String, remains: Bool)
+    /// Another device has set up a vault of its own, which is the one a join leaves, and joins the two.
     /// Its password is followed by the one of this device, which its user enters there.
     case takesThisVaultOver(password: String, thisPassword: String)
 
@@ -41,7 +42,7 @@ enum OtherDeviceScenario {
         } else if let password = password(after: "--other-device-replaces-vault") {
             self = .replacesVault(password: password)
         } else if let password = password(after: "--other-device-sets-up-separately") {
-            self = .setsUpSeparately(password: password)
+            self = .setsUpSeparately(password: password, remains: arguments.contains("--other-vault-remains"))
         } else if let thisPassword = password(after: "--other-device-takes-this-vault-over", at: 2),
                   let password = password(after: "--other-device-takes-this-vault-over") {
             self = .takesThisVaultOver(password: password, thisPassword: thisPassword)
@@ -83,14 +84,14 @@ enum OtherDeviceScenario {
                 let other = Self.makeOtherVault()
                 other.wipe()
                 _ = await other.createPassword(password)
-            case .setsUpSeparately(let password):
+            case .setsUpSeparately(let password, let remains):
                 guard vault.state == .unlocked else { return }
                 Self.hasPlayed = true
-                try? Self.plantSeparateVault(password: password)
+                try? Self.plantSeparateVault(password: password, remains: remains)
             case .takesThisVaultOver(let password, let thisPassword):
                 guard vault.state == .unlocked, let secret = vault.secretToShow else { return }
                 Self.hasPlayed = true
-                try? Self.plantSeparateVault(password: password)
+                try? Self.plantSeparateVault(password: password, remains: true)
                 let other = Self.makeOtherVault(holding: Self.separateSecret)
                 _ = await other.unlock(password: password)
                 _ = await other.join(vaultWith: secret, password: thisPassword)
@@ -102,9 +103,10 @@ enum OtherDeviceScenario {
 
     /// The items a device leaves that set up its own vault and saved a card: put there as iCloud would bring them.
     /// A vault of its own cannot make them, because it refuses to create a second password next to the first.
-    /// Key and ids are fixed, so a relaunch puts the same vault there again and not a third one.
-    private static func plantSeparateVault(password: String) throws {
-        let keyID = UUID(uuidString: "5E9A7A7E-0000-4000-8000-000000000001")!
+    /// Key and ids are fixed, so a relaunch puts the same vault there again and not a third one. The key id
+    /// is below or above every id a device makes up for itself, which decides the vault a join leaves.
+    private static func plantSeparateVault(password: String, remains: Bool) throws {
+        let keyID = UUID(uuidString: remains ? "00000000-0000-4000-8000-000000000001" : "FFFFFFFF-FFFF-4FFF-8FFF-FFFFFFFFFFF1")!
         let key = SymmetricKey(data: Data(repeating: 7, count: 32))
         let storage = KeychainAccessor()
         guard storage.hasRecord(id: keyID) != true else { return }
@@ -115,6 +117,8 @@ enum OtherDeviceScenario {
         try storage.save(device: device, sync: false, keyID: keyID, key: key)
         try storage.save(
             record: VaultCrypto.makeRecord(id: keyID, password: password, secret: separateSecret, dataKey: key), sync: false)
+        // The other device was made to keep its recovery sheet when it set up its vault.
+        try storage.markSheetKept(secretID: separateSecret.id, sync: false)
     }
 
     @MainActor

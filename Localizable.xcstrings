@@ -52,6 +52,22 @@
         }
       }
     },
+    "„%@“ kam mit dem CardSafe dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” came with the CardSafe you merged with yours here. I have not checked whether it is yours. As long as you do not confirm it, it gets no new vault key from this device if you ever remove a device. Do you know it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» llegó con el CardSafe que uniste aquí con el tuyo. No he comprobado si es tuyo. Mientras no lo confirmes, no recibe de este dispositivo ninguna llave nueva de la caja fuerte si alguna vez excluyes un dispositivo. ¿Lo conoces?"
+          }
+        }
+      }
+    },
     "„%@“ weist sich anders aus als bisher. Das ist harmlos, wenn du es aus einem Backup wiederhergestellt oder seine Daten auf ein neues Gerät übertragen hast. Sonst gibt sich vielleicht jemand als dieses Gerät aus und bekäme beim nächsten Ausschluss den neuen Tresorschlüssel. Warst du das?" : {
       "localizations" : {
         "en" : {
@@ -542,6 +558,22 @@
         }
       }
     },
+    "Auf dem anderen Gerät musst du nichts eingeben. Es zeigt dieses Gerät als neues Gerät an. Bestätige es dort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not have to enter anything on the other device. It shows this device as a new device. Confirm it there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el otro dispositivo no tienes que introducir nada. Muestra este dispositivo como dispositivo nuevo. Confírmalo allí."
+          }
+        }
+      }
+    },
     "Auf diesen Geräten brauchst du außerdem die 24 Wörter des neuen Tresorschlüssels: %@. Du findest sie hier in den Einstellungen unter „Weiteres Gerät hinzufügen“." : {
       "localizations" : {
         "en" : {
@@ -554,38 +586,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En estos dispositivos necesitas además las 24 palabras de la nueva llave de la caja fuerte: %@. Las encuentras aquí, en Configuración, en «Añadir otro dispositivo»."
-          }
-        }
-      }
-    },
-    "Auf einem anderen Gerät wurde das CardSafe von diesem Gerät mit dem dortigen zusammengeführt. Deine Einträge von hier liegen jetzt dort, verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen von dort. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen Geräts ein." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On another device, this device’s CardSafe was merged into the one there. Your entries from here are in that one now, and nothing is lost. For this device to belong again, it first needs the vault key of the other CardSafe. You’ll find it on the other device in Settings under “Add another device”, or on the recovery sheet from there. The sheet from this device is no longer valid. After that you enter the other device’s password."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En otro dispositivo, el CardSafe de este dispositivo se unió al de allí. Tus entradas de aquí están ahora en aquel, y no se ha perdido nada. Para que este dispositivo vuelva a formar parte, primero necesita la llave de la caja fuerte del otro CardSafe. La encontrarás en el otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación de allí. La hoja de este dispositivo ya no es válida. Después introduces la contraseña del otro dispositivo."
-          }
-        }
-      }
-    },
-    "Auf einem anderen Gerät wurde das CardSafe von diesem Gerät mit dem dortigen zusammengeführt. Gib hier das Passwort ein, mit dem du CardSafe auf dem anderen Gerät entsperrst. Das bisherige Passwort von diesem Gerät gilt nicht mehr." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On another device, this device’s CardSafe was merged into the one there. Enter the password you unlock CardSafe with on the other device. The previous password of this device is no longer valid."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En otro dispositivo, el CardSafe de este dispositivo se unió al de allí. Introduce aquí la contraseña con la que desbloqueas CardSafe en el otro dispositivo. La contraseña anterior de este dispositivo ya no es válida."
           }
         }
       }
@@ -618,6 +618,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uno de los dispositivos usa otra cuenta de Apple."
+          }
+        }
+      }
+    },
+    "Aus den beiden CardSafes wird eines, in dem alle Einträge stehen. Beide Geräte gehören danach dazu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two CardSafes become one that holds all entries. Both devices belong to it afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos CardSafe se convierten en uno que contiene todas las entradas. Después, ambos dispositivos forman parte de él."
           }
         }
       }
@@ -1166,6 +1182,54 @@
         }
       }
     },
+    "Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s CardSafe was merged with a second CardSafe, and the other one is the one that remains. Enter its password here. If this device’s previous password was a different one, it is no longer valid. Do not reset this device: that deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El CardSafe de este dispositivo se unió con un segundo CardSafe, y el que ha quedado es el otro. Introduce aquí su contraseña. Si la contraseña anterior de este dispositivo era distinta, ya no es válida. No restablezcas este dispositivo: eso elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
+          }
+        }
+      }
+    },
+    "Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen CardSafe ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s CardSafe was merged with a second CardSafe. The other one is the one that remains, and your entries from here are in it now. Nothing is lost. For this device to belong again, it first needs the vault key of the other CardSafe. You’ll find it on a device that already opens it, in Settings under “Add another device”, or on its recovery sheet. The sheet from this device is no longer valid. After that you enter the password of the other CardSafe. Do not reset this device: that deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El CardSafe de este dispositivo se unió con un segundo CardSafe. El que ha quedado es el otro, y tus entradas de aquí están ahora en él. No se ha perdido nada. Para que este dispositivo vuelva a formar parte, primero necesita la llave de la caja fuerte del otro CardSafe. La encontrarás en un dispositivo que ya lo abra, en Configuración, en «Añadir otro dispositivo», o en su hoja de recuperación. La hoja de este dispositivo ya no es válida. Después introduces la contraseña del otro CardSafe. No restablezcas este dispositivo: eso elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
+          }
+        }
+      }
+    },
+    "Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s CardSafe was merged with a second one. A reset here deletes the merged CardSafe with all its entries, on all your devices if sync is turned on. You no longer need your previous password: the way forward is the vault key and the password of the other CardSafe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El CardSafe de este dispositivo se unió con un segundo. Restablecer aquí elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada. Ya no necesitas tu contraseña anterior: para continuar necesitas la llave de la caja fuerte y la contraseña del otro CardSafe."
+          }
+        }
+      }
+    },
     "Das dauert meist weniger als eine Minute, manchmal aber auch einige Minuten." : {
       "localizations" : {
         "en" : {
@@ -1294,18 +1358,18 @@
         }
       }
     },
-    "Das passiert, wenn das zweite Gerät eingerichtet wurde, bevor das CardSafe des ersten dort angekommen war, oder während die Synchronisierung ausgeschaltet war." : {
+    "Das passiert, wenn ein zweites Gerät eingerichtet wurde, bevor das CardSafe des ersten dort angekommen war, oder während die Synchronisierung ausgeschaltet war." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This happens when the second device was set up before the first device’s CardSafe had arrived there, or while sync was turned off."
+            "value" : "This happens when a second device was set up before the first device’s CardSafe had arrived there, or while sync was turned off."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto ocurre cuando el segundo dispositivo se configuró antes de que le llegara el CardSafe del primero, o mientras la sincronización estaba desactivada."
+            "value" : "Esto ocurre cuando un segundo dispositivo se configuró antes de que le llegara el CardSafe del primero, o mientras la sincronización estaba desactivada."
           }
         }
       }
@@ -1614,18 +1678,50 @@
         }
       }
     },
-    "Der Wiederherstellungsbogen des anderen CardSafe gilt danach nicht mehr. Der von diesem CardSafe gilt weiter." : {
+    "Der Wiederherstellungsbogen des anderen CardSafe gilt danach nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recovery sheet of the other CardSafe is no longer valid afterwards. The one of this CardSafe stays valid."
+            "value" : "The recovery sheet of the other CardSafe is no longer valid after that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La hoja de recuperación del otro CardSafe deja de ser válida después. La de este CardSafe sigue siendo válida."
+            "value" : "Después, la hoja de recuperación del otro CardSafe ya no es válida."
+          }
+        }
+      }
+    },
+    "Der Wiederherstellungsbogen des anderen CardSafe gilt weiter. Der von diesem Gerät gilt danach nicht mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recovery sheet of the other CardSafe stays valid. The one from this device is no longer valid after that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hoja de recuperación del otro CardSafe sigue siendo válida. La de este dispositivo deja de serlo después."
+          }
+        }
+      }
+    },
+    "Der Wiederherstellungsbogen des anderen CardSafe gilt weiter. Wirf den Bogen von diesem Gerät weg: Seine Wörter öffnen nichts mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recovery sheet of the other CardSafe stays valid. Throw away the sheet from this device: its words no longer open anything."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hoja de recuperación del otro CardSafe sigue siendo válida. Tira la hoja de este dispositivo: sus palabras ya no abren nada."
           }
         }
       }
@@ -1678,18 +1774,34 @@
         }
       }
     },
-    "Die Einträge des anderen CardSafe stehen jetzt hier in der Liste." : {
+    "Die Geräte des anderen CardSafe zeige ich dir in der Übersicht. Bestätige die, die du kennst." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The entries of the other CardSafe are in the list here now."
+            "value" : "I show you the devices of the other CardSafe on the overview. Confirm the ones you know."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las entradas del otro CardSafe están ahora aquí en la lista."
+            "value" : "Te muestro los dispositivos del otro CardSafe en el resumen. Confirma los que conozcas."
+          }
+        }
+      }
+    },
+    "Die Geräte des anderen CardSafe zeige ich dir in der Übersicht. Bestätige die, die du kennst. Was das andere Gerät bis dahin noch speichert, hole ich nach, sobald es hier ankommt. Das geht 30 Tage lang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I show you the devices of the other CardSafe on the overview. Confirm the ones you know. Whatever the other device still saves until then, I bring over as soon as it arrives here. That works for 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te muestro los dispositivos del otro CardSafe en el resumen. Confirma los que conozcas. Lo que el otro dispositivo guarde hasta entonces lo traigo en cuanto llegue aquí. Esto funciona durante 30 días."
           }
         }
       }
@@ -1886,18 +1998,18 @@
         }
       }
     },
-    "Dieses Gerät holt die Einträge des anderen CardSafe in sein eigenes. Danach gibt es nur noch dieses eine, und alle Einträge stehen darin." : {
+    "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen CardSafe. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device takes the entries of the other CardSafe into its own. After that there is only this one, and all entries are in it."
+            "value" : "From now on you unlock this device with the password of the other CardSafe. If this device’s previous password was a different one, it is no longer valid."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este dispositivo trae las entradas del otro CardSafe al suyo. Después solo queda este, con todas las entradas dentro."
+            "value" : "A partir de ahora desbloqueas este dispositivo con la contraseña del otro CardSafe. Si la contraseña anterior de este dispositivo era distinta, ya no es válida."
           }
         }
       }
@@ -1930,6 +2042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo aún no conoce la llave de la caja fuerte de tu CardSafe. La encuentras en tu otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en tu hoja de recuperación. Después introduces tu contraseña."
+          }
+        }
+      }
+    },
+    "Dieses Gerät wechselt in das andere CardSafe und nimmt seine Einträge mit. Danach entsperrst du es mit dem Passwort des anderen CardSafe. Das bisherige Passwort von diesem Gerät gilt dann nicht mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device moves into the other CardSafe and takes its entries along. After that you unlock it with the password of the other CardSafe. This device’s previous password is then no longer valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo pasa al otro CardSafe y se lleva sus entradas. Después lo desbloqueas con la contraseña del otro CardSafe. La contraseña anterior de este dispositivo deja entonces de ser válida."
           }
         }
       }
@@ -1982,6 +2110,22 @@
         }
       }
     },
+    "Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen, den du dort gesichert hast. Der Tresorschlüssel von diesem Gerät ist nicht gemeint. Dieses Gerät behält ihn: Es ist der Tresorschlüssel des CardSafe, das bleibt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find it on the other device in Settings under “Add another device”, or on the recovery sheet you kept there. The vault key of this device is not the one that is meant. This device keeps it: it is the vault key of the CardSafe that remains."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La encontrarás en el otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación que guardaste allí. No se trata de la llave de la caja fuerte de este dispositivo. Este dispositivo la conserva: es la llave de la caja fuerte del CardSafe que queda."
+          }
+        }
+      }
+    },
     "Du hast bestätigt, dass du diesen Bogen hast." : {
       "localizations" : {
         "en" : {
@@ -2014,18 +2158,18 @@
         }
       }
     },
-    "Du hast nie ein zweites CardSafe eingerichtet? Dann gib nichts ein: Vielleicht hat es jemand anderes angelegt. „Kenne ich nicht“ blendet den Hinweis auf diesem Gerät aus. Gelöscht wird dabei nichts." : {
+    "Du hast nie ein zweites CardSafe eingerichtet? „Kenne ich nicht“ blendet den Hinweis auf diesem Gerät aus. Gelöscht wird dabei nichts." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You never set up a second CardSafe? Then do not enter anything: someone else may have created it. “Not mine” hides the notice on this device. Nothing is deleted by that."
+            "value" : "You never set up a second CardSafe? “Not mine” hides the notice on this device. Nothing is deleted by that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Nunca configuraste un segundo CardSafe? Entonces no introduzcas nada: puede que lo haya creado otra persona. «No lo conozco» oculta el aviso en este dispositivo. Con eso no se elimina nada."
+            "value" : "¿Nunca configuraste un segundo CardSafe? «No lo conozco» oculta el aviso en este dispositivo. Con eso no se elimina nada."
           }
         }
       }
@@ -2142,6 +2286,38 @@
         }
       }
     },
+    "Ein falsches Passwort zählt hier wie eines auf dem Sperrbildschirm. Freie Fehlversuche, bevor CardSafe sich sperrt und dich warten lässt: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A wrong password counts here like one on the lock screen. Free failed attempts before CardSafe locks and makes you wait: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una contraseña incorrecta cuenta aquí como una en la pantalla de bloqueo. Intentos fallidos libres antes de que CardSafe se bloquee y te haga esperar: %lld"
+          }
+        }
+      }
+    },
+    "Ein Gerät aus dem anderen CardSafe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device from the other CardSafe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo del otro CardSafe"
+          }
+        }
+      }
+    },
     "Ein neues Gerät braucht neben deinem Passwort den Tresorschlüssel. Er liegt nur auf deinen Geräten und nie in iCloud. Der Bogen hält ihn fest, falls du einmal kein Gerät mehr hast." : {
       "localizations" : {
         "en" : {
@@ -2234,22 +2410,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración"
-          }
-        }
-      }
-    },
-    "Einträge übernehmen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take over entries"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traer las entradas"
           }
         }
       }
@@ -2378,6 +2538,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creada el %@"
+          }
+        }
+      }
+    },
+    "Es bleibt das CardSafe vom anderen Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CardSafe of the other device remains"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda el CardSafe del otro dispositivo"
+          }
+        }
+      }
+    },
+    "Es bleibt das CardSafe von diesem Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CardSafe of this device remains"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda el CardSafe de este dispositivo"
           }
         }
       }
@@ -2558,22 +2750,6 @@
         }
       }
     },
-    "Führe nur auf einem der beiden Geräte zusammen, nicht auf beiden zugleich. Übrig bleibt das CardSafe des Geräts, auf dem du es tust." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merge on one of the two devices only, not on both at once. The CardSafe that remains is that of the device you do it on."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Únelos solo en uno de los dos dispositivos, no en ambos a la vez. Queda el CardSafe del dispositivo en el que lo hagas."
-          }
-        }
-      }
-    },
     "Für ein Gerät, das du nicht mehr benutzt oder nicht kennst." : {
       "localizations" : {
         "en" : {
@@ -2586,6 +2762,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para un dispositivo que ya no usas o que no reconoces."
+          }
+        }
+      }
+    },
+    "Geblieben ist das CardSafe vom anderen Gerät. Dieses Gerät gehört jetzt dazu, und seine Einträge stehen mit denen von dort in der Liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CardSafe of the other device is the one that remains. This device belongs to it now, and its entries are in the list together with those from there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha quedado el CardSafe del otro dispositivo. Este dispositivo forma ahora parte de él, y sus entradas están en la lista junto con las de allí."
+          }
+        }
+      }
+    },
+    "Geblieben ist das CardSafe von diesem Gerät. Sein Passwort und sein Wiederherstellungsbogen gelten weiter, und die Einträge des anderen CardSafe stehen jetzt hier in der Liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CardSafe of this device is the one that remains. Its password and its recovery sheet stay valid, and the entries of the other CardSafe are in the list here now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha quedado el CardSafe de este dispositivo. Su contraseña y su hoja de recuperación siguen siendo válidas, y las entradas del otro CardSafe están ahora aquí en la lista."
           }
         }
       }
@@ -2954,6 +3162,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Tiene ahora el dispositivo otra persona que podría conocer tu contraseña? Entonces vuelve atrás y elige «No conozco este dispositivo»."
+          }
+        }
+      }
+    },
+    "Hattest du das CardSafe von diesem Gerät noch auf weiteren Geräten, sperren die sich und brauchen den Tresorschlüssel und das Passwort des anderen CardSafe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you had this device’s CardSafe on further devices, those lock and need the vault key and the password of the other CardSafe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tenías el CardSafe de este dispositivo en más dispositivos, esos se bloquean y necesitan la llave de la caja fuerte y la contraseña del otro CardSafe."
           }
         }
       }
@@ -3354,6 +3578,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si la sincronización está desactivada, tus tarjetas se eliminan de iCloud y solo permanecen en este dispositivo."
+          }
+        }
+      }
+    },
+    "Ist es deins, ist nichts verloren. Seine Einträge liegen verschlüsselt hier. Dieses Gerät kann sie nur noch nicht lesen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it is yours, nothing is lost. Its entries are here, encrypted. This device just cannot read them yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si es tuyo, no se ha perdido nada. Sus entradas están aquí, cifradas. Este dispositivo solo que aún no puede leerlas."
+          }
+        }
+      }
+    },
+    "Ja, das ist meins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, that is mine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, es mío"
           }
         }
       }
@@ -4046,6 +4302,22 @@
         }
       }
     },
+    "Nach dem Zusammenführen gilt nur noch der Wiederherstellungsbogen von diesem CardSafe, und den hast du noch nicht gesichert. Ohne ihn gäbe es danach keinen gültigen Bogen mehr. Sichere ihn zuerst und komm dann über den Hinweis in der Übersicht hierher zurück." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the merge, only the recovery sheet of this CardSafe is valid, and you have not saved it yet. Without it there would be no valid sheet left afterwards. Save it first and then come back here through the notice on the overview."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de unir, solo es válida la hoja de recuperación de este CardSafe, y aún no la has guardado. Sin ella no quedaría después ninguna hoja válida. Guárdala primero y vuelve luego aquí desde el aviso del resumen."
+          }
+        }
+      }
+    },
     "Name" : {
       "localizations" : {
         "en" : {
@@ -4106,6 +4378,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del proveedor de pagos"
+          }
+        }
+      }
+    },
+    "Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to your CardSafe there is a second one in the same keychain that this device cannot read. If it comes from one of your devices, you can merge the two. Nothing has been deleted or changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junto a tu CardSafe hay en el mismo llavero un segundo que este dispositivo no puede leer. Si procede de uno de tus dispositivos, puedes unir los dos. No se ha eliminado ni cambiado nada."
+          }
+        }
+      }
+    },
+    "Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites. Dieses Gerät kann es nicht lesen, und das andere Gerät liest deins nicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to your CardSafe there is a second one in the same keychain. This device cannot read it, and the other device does not read yours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junto a tu CardSafe hay en el mismo llavero un segundo. Este dispositivo no puede leerlo, y el otro dispositivo no lee el tuyo."
           }
         }
       }
@@ -4366,6 +4670,22 @@
         }
       }
     },
+    "Ob es von dir stammt, kann ich nicht prüfen. Hast du nie ein zweites CardSafe eingerichtet, dann gib nichts ein: Vielleicht hat es jemand anderes angelegt. Mit „Kenne ich nicht“ ganz unten blendest du den Hinweis aus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I cannot check whether it comes from you. If you never set up a second CardSafe, do not enter anything: someone else may have created it. With “Not mine” at the very bottom you hide the notice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedo comprobar si procede de ti. Si nunca configuraste un segundo CardSafe, no introduzcas nada: puede que lo haya creado otra persona. Con «No lo conozco», al final del todo, ocultas el aviso."
+          }
+        }
+      }
+    },
     "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein." : {
       "localizations" : {
         "en" : {
@@ -4382,18 +4702,18 @@
         }
       }
     },
-    "Öffne CardSafe auf dem anderen Gerät. Sobald es von der Zusammenführung erfahren hat, sperrt es sich und fragt nach einem Tresorschlüssel. Das kann ein paar Minuten dauern." : {
+    "Öffne CardSafe auf dem anderen Gerät. Sobald es von der Zusammenführung erfahren hat, sperrt es sich und fragt nach einem Tresorschlüssel. Das kann ein paar Minuten dauern. Zeigt es bis dahin noch den Hinweis auf ein zweites CardSafe, warte einen Moment." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open CardSafe on the other device. Once it has learned of the merge, it locks and asks for a vault key. That can take a few minutes."
+            "value" : "Open CardSafe on the other device. Once it has learned of the merge, it locks and asks for a vault key. That can take a few minutes. If it still shows the notice about a second CardSafe until then, wait a moment."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre CardSafe en el otro dispositivo. En cuanto se entere de la unión, se bloquea y pide una llave de la caja fuerte. Puede tardar unos minutos."
+            "value" : "Abre CardSafe en el otro dispositivo. En cuanto se entere de la unión, se bloquea y pide una llave de la caja fuerte. Puede tardar unos minutos. Si hasta entonces sigue mostrando el aviso de un segundo CardSafe, espera un momento."
           }
         }
       }
@@ -4538,6 +4858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        }
+      }
+    },
+    "Passwort und Wiederherstellungsbogen von diesem Gerät gelten weiter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password and the recovery sheet of this device stay valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña y la hoja de recuperación de este dispositivo siguen siendo válidas."
           }
         }
       }
@@ -4750,18 +5086,34 @@
         }
       }
     },
-    "Setze vorher keines der beiden Geräte zurück. Zurücksetzen löscht beide CardSafes mit allen Einträgen." : {
+    "Setze keines der beiden Geräte zurück, weder vorher noch danach. Zurücksetzen löscht alles, was CardSafe im Schlüsselbund hat: vorher beide CardSafes, danach das gemeinsame mit allen Einträgen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do not reset either device before that. A reset deletes both CardSafes with all their entries."
+            "value" : "Do not reset either device, neither before nor afterwards. A reset deletes everything CardSafe has in the keychain: both CardSafes before the merge, and the merged one with all its entries after it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No restablezcas antes ninguno de los dos dispositivos. Restablecer elimina ambos CardSafe con todas sus entradas."
+            "value" : "No restablezcas ninguno de los dos dispositivos, ni antes ni después. Restablecer elimina todo lo que CardSafe tiene en el llavero: antes, ambos CardSafe; después, el unido con todas sus entradas."
+          }
+        }
+      }
+    },
+    "Setze keines der Geräte zurück, auch nicht über „Passwort vergessen?“. Zurücksetzen löscht das zusammengeführte CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not reset any of the devices, not through “Forgot password?” either. A reset deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No restablezcas ninguno de los dispositivos, tampoco mediante «¿Olvidaste tu contraseña?». Restablecer elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
           }
         }
       }
@@ -4794,6 +5146,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota segura"
+          }
+        }
+      }
+    },
+    "Sichere zuerst den Wiederherstellungsbogen von diesem CardSafe. Nach dem Zusammenführen ist er der einzige, der gilt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the recovery sheet of this CardSafe first. After the merge it is the only one that is valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda primero la hoja de recuperación de este CardSafe. Después de unir es la única válida."
           }
         }
       }
@@ -5214,22 +5582,6 @@
         }
       }
     },
-    "Verloren ist nichts. Die Einträge des anderen CardSafe liegen verschlüsselt hier. Dieses Gerät kann sie nur noch nicht lesen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing is lost. The entries of the other CardSafe are here, encrypted. This device just cannot read them yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se ha perdido nada. Las entradas del otro CardSafe están aquí, cifradas. Este dispositivo solo que aún no puede leerlas."
-          }
-        }
-      }
-    },
     "Version %@" : {
       "localizations" : {
         "en" : {
@@ -5278,6 +5630,22 @@
         }
       }
     },
+    "Was ab jetzt gilt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What applies from now on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué vale a partir de ahora"
+          }
+        }
+      }
+    },
     "Was bedeutet das?" : {
       "localizations" : {
         "en" : {
@@ -5290,38 +5658,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué significa esto?"
-          }
-        }
-      }
-    },
-    "Was das andere Gerät bis dahin noch speichert, hole ich nach, sobald es hier ankommt. Das geht 30 Tage lang." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Whatever the other device still saves until then, I bring over as soon as it arrives here. That works for 30 days."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que el otro dispositivo guarde hasta entonces lo traigo en cuanto llegue aquí. Esto funciona durante 30 días."
-          }
-        }
-      }
-    },
-    "Was das bedeutet" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What this means"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué significa esto"
           }
         }
       }
@@ -5342,18 +5678,18 @@
         }
       }
     },
-    "Was sich danach ändert" : {
+    "Was ich hier sehe" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What changes afterwards"
+            "value" : "What I see here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué cambia después"
+            "value" : "Lo que veo aquí"
           }
         }
       }
@@ -5418,6 +5754,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir otro dispositivo"
+          }
+        }
+      }
+    },
+    "Welches von beiden bleibt, steht fest und hängt nicht davon ab, auf welchem Gerät du zusammenführst. Führst du auf beiden zusammen, kommt dasselbe heraus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which of the two remains is fixed and does not depend on the device you merge on. If you merge on both, the result is the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuál de los dos queda está determinado y no depende del dispositivo en el que unas. Si unes en ambos, el resultado es el mismo."
           }
         }
       }
@@ -5774,6 +6126,22 @@
         }
       }
     },
+    "Zuerst der Wiederherstellungsbogen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recovery sheet first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero la hoja de recuperación"
+          }
+        }
+      }
+    },
     "Zuletzt aktiv %@" : {
       "localizations" : {
         "en" : {
@@ -5866,38 +6234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unidos"
-          }
-        }
-      }
-    },
-    "Zwei deiner Geräte haben je ein eigenes CardSafe eingerichtet. Beide liegen in deiner iCloud, aber jedes Gerät liest nur die Einträge, die es selbst gespeichert hat." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two of your devices each set up a CardSafe of their own. Both are in your iCloud, but each device reads only the entries it saved itself."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos de tus dispositivos configuraron cada uno su propio CardSafe. Ambos están en tu iCloud, pero cada dispositivo lee solo las entradas que guardó él mismo."
-          }
-        }
-      }
-    },
-    "Zwei deiner Geräte haben je ein eigenes CardSafe eingerichtet. Deshalb zeigt jedes nur seine eigenen Einträge. Verloren ist nichts, und du kannst beide zusammenführen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two of your devices each set up a CardSafe of their own. That is why each shows only its own entries. Nothing is lost, and you can merge the two."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos de tus dispositivos configuraron cada uno su propio CardSafe. Por eso cada uno muestra solo sus propias entradas. No se ha perdido nada, y puedes unir los dos."
           }
         }
       }

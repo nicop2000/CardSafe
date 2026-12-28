@@ -31,6 +31,8 @@ private final class InterruptedStorage: KeychainAccessor {
 /// Two devices that each set up a vault before the other's had reached it. The keychain items are the ones
 /// iCloud carries, so both work on the same. Everything else is each device's own: its secret, its password,
 /// its key pair, its defaults and its count of wrong passwords.
+/// The phone is the device whose key has the lower id, so its vault is the one a join leaves, unless a test asks
+/// for the other way round.
 @Suite("Two vaults in one keychain", .serialized)
 @MainActor
 final class SeparateVaultTests {
@@ -43,15 +45,15 @@ final class SeparateVaultTests {
     /// One device with what it alone holds.
     private struct Device {
         let name: String
-        let password: String
+        var password: String
         let storage: InterruptedStorage
         let defaults: UserDefaults
         let card: Card
     }
 
     private let manager = KeychainManager(serviceName: "SeparateVaultTests", accessGroup: nil)
-    private let phone: Device
-    private let tablet: Device
+    private var phone: Device
+    private var tablet: Device
     private var clock = Date(timeIntervalSince1970: 1_000_000)
     private let day: TimeInterval = 24 * 3600
 
@@ -92,10 +94,10 @@ final class SeparateVaultTests {
     }
 
     /// The vault of a device as the app has it after a launch.
-    private func launch(_ device: Device) -> Vault {
+    private func launch(_ device: Device, assumingSheet: Bool = true) -> Vault {
         Vault(storage: device.storage, iterations: 10, syncEnabled: { false }, defaults: device.defaults,
               device: { DeviceDescription(name: device.name, kind: .phone) }, now: { [unowned self] in clock },
-              assumesRecoverySheet: true)
+              recoveryPositions: { [2, 9, 17] }, assumesRecoverySheet: assumingSheet)
     }
 
     private func items() -> [String: Data] {
@@ -117,19 +119,34 @@ final class SeparateVaultTests {
     }
 
     /// Each device sets up its vault with one card while the other's is not there, and then both meet.
-    private func makeSeparateVaults() async throws -> (phone: Vault, tablet: Vault) {
-        let phoneVault = launch(phone)
+    /// The ids of their keys are random, so the two are named once it is known whose is the lower one.
+    private func makeSeparateVaults(phoneRemains: Bool = true, assumingSheets: Bool = true) async throws -> (phone: Vault, tablet: Vault) {
+        var phoneVault = launch(phone, assumingSheet: assumingSheets)
         #expect(await phoneVault.createPassword(phone.password))
         try phoneVault.save(phone.card)
         let phoneItems = items()
         try manager.wipeKeychain()
-        let tabletVault = launch(tablet)
+        var tabletVault = launch(tablet, assumingSheet: assumingSheets)
         #expect(await tabletVault.createPassword(tablet.password))
         try tabletVault.save(tablet.card)
         try put(phoneItems)
+        if (try keyID(of: phone).uuidString < keyID(of: tablet).uuidString) != phoneRemains {
+            swap(&phone, &tablet)
+            swap(&phoneVault, &tabletVault)
+        }
         phoneVault.checkAccess()
         tabletVault.checkAccess()
         return (phoneVault, tabletVault)
+    }
+
+    private func dataKey(of device: Device) throws -> DataKey {
+        let secret = try #require(device.storage.secret.all().first)
+        let record = try #require(device.storage.vaultRecords().first { $0.secretID == secret.id })
+        return DataKey(id: record.id, key: try #require(VaultCrypto.unwrap(record, password: device.password, secret: secret)))
+    }
+
+    private func deviceRecord(of device: Device, in vault: Vault) throws -> DeviceRecord {
+        try #require(vault.devices().first { $0.name == device.name })
     }
 
     private func phrase(of device: Device) throws -> String {
@@ -145,7 +162,7 @@ final class SeparateVaultTests {
         HomeStatus(unacknowledged: vault.unacknowledgedDevices, standing: vault.standing(of:), separateVaults: vault.separateVaults)
     }
 
-    /// The phone takes the tablet's vault into its own, as the user does it in the flow.
+    /// The device of the given vault joins the other device's vault with its own, as the user does it in the flow.
     private func join(_ vault: Vault, with other: Device, password: String? = nil) async throws -> Vault.JoinRejection? {
         let secret = try vault.secret(ofSeparateVault: try phrase(of: other)).get()
         return await vault.join(vaultWith: secret, password: password ?? other.password)
@@ -162,6 +179,8 @@ final class SeparateVaultTests {
         #expect(phoneVault.separateVaults.map(\.keyID) == [tabletKey])
         #expect(tabletVault.separateVaults.map(\.keyID) == [phoneKey])
         #expect(status(of: phoneVault) == .separateVault(try #require(phoneVault.separateVaults.first)))
+        #expect(phoneVault.separateVaults.map(\.remainsAfterJoin) == [false], "The phone's vault is the one a join leaves")
+        #expect(tabletVault.separateVaults.map(\.remainsAfterJoin) == [true], "And the tablet says the same of it")
         #expect(phoneVault.cards() == [phone.card])
         #expect(tabletVault.cards() == [tablet.card])
 
@@ -237,26 +256,79 @@ final class SeparateVaultTests {
 
     // MARK: - Joining
 
-    @Test("Whichever device joins takes the other vault's entries over, whatever the order of the key ids", arguments: [true, false])
-    func joinRegardlessOfOrder(phoneJoins: Bool) async throws {
+    @Test("Whichever device joins, the vault whose key has the lower id remains and holds the entries of both", arguments: [true, false])
+    func sameVaultRemains(phoneJoins: Bool) async throws {
         let (phoneVault, tabletVault) = try await makeSeparateVaults()
-        let (joiner, joined) = phoneJoins ? (phoneVault, tablet) : (tabletVault, phone)
-        let ownKey = try keyID(of: phoneJoins ? phone : tablet)
+        let phoneKey = try keyID(of: phone)
+        let phoneSecret = try #require(phone.storage.secret.all().first)
+        let (joiner, own, other) = phoneJoins ? (phoneVault, phone, tablet) : (tabletVault, tablet, phone)
 
-        #expect(try await join(joiner, with: joined) == nil)
+        #expect(try await join(joiner, with: other) == nil)
 
-        #expect(Set(joiner.cards()) == [phone.card, tablet.card])
         #expect(joiner.state == .unlocked)
+        #expect(Set(joiner.cards()) == [phone.card, tablet.card])
         #expect(joiner.separateVaults.isEmpty)
-        #expect(status(of: joiner) == .allQuiet, "The other vault's device is the user's and is not reported as new")
         #expect(joiner.devices().count == 2)
-        #expect((phoneJoins ? phone : tablet).storage.vaultRecords().map(\.id) == [ownKey])
-        #expect((phoneJoins ? phone : tablet).storage.secret.all().count == 1, "The other vault's secret is not kept")
+        #expect(joiner.recoverySheet == .kept)
+        #expect(joiner.secretToShow == phoneSecret)
+        #expect(itemKeys("vaultKey.") == ["vaultKey." + phoneKey.uuidString])
+        #expect(own.storage.secret.all() == [phoneSecret], "Only the secret of the vault that remains is kept")
 
         joiner.lock()
-        #expect(await joiner.unlock(password: joined.password) == false)
-        #expect(await joiner.unlock(password: (phoneJoins ? phone : tablet).password))
+        #expect(await joiner.unlock(password: tablet.password) == false)
+        #expect(await joiner.unlock(password: phone.password))
         #expect(Set(joiner.cards()) == [phone.card, tablet.card])
+        let relaunched = launch(own)
+        #expect(relaunched.missingSecret == nil)
+        #expect(await relaunched.unlock(password: phone.password))
+        #expect(Set(relaunched.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("A device that joins its vault into the other one leaves the other device as it is and shows up there as a new device")
+    func movingOver() async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+
+        #expect(try await join(tabletVault, with: phone) == nil)
+        try tabletVault.save(Card.discover)
+        phoneVault.checkAccess()
+        phoneVault.moveEntriesToWriteKey()
+        phoneVault.refreshDevices()
+
+        #expect(phoneVault.state == .unlocked)
+        #expect(phoneVault.joinedElsewhere == false)
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card, Card.discover])
+        #expect(phoneVault.separateVaults.isEmpty)
+        #expect(status(of: phoneVault) == .newDevice(try deviceRecord(of: tablet, in: phoneVault)), "The password of this vault was entered on it")
+        phoneVault.lock()
+        #expect(await phoneVault.unlock(password: phone.password))
+    }
+
+    @Test("The devices that come with the other vault are shown to be confirmed and are sent no secret until they are",
+          arguments: [true, false])
+    func devicesOfTheOtherVaultAreNotKnown(phoneJoins: Bool) async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let (joiner, other) = phoneJoins ? (phoneVault, tablet) : (tabletVault, phone)
+        // Whoever holds the other vault's data key can have written a device record there.
+        let otherKey = try dataKey(of: other)
+        let stranger = DeviceRecord(
+            id: UUID(), name: "Stranger", kind: .phone, publicKey: try DeviceKey().publicKey, addedAt: clock, lastSeenAt: clock)
+        try other.storage.save(device: stranger, sync: false, keyID: otherKey.id, key: otherKey.key)
+
+        #expect(try await join(joiner, with: other) == nil)
+
+        let arrived = try deviceRecord(of: other, in: joiner)
+        #expect(joiner.standing(of: arrived) == .joined)
+        #expect(joiner.standing(of: stranger) == .joined)
+        #expect(Set(joiner.unacknowledgedDevices.map(\.id)) == [arrived.id, stranger.id])
+        #expect(status(of: joiner) == .joinedDevice(try #require(joiner.unacknowledgedDevices.first)))
+        #expect(joiner.remainingDevices(afterExcluding: UUID()).keepingAccess.isEmpty)
+
+        joiner.acknowledge(arrived)
+        #expect(joiner.standing(of: arrived) == .known)
+        #expect(status(of: joiner) == .joinedDevice(stranger))
+        #expect(await joiner.exclude(deviceID: UUID(), .unknown(newPassword: "new-shared-pass-99")) == .excluded)
+        #expect(phone.storage.envelope(for: stranger.id) == nil)
+        #expect(phone.storage.envelope(for: arrived.id) != nil, "The one that was confirmed is sent the new secret")
     }
 
     @Test("Words that are no secret, this vault's own or those of a vault that is not here are turned down")
@@ -282,9 +354,11 @@ final class SeparateVaultTests {
         let (phoneVault, tabletVault) = try await makeSeparateVaults()
         let before = items()
 
+        #expect(phoneVault.attemptsBeforeWait == FailedAttempts.freeAttempts)
         for _ in 1..<FailedAttempts.freeAttempts {
             #expect(try await join(phoneVault, with: tablet, password: phone.password) == .wrongPassword)
         }
+        #expect(phoneVault.attemptsBeforeWait == 1)
         #expect(phoneVault.state == .unlocked)
         #expect(items() == before)
         #expect(phoneVault.cards() == [phone.card])
@@ -310,43 +384,62 @@ final class SeparateVaultTests {
     }
 
     @Test("Wherever joining stops, the entries of both stay readable and the next look or a second run ends the same",
-          arguments: CrashPoint.allCases)
-    func interruptedJoin(at point: CrashPoint) async throws {
+          arguments: CrashPoint.allCases, [true, false])
+    func interruptedJoin(at point: CrashPoint, phoneJoins: Bool) async throws {
         let (phoneVault, tabletVault) = try await makeSeparateVaults()
         let phoneKey = try keyID(of: phone)
+        let (joiner, own, bystander, other) = phoneJoins ? (phoneVault, phone, tabletVault, tablet) : (tabletVault, tablet, phoneVault, phone)
         switch point {
-            case .whilePuttingTheKeyAway: phone.storage.failsStoring = { $0.hasPrefix("retiredKey.") }
-            case .whileSigningTheHandover: phone.storage.failsStoring = { $0.hasPrefix("vaultKey.") }
-            case .beforeTheOtherRecordGoes: phone.storage.keepsKeyRecords = true
+            case .whilePuttingTheKeyAway: own.storage.failsStoring = { $0.hasPrefix("retiredKey.") }
+            case .whileSigningTheHandover: own.storage.failsStoring = { $0.hasPrefix("joinedKey.") }
+            case .beforeTheOtherRecordGoes: own.storage.keepsKeyRecords = true
         }
 
-        let first = try await join(phoneVault, with: tablet)
+        let first = try await join(joiner, with: other)
 
         #expect(first == (point == .beforeTheOtherRecordGoes ? nil : .notStored))
-        #expect(phoneVault.cards().contains(phone.card))
-        tabletVault.checkAccess()
-        if tabletVault.state == .unlocked {
-            #expect(tabletVault.cards() == [tablet.card], "Until it is led away, the other device goes on as before")
+        #expect(joiner.state == .unlocked)
+        #expect(joiner.cards().contains(own.card))
+        bystander.checkAccess()
+        if bystander.state == .unlocked {
+            #expect(bystander.cards().contains(other.card), "Until it is led away, the other device goes on as before")
         }
         #expect(itemKeys("vaultKey.").contains("vaultKey." + phoneKey.uuidString))
 
-        phone.storage.resume()
-        if point == .whilePuttingTheKeyAway {
-            #expect(phoneVault.separateVaults.count == 1, "Nothing was written, so it is still reported")
-            #expect(try await join(phoneVault, with: tablet) == nil)
+        own.storage.resume()
+        if first == .notStored {
+            #expect(joiner.separateVaults.count == 1, "It is not joined, so it is still reported")
+            #expect(try await join(joiner, with: other) == nil)
         } else {
             // What loading the list does.
-            phoneVault.moveEntriesToWriteKey()
+            joiner.moveEntriesToWriteKey()
         }
 
-        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+        #expect(Set(joiner.cards()) == [phone.card, tablet.card])
         #expect(itemKeys("vaultKey.") == ["vaultKey." + phoneKey.uuidString])
         #expect(itemKeys("retiredKey.").count == 1)
-        phoneVault.checkAccess()
-        #expect(phoneVault.separateVaults.isEmpty)
-        let relaunched = launch(phone)
+        #expect(itemKeys("joinedKey.").count == 1)
+        joiner.checkAccess()
+        #expect(joiner.separateVaults.isEmpty)
+        let relaunched = launch(own)
         #expect(await relaunched.unlock(password: phone.password))
         #expect(Set(relaunched.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("A join that stopped after the key was put away is finished by the other device of the vault that remains")
+    func finishedByTheOtherDevice() async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        tablet.storage.failsStoring = { $0.hasPrefix("joinedKey.") }
+        #expect(try await join(tabletVault, with: phone) == .notStored)
+        tablet.storage.resume()
+
+        phoneVault.moveEntriesToWriteKey()
+
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+        #expect(itemKeys("vaultKey.") == ["vaultKey." + (try keyID(of: phone)).uuidString])
+        tabletVault.checkAccess()
+        #expect(tabletVault.state == .locked)
+        #expect(tabletVault.missingSecret == .joinedElsewhere)
     }
 
     @Test("Joining a second time finds nothing left to join and changes nothing")
@@ -383,6 +476,7 @@ final class SeparateVaultTests {
         let (phoneVault, tabletVault) = try await makeSeparateVaults()
         #expect(try await join(phoneVault, with: tablet) == nil)
 
+        tabletVault.checkAccess()
         tabletVault.checkAccess()
 
         #expect(tabletVault.state == .locked, "Neither in setup nor open and empty")
@@ -454,7 +548,8 @@ final class SeparateVaultTests {
 
     @Test("A handover says whether it is a join, the signature covers that, and one stored without a kind is a replacement")
     func handoverKind() throws {
-        let (old, new) = (UUID(), UUID())
+        let ids = [UUID(), UUID()].sorted { $0.uuidString < $1.uuidString }
+        let (new, old) = (ids[0], ids[1])
         let (oldKey, newKey) = (SymmetricKey(size: .bits256), SymmetricKey(size: .bits256))
         let join = try VaultCrypto.makeHandover(from: old, key: oldKey, to: new, key: newKey, kind: .join)
         let replacement = try VaultCrypto.makeHandover(from: old, key: oldKey, to: new, key: newKey)
@@ -464,15 +559,319 @@ final class SeparateVaultTests {
         func succession(_ handover: Handover) -> Succession {
             VaultCrypto.succession(of: old, publicKey: VaultCrypto.publicKey(for: oldKey), in: [handover])
         }
-        let followed = Succession.line([.init(id: new, publicKey: join.successor)])
-        #expect(succession(join) == followed)
+        let successor = Succession.Successor(id: new, publicKey: join.successor)
+        #expect(succession(join) == .line([successor], viaJoin: true))
         #expect(succession(relabelled) == .none)
 
         var stored = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(replacement)) as? [String: Any])
         stored["kind"] = nil
         let read = try JSONDecoder().decode(Handover.self, from: JSONSerialization.data(withJSONObject: stored))
         #expect(read == replacement)
-        #expect(succession(read) == followed)
+        #expect(succession(read) == .line([successor], viaJoin: false))
+    }
+
+    @Test("A join leads from the higher key id to the lower one only, so two joins that point at each other end on the lower id")
+    func joinsLeadDownwards() throws {
+        let ids = [UUID(), UUID()].sorted { $0.uuidString < $1.uuidString }
+        let (lower, higher) = (ids[0], ids[1])
+        let (lowerKey, higherKey) = (SymmetricKey(size: .bits256), SymmetricKey(size: .bits256))
+        let down = try VaultCrypto.makeHandover(from: higher, key: higherKey, to: lower, key: lowerKey, kind: .join)
+        let up = try VaultCrypto.makeHandover(from: lower, key: lowerKey, to: higher, key: higherKey, kind: .join)
+
+        for handovers in [[down, up], [up, down]] {
+            #expect(VaultCrypto.succession(of: lower, publicKey: VaultCrypto.publicKey(for: lowerKey), in: handovers) == .none)
+            #expect(VaultCrypto.succession(of: higher, publicKey: VaultCrypto.publicKey(for: higherKey), in: handovers)
+                    == .line([.init(id: lower, publicKey: down.successor)], viaJoin: true))
+        }
+    }
+
+    @Test("Two joins that point at each other leave both devices on the vault with the lower key id, however often they look")
+    func joinsInACircle() async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let (phoneKey, tabletKey) = (try dataKey(of: phone), try dataKey(of: tablet))
+        #expect(try await join(phoneVault, with: tablet) == nil)
+        try phone.storage.save(
+            joinHandover: VaultCrypto.makeHandover(from: phoneKey.id, key: phoneKey.key, to: tabletKey.id, key: tabletKey.key, kind: .join),
+            sync: false)
+
+        for _ in 1...3 {
+            phoneVault.checkAccess()
+            tabletVault.checkAccess()
+        }
+
+        #expect(phoneVault.state == .unlocked)
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+        #expect(tabletVault.missingSecret == .joinedElsewhere)
+        #expect(tabletVault.enterSecret(phrase: try phrase(of: phone)) == nil)
+        #expect(await tabletVault.unlock(password: phone.password))
+        #expect(Set(tabletVault.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("A key that a handover leads to is opened although this device once put a key of that id away")
+    func handoverOntoAKeyOncePutAway() async throws {
+        let (phoneVault, _) = try await makeSeparateVaults()
+        let (phoneKey, tabletKey) = (try dataKey(of: phone), try keyID(of: tablet))
+        #expect(try await join(phoneVault, with: tablet) == nil)
+        // The phone's key is replaced by one that carries the id of the key the phone has put away.
+        let (next, secret) = (SymmetricKey(size: .bits256), VaultSecret())
+        let handover = try VaultCrypto.makeHandover(from: phoneKey.id, key: phoneKey.key, to: tabletKey, key: next)
+        try phone.storage.save(
+            record: VaultCrypto.makeRecord(
+                id: tabletKey, password: "replaced-pass-55", secret: secret, dataKey: next, iterations: 10, handovers: [handover]),
+            sync: false)
+        try phone.storage.save(
+            retired: VaultCrypto.retire(phoneKey.key, id: phoneKey.id, at: clock, sealedBy: tabletKey, sealer: next), sync: false)
+
+        phoneVault.checkAccess()
+        #expect(phoneVault.state == .locked)
+        #expect(phoneVault.enterSecret(phrase: secret.phrase) == nil)
+
+        #expect(await phoneVault.unlock(password: "replaced-pass-55"))
+        #expect(phoneVault.cards().contains(phone.card))
+    }
+
+    @Test("Only a join that this device's key has signed makes the lock screen speak of joined vaults")
+    func forgedJoinIsNotBelieved() async throws {
+        let phoneVault = launch(phone)
+        #expect(await phoneVault.createPassword(phone.password))
+        let phoneKey = try keyID(of: phone)
+        let second = launch(tablet)
+        #expect(second.enterSecret(phrase: try phrase(of: phone)) == nil)
+        #expect(await second.unlock(password: phone.password))
+        second.lock()
+        #expect(await phoneVault.exclude(deviceID: UUID(), .unknown(newPassword: "new-phone-pass-99")) == .excluded)
+        // Anyone who reaches the keychain can write a handover. Nothing but the replaced key can sign one.
+        let lower = UUID(uuidString: "00000000-0000-4000-8000-000000000001")!
+        let forged = Handover(from: phoneKey, to: lower, successor: Data(count: 40), signature: Data(count: 80), kind: .join)
+        try phone.storage.save(joinHandover: forged, sync: false)
+        var record = try #require(phone.storage.vaultRecords().first)
+        record.handovers = (record.handovers ?? []) + [forged]
+        try phone.storage.save(record: record, sync: false)
+
+        second.checkAccess()
+
+        #expect(second.joinedElsewhere == false)
+        #expect(second.missingSecret == .replacedElsewhere)
+        #expect(LockReason(vault: second) == .secretReplaced)
+    }
+
+    @Test("A device whose vault was joined goes on saying so when the vault that remains replaces its key",
+          arguments: [true, false])
+    func joinedThenReplaced(looksInBetween: Bool) async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        tabletVault.lock()
+        #expect(try await join(phoneVault, with: tablet) == nil)
+        if looksInBetween {
+            tabletVault.checkAccess()
+            #expect(tabletVault.missingSecret == .joinedElsewhere)
+        }
+        #expect(await phoneVault.exclude(deviceID: UUID(), .unknown(newPassword: "new-phone-pass-99")) == .excluded)
+
+        tabletVault.checkAccess()
+
+        #expect(tabletVault.joinedElsewhere)
+        #expect(tabletVault.missingSecret == .joinedElsewhere)
+        #expect(launch(tablet).missingSecret == .joinedElsewhere)
+        #expect(tabletVault.enterSecret(phrase: try phrase(of: phone)) == nil)
+        #expect(await tabletVault.unlock(password: "new-phone-pass-99"))
+        #expect(tabletVault.joinedElsewhere == false)
+        #expect(Set(tabletVault.cards()) == [phone.card, tablet.card])
+    }
+
+    // MARK: - The password and the recovery sheet
+
+    @Test("A password that another device of the remaining vault changes while the vaults are joined is the one that opens afterwards",
+          arguments: Conflict.allCases, [true, false])
+    func passwordChangedMeanwhile(conflict: Conflict, phoneJoins: Bool) async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let phonePhrase = try phrase(of: phone)
+        let base = items()
+        #expect(await phoneVault.changePassword(to: "changed-pass-77"))
+        let afterChange = items()
+        // The joining device has not received the changed record.
+        try replaceItems(with: base)
+
+        #expect(try await join(phoneJoins ? phoneVault : tabletVault, with: phoneJoins ? tablet : phone) == nil)
+        try replaceItems(with: synced(base: base, earlier: afterChange, later: items(), conflict))
+
+        let relaunchedPhone = launch(phone)
+        #expect(await relaunchedPhone.unlock(password: phone.password) == false, "The old password does not come back")
+        #expect(await relaunchedPhone.unlock(password: "changed-pass-77"))
+        #expect(Set(relaunchedPhone.cards()) == [phone.card, tablet.card])
+        // The join can still be followed, whichever write of the record has won.
+        let relaunchedTablet = launch(tablet)
+        if phoneJoins {
+            #expect(relaunchedTablet.missingSecret == .joinedElsewhere)
+            #expect(relaunchedTablet.enterSecret(phrase: phonePhrase) == nil)
+        }
+        #expect(await relaunchedTablet.unlock(password: "changed-pass-77"))
+        #expect(Set(relaunchedTablet.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("While the sheet of the vault that would remain is not kept, the vaults are not joined")
+    func sheetOfTheRemainingVaultComesFirst() async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults(assumingSheets: false)
+        let before = items()
+        #expect(phoneVault.recoverySheet == .required)
+
+        #expect(try await join(phoneVault, with: tablet) == .sheetNotKept)
+        #expect(items() == before)
+        #expect(phone.storage.failedAttempts.load().count == 0)
+
+        // The tablet moves over to the phone's vault, and the phone's words have just been given to it.
+        #expect(try await join(tabletVault, with: phone) == nil)
+        #expect(tabletVault.recoverySheet == .kept)
+        #expect(Set(tabletVault.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("Once the sheet of the vault that remains is kept, the vaults are joined")
+    func joinAfterTheSheetIsKept() async throws {
+        let (phoneVault, _) = try await makeSeparateVaults(assumingSheets: false)
+        let check = phoneVault.makeRecoveryCheck()
+        let words = try phrase(of: phone).split(separator: " ").map(String.init)
+        #expect(phoneVault.confirmRecoverySheet(check, answers: check.positions.map { words[$0 - 1] }))
+
+        #expect(try await join(phoneVault, with: tablet) == nil)
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("Two vaults with the same password are joined without asking by the device that holds both secrets and the lower key id, and the other device is asked for the same password")
+    func samePassword() async throws {
+        tablet.password = phone.password
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let (phoneKey, phonePhrase) = (try keyID(of: phone), try phrase(of: phone))
+        #expect(phoneVault.enterSecret(phrase: try phrase(of: tablet)) == nil)
+        phoneVault.lock()
+
+        #expect(await phoneVault.unlock(password: phone.password))
+        phoneVault.moveEntriesToWriteKey()
+
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+        #expect(itemKeys("vaultKey.") == ["vaultKey." + phoneKey.uuidString])
+        tabletVault.checkAccess()
+        #expect(tabletVault.state == .locked)
+        #expect(LockReason(vault: tabletVault) == .secretOfJoinedVault)
+        #expect(tabletVault.enterSecret(phrase: phonePhrase) == nil)
+        #expect(LockReason(vault: tabletVault) == .joinedElsewhere)
+        #expect(await tabletVault.unlock(password: tablet.password), "The password it had is the one that opens")
+        #expect(Set(tabletVault.cards()) == [phone.card, tablet.card])
+    }
+
+    @Test("A device that opens both vaults with one password and has the higher key id reads both and takes nothing away from the other device")
+    func samePasswordOnTheDeviceThatDoesNotRemain() async throws {
+        tablet.password = phone.password
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let tabletSecret = try #require(tablet.storage.secret.all().first)
+        #expect(tabletVault.enterSecret(phrase: try phrase(of: phone)) == nil)
+        tabletVault.lock()
+
+        #expect(await tabletVault.unlock(password: tablet.password))
+        tabletVault.moveEntriesToWriteKey()
+
+        #expect(Set(tabletVault.cards()) == [phone.card, tablet.card])
+        #expect(itemKeys("vaultKey.").count == 2)
+        phoneVault.checkAccess()
+        #expect(phoneVault.cards() == [phone.card], "Its entries are still under its own key")
+        #expect(await phoneVault.join(vaultWith: tabletSecret, password: tablet.password) == nil,
+                "The phone still reports the tablet's vault and can join it")
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
+    }
+
+    // MARK: - Both devices join
+
+    /// How iCloud settles an item that two devices have left differently.
+    enum Conflict: CaseIterable {
+        case laterWriterWins
+        case earlierWriterWins
+        case deletionWins
+        case changeWins
+    }
+
+    /// The keychain after two devices have each worked on `base` without seeing the other, and sync has run.
+    private func synced(base: [String: Data], earlier: [String: Data], later: [String: Data], _ conflict: Conflict) -> [String: Data] {
+        var result: [String: Data] = [:]
+        for itemKey in Set(base.keys).union(earlier.keys).union(later.keys) {
+            let (before, first, second) = (base[itemKey], earlier[itemKey], later[itemKey])
+            result[itemKey] = if first == before {
+                second
+            } else if second == before || first == second {
+                first
+            } else {
+                switch conflict {
+                    case .laterWriterWins: second
+                    case .earlierWriterWins: first
+                    case .deletionWins: first == nil || second == nil ? nil : second
+                    case .changeWins: first ?? second
+                }
+            }
+        }
+        return result
+    }
+
+    private func replaceItems(with copy: [String: Data]) throws {
+        try manager.wipeKeychain()
+        try put(copy)
+    }
+
+    @Test("Joining on the second device before it has heard of the first join leaves both able to open one vault with all entries",
+          arguments: Conflict.allCases, [true, false])
+    func bothJoin(conflict: Conflict, phoneFirst: Bool) async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let phoneKey = try keyID(of: phone)
+        let (first, second) = phoneFirst ? (phoneVault, tabletVault) : (tabletVault, phoneVault)
+        let (firstDevice, secondDevice) = phoneFirst ? (phone, tablet) : (tablet, phone)
+        let firstPhrase = try phrase(of: firstDevice)
+        let base = items()
+
+        #expect(try await join(first, with: secondDevice) == nil)
+        let afterFirst = items()
+        // The second device has not heard of it: it still shows the notice and is given the first one's words and password.
+        try replaceItems(with: base)
+        let secret = try second.secret(ofSeparateVault: firstPhrase).get()
+        #expect(await second.join(vaultWith: secret, password: firstDevice.password) == nil)
+        try replaceItems(with: synced(base: base, earlier: afterFirst, later: items(), conflict))
+
+        for (vault, device) in [(phoneVault, phone), (tabletVault, tablet)] {
+            vault.checkAccess()
+            vault.moveEntriesToWriteKey()
+            #expect(vault.state == .unlocked, "\(device.name)")
+            #expect(Set(vault.cards()) == [phone.card, tablet.card], "\(device.name)")
+            #expect(vault.separateVaults.isEmpty, "\(device.name)")
+        }
+        #expect(itemKeys("vaultKey.") == ["vaultKey." + phoneKey.uuidString])
+        for device in [phone, tablet] {
+            let relaunched = launch(device)
+            #expect(await relaunched.unlock(password: phone.password), "\(device.name)")
+            #expect(Set(relaunched.cards()) == [phone.card, tablet.card], "\(device.name)")
+        }
+    }
+
+    // MARK: - Excluding a device
+
+    @Test("Excluding a device as unknown leaves a second vault that was not joined as it is")
+    func exclusionLeavesTheSecondVault() async throws {
+        let (phoneVault, tabletVault) = try await makeSeparateVaults()
+        let tabletKey = try keyID(of: tablet)
+
+        #expect(await phoneVault.exclude(deviceID: UUID(), .unknown(newPassword: "new-phone-pass-99")) == .excluded)
+
+        #expect(itemKeys("vaultKey.").contains("vaultKey." + tabletKey.uuidString))
+        #expect(phoneVault.separateVaults.map(\.keyID) == [tabletKey], "It is still reported, without a further look")
+        tabletVault.checkAccess()
+        #expect(tabletVault.state == .unlocked)
+        #expect(tabletVault.cards() == [tablet.card])
+        let relaunched = launch(tablet)
+        #expect(await relaunched.unlock(password: tablet.password))
+        #expect(relaunched.cards() == [tablet.card])
+        #expect(relaunched.recoverySheet == .kept)
+
+        // The phone's secret is new and its sheet is not kept yet, which matters if its vault is the one that remains.
+        let check = phoneVault.makeRecoveryCheck()
+        let words = try #require(phoneVault.secretToShow).phrase.split(separator: " ").map(String.init)
+        #expect(phoneVault.confirmRecoverySheet(check, answers: check.positions.map { words[$0 - 1] }))
+        #expect(try await join(phoneVault, with: tablet) == nil, "It can still be joined")
+        phoneVault.checkAccess()
+        #expect(Set(phoneVault.cards()) == [phone.card, tablet.card])
     }
 
     @Test("A new device that is given the remaining vault's words starts on it and reads the entries of both")

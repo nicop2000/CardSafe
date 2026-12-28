@@ -162,7 +162,7 @@ struct NavRoot: View {
                     case .addDevice: AddDeviceSheet()
                     case .exclude(let device, let choice): ExcludeDeviceView(device: device, choice: choice)
                     case .recoverySheet(let secret): RecoverySheetView(secret: secret)
-                    case .join(let separate): JoinVaultView(separate: separate)
+                    case .join(let separate): JoinVaultView(separate: separate, onKeepSheet: openRecoverySheet)
                 }
             }
         } detail: {
@@ -220,14 +220,9 @@ struct NavRoot: View {
         if isEmpty {
             EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
         }
-        if !vault.recoverySheetIsKept, status == .allQuiet {
-            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated) {
-                Task {
-                    if let secret = await vault.secretAfterConfirmation() {
-                        sheet = .recoverySheet(secret)
-                    }
-                }
-            }
+        // Next to a second vault as well: joining voids one of the two sheets, so the one that is missing matters more, not less.
+        if !vault.recoverySheetIsKept, status == .allQuiet || isSeparateVault(status) {
+            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated, onOpen: openRecoverySheet)
         }
         if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
             AddDeviceHint {
@@ -237,6 +232,19 @@ struct NavRoot: View {
                 withAnimation {
                     settingsAccessor.addDeviceHintDismissed = true
                 }
+            }
+        }
+    }
+
+    private func isSeparateVault(_ status: HomeStatus) -> Bool {
+        if case .separateVault = status { return true }
+        return false
+    }
+
+    private func openRecoverySheet() {
+        Task {
+            if let secret = await vault.secretAfterConfirmation() {
+                sheet = .recoverySheet(secret)
             }
         }
     }

@@ -28,6 +28,8 @@ struct Handover: Codable, Equatable {
         /// `to` was made to take the place of `from`, as when a device is excluded.
         case replacement
         /// `from` belonged to a vault that was set up on its own, and the vault of `to` has taken its entries over.
+        /// It only holds from the higher key id to the lower one: whichever device joins two vaults signs the
+        /// same step, and two joins can never lead to each other in a circle.
         case join
     }
 
@@ -54,8 +56,9 @@ extension Handover {
 /// What the handovers say became of a key.
 enum Succession: Equatable {
     case none
-    /// The keys that took over one after the other, the newest last, each with its public signing key.
-    case line([Successor])
+    /// The keys that took over one after the other, the newest last, each with its public signing key,
+    /// and whether one of the steps was a join.
+    case line([Successor], viaJoin: Bool)
     /// More than one key was signed in as the next. Whoever holds a replaced key can do that,
     /// and nothing tells their handover from the genuine one.
     case contested
@@ -240,30 +243,38 @@ enum VaultCrypto {
 
     static func succession(of id: UUID, publicKey: Data, in handovers: [Handover]) -> Succession {
         var line: [Succession.Successor] = []
+        var viaJoin = false
         var seen: Set<UUID> = [id]
         var last = Succession.Successor(id: id, publicKey: publicKey)
         while true {
-            var next: [Succession.Successor] = []
+            var next: [(successor: Succession.Successor, kind: Handover.Kind)] = []
             for handover in handovers where handover.from == last.id && isGenuine(handover, signedBy: last.publicKey) {
                 let successor = Succession.Successor(id: handover.to, publicKey: handover.successor)
-                if !next.contains(successor) {
-                    next.append(successor)
+                if !next.contains(where: { $0.successor == successor }) {
+                    next.append((successor, handover.kind))
                 }
             }
             guard next.count <= 1 else { return .contested }
-            guard let successor = next.first, seen.insert(successor.id).inserted else {
-                return line.isEmpty ? .none : .line(line)
+            guard let step = next.first, seen.insert(step.successor.id).inserted else {
+                return line.isEmpty ? .none : .line(line, viaJoin: viaJoin)
             }
-            line.append(successor)
-            last = successor
+            line.append(step.successor)
+            viaJoin = viaJoin || step.kind == .join
+            last = step.successor
         }
     }
 
     private static func isGenuine(_ handover: Handover, signedBy publicKey: Data) -> Bool {
-        SigningKeys.isValid(
+        guard handover.kind != .join || precedes(handover.to, handover.from) else { return false }
+        return SigningKeys.isValid(
             handover.signature,
             for: handoverData(from: handover.from, to: handover.to, successor: handover.successor, kind: handover.kind),
             publicKey: publicKey)
+    }
+
+    /// The order of key ids that decides which of two joined vaults remains.
+    static func precedes(_ first: UUID, _ second: UUID) -> Bool {
+        first.uuidString < second.uuidString
     }
 
     private static func handoverData(from old: UUID, to new: UUID, successor: Data, kind: Handover.Kind) -> Data {
