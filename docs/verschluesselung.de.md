@@ -145,7 +145,7 @@ Eingeschaltet kommt ein Weg dazu, der am Passwort vorbeiführt:
    App-Passwort eingegeben hast.
 2. Für jeden Eintrag, bei dem du „Auf der Watch zeigen“ einschaltest, legt das iPhone eine Kopie an (`WatchCopy`),
    verschlüsselt an den öffentlichen Schlüssel der Watch. Dazu kommt eine ebenso verschlüsselte Liste der freigegebenen
-   Einträge. In den anderen Bildern wäre das Türkis. Die PIN einer Karte ist in keiner Kopie.
+   Einträge. In den anderen Bildern wäre das Türkis. Die Kopie einer Karte enthält auch Prüfziffer und PIN.
 3. Die Kopien liegen im Schlüsselbund des iPhones, nur auf diesem Gerät und nie in iCloud. Das iPhone gibt sie heraus,
    sobald es nach einem Neustart einmal entsperrt wurde, auch wenn CardSafe gesperrt ist.
 4. Die Watch fragt das iPhone bei jedem Öffnen neu, öffnet die Kopie mit ihrem privaten Schlüssel und speichert nichts.
