@@ -32,7 +32,7 @@ struct LockScreen: View {
                 hint
             }
             if vault.missingSecret != nil {
-                SecretEntryView()
+                SecretEntryView(identifier: "lock.secret") { vault.enterSecret(phrase: $0)?.message }
             } else {
                 passwordEntry
             }
@@ -71,7 +71,11 @@ struct LockScreen: View {
                 .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
                     Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
                 } message: {
-                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                    if reason == .secretOfJoinedVault || reason == .joinedElsewhere {
+                        Text("Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe.")
+                    } else {
+                        Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                    }
                 }
             }
         }
@@ -113,6 +117,7 @@ struct LockScreen: View {
         return switch reason {
             case .secretMissing, .secretOfAnotherVault: "Tresorschlüssel fehlt"
             case .secretReplaced: "Neuer Tresorschlüssel fehlt"
+            case .secretOfJoinedVault, .joinedElsewhere: "Zusammengeführt"
             case .excluded: "Dieses Gerät wurde ausgeschlossen"
             default: "Gesperrt"
         }
@@ -130,6 +135,12 @@ struct LockScreen: View {
             case .secretReplaced:
                 hintText("Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.secretReplacedHint")
+            case .secretOfJoinedVault:
+                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen CardSafe ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                    .accessibilityIdentifier("lock.secretOfJoinedVaultHint")
+            case .joinedElsewhere:
+                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                    .accessibilityIdentifier("lock.joinedElsewhereHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:

@@ -1010,7 +1010,7 @@ final class KeyReplacementTests {
             return VaultCrypto.succession(of: old, publicKey: VaultCrypto.publicKey(for: oldKey), in: [handover])
         }
 
-        #expect(succession(signature: genuine.signature) == .line([.init(id: new, publicKey: genuine.successor)]))
+        #expect(succession(signature: genuine.signature) == .line([.init(id: new, publicKey: genuine.successor)], viaJoin: false))
         #expect(succession(signature: genuine.signature.prefix(classicalLength) + signedByAnother.signature.dropFirst(classicalLength)) == .none)
         #expect(succession(signature: signedByAnother.signature.prefix(classicalLength) + genuine.signature.dropFirst(classicalLength)) == .none)
         #expect(succession(signature: genuine.signature.prefix(classicalLength)) == .none)

@@ -59,7 +59,11 @@ struct SettingsView: View {
                     .confirmationDialog("Alle Daten löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
                         Button("Alles löschen", role: .destructive, action: deleteEverything)
                     } message: {
-                        Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte.")
+                        if vault.separateVaults.isEmpty {
+                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte.")
+                        } else {
+                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites CardSafe von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht.")
+                        }
                     }
                 } footer: {
                     Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")

@@ -2,12 +2,16 @@ import AVFoundation
 import SwiftUI
 import VisionKit
 
-/// Stands on the lock screen in place of the password field while this device lacks the vault's secret:
-/// it is scanned from another device or the recovery sheet, or its words are typed in.
+/// Where a secret is entered: it is scanned from another device or the recovery sheet, or its words are typed in.
+/// It stands on the lock screen in place of the password field while this device lacks the vault's secret,
+/// and in the open app where the secret of a separate vault is asked for.
 struct SecretEntryView: View {
-    @EnvironmentObject private var vault: Vault
+    /// What the accessibility identifiers of the parts begin with.
+    let identifier: String
+    /// Takes the words that were scanned or typed. Says what is wrong with them, or nothing once they are taken.
+    let take: (String) -> LocalizedStringKey?
     @State private var entry = PhraseEntry()
-    @State private var rejection: Vault.SecretRejection?
+    @State private var rejection: LocalizedStringKey?
     @State private var showScanner = false
     @FocusState private var isTyping: Bool
 
@@ -17,7 +21,7 @@ struct SecretEntryView: View {
                 MainActionButton(title: "QR-Code scannen", systemImage: "qrcode.viewfinder") {
                     showScanner = true
                 }
-                .accessibilityIdentifier("lock.secret.scan")
+                .accessibilityIdentifier(identifier + ".scan")
             }
             TextField("Die 24 Wörter eintippen", text: $entry.text, axis: .vertical)
                 .lineLimit(4...)
@@ -28,7 +32,7 @@ struct SecretEntryView: View {
                 .privacySensitive()
                 .inputField()
                 .focused($isTyping)
-                .accessibilityIdentifier("lock.secret.words")
+                .accessibilityIdentifier(identifier + ".words")
                 .toolbar {
                     // Above the keyboard, because anything below the field is behind it while typing.
                     ToolbarItemGroup(placement: .keyboard) {
@@ -36,7 +40,7 @@ struct SecretEntryView: View {
                             Button(word) {
                                 entry.complete(with: word)
                             }
-                            .accessibilityIdentifier("lock.secret.suggestion")
+                            .accessibilityIdentifier(identifier + ".suggestion")
                         }
                         Spacer()
                         Text(verbatim: "\(entry.enteredCount) / \(VaultSecret.wordCount)")
@@ -48,10 +52,10 @@ struct SecretEntryView: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .accessibilityIdentifier("lock.secret.count")
+                .accessibilityIdentifier(identifier + ".count")
             if let rejection {
-                SecretRejectionLabel(rejection: rejection)
-                    .accessibilityIdentifier("lock.secret.error")
+                SecretRejectionLabel(message: rejection)
+                    .accessibilityIdentifier(identifier + ".error")
             }
             Button(action: submit) {
                 Text("Wörter prüfen")
@@ -61,24 +65,34 @@ struct SecretEntryView: View {
             .buttonStyle(.glass)
             .controlSize(.large)
             .disabled(entry.enteredCount < VaultSecret.wordCount)
-            .accessibilityIdentifier("lock.secret.submit")
+            .accessibilityIdentifier(identifier + ".submit")
         }
         .sheet(isPresented: $showScanner) {
-            CodeScannerSheet()
+            CodeScannerSheet(take: take)
         }
     }
 
     private func submit() {
         // The field keeps the keyboard after a rejection, so the word that is wrong can be corrected right away.
-        rejection = vault.enterSecret(phrase: entry.phrase)
+        rejection = take(entry.phrase)
         if rejection == nil {
             entry = PhraseEntry()
         }
     }
 }
 
+extension Vault.SecretRejection {
+    var message: LocalizedStringKey {
+        switch self {
+            case .unreadable: "Das ist kein Tresorschlüssel. Prüfe die Wörter und ihre Reihenfolge."
+            case .ofAnotherVault: "Dieser Tresorschlüssel gehört zu einem anderen CardSafe."
+            case .notStored: "Der Tresorschlüssel konnte nicht gespeichert werden. Versuch es noch einmal."
+        }
+    }
+}
+
 private struct SecretRejectionLabel: View {
-    let rejection: Vault.SecretRejection
+    let message: LocalizedStringKey
 
     var body: some View {
         Label(message, systemImage: "exclamationmark.circle.fill")
@@ -87,21 +101,13 @@ private struct SecretRejectionLabel: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
-
-    private var message: LocalizedStringKey {
-        switch rejection {
-            case .unreadable: "Das ist kein Tresorschlüssel. Prüfe die Wörter und ihre Reihenfolge."
-            case .ofAnotherVault: "Dieser Tresorschlüssel gehört zu einem anderen CardSafe."
-            case .notStored: "Der Tresorschlüssel konnte nicht gespeichert werden. Versuch es noch einmal."
-        }
-    }
 }
 
 private struct CodeScannerSheet: View {
+    let take: (String) -> LocalizedStringKey?
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var vault: Vault
     @State private var cameraAllowed: Bool?
-    @State private var rejection: Vault.SecretRejection?
+    @State private var rejection: LocalizedStringKey?
 
     var body: some View {
         NavigationStack {
@@ -120,7 +126,7 @@ private struct CodeScannerSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if let rejection {
-                    SecretRejectionLabel(rejection: rejection)
+                    SecretRejectionLabel(message: rejection)
                         .padding(12)
                         .background(.regularMaterial, in: Capsule())
                         .padding()
@@ -144,7 +150,7 @@ private struct CodeScannerSheet: View {
     }
 
     private func take(_ scanned: String) {
-        rejection = vault.enterSecret(phrase: scanned)
+        rejection = take(scanned)
         if rejection == nil {
             dismiss()
         }

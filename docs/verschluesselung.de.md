@@ -89,6 +89,50 @@ Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr. Die App erinnert
 
 Ein gewöhnlicher Passwortwechsel und „Es ist meins, aber ausgedient“ ersetzen den Tresorschlüssel nicht.
 
+## Ohne Bild: Zwei Tresore zusammenführen
+
+Wird ein zweites Gerät eingerichtet, bevor der Tresor des ersten dort angekommen ist, liegen zwei Tresore im selben
+Schlüsselbund, jeder mit eigenem Datenschlüssel, Tresorschlüssel und Passwort. `Vault.separateVaults` nennt die
+Schlüsseldatensätze, die das entsperrte Gerät weder schreibt noch lesen kann, und die Übersicht meldet sie.
+`SeparateVault.remainsAfterJoin` sagt, welcher der beiden Tresore bleibt: immer der, dessen Schlüssel die kleinere
+Kennung hat (`VaultCrypto.precedes`), egal welches Gerät zusammenführt.
+
+`Vault.join(vaultWith:password:)` öffnet den anderen Schlüsseldatensatz mit dessen Tresorschlüssel und Passwort.
+`putAway` legt dann den Datenschlüssel mit der größeren Kennung als `RetiredKey` unter dem mit der kleineren ab,
+schreibt einen Handover der Art `join` von der größeren auf die kleinere Kennung in einen eigenen Eintrag
+`joinedKey.<Kennung>` und löscht den Datensatz mit der größeren Kennung. Der Schlüsseldatensatz des bleibenden Tresors
+wird dabei nicht geschrieben, damit ein gleichzeitiger Passwortwechsel nicht verloren geht. `followHandovers` liest die
+Handover aus den Schlüsseldatensätzen und aus diesen Einträgen. Ein Handover der Art `join` gilt nur von der größeren
+zur kleineren Kennung, sodass zwei davon nie im Kreis führen.
+
+Bleibt der eigene Tresor, liest das Gerät den anderen Schlüssel ab dann mit. Bleibt der andere, wechselt das Gerät
+hinüber: Pin, Schreibschlüssel und Tresorschlüssel sind danach die des bleibenden Tresors, und die Kopie für Face ID
+und der Gerätedatensatz werden erneuert. Bricht es nach dem Ablegen ab, holt `finishTakeOvers` den Rest beim nächsten
+Laden der Liste auf einem Gerät des bleibenden Tresors nach.
+
+Ein Gerät des Tresors, der aufgegangen ist, folgt dem Handover wie nach einem Tausch: Sein Pin wandert, es sperrt sich
+und fragt nach dem Tresorschlüssel und dem Passwort des bleibenden Tresors. Ein Umschlag ist nicht dabei. Was es vorher
+noch mit seinem Schlüssel gespeichert hat, lesen die Geräte des bleibenden Tresors 30 Tage lang über den abgelegten
+Schlüssel.
+
+Die Geräte des anderen Tresors gelten auf dem zusammenführenden Gerät nicht als bekannt (`DeviceStanding.joined`). Die
+Übersicht zeigt sie zum Bestätigen, und vorher bekommen sie keinen Umschlag.
+
+`replaceKeys` löscht beim Ausschluss eines unbekannten Geräts nur die Schlüsseldatensätze des eigenen Tresors. Den
+Datensatz eines zweiten Tresors, der mit einem anderen Tresorschlüssel verpackt ist, lässt es stehen.
+
+Das bleibt offen:
+
+- Führen beide Geräte zusammen, bevor eines vom anderen gehört hat, schreiben sie dasselbe. Die Tests stellen vier
+  Regeln für widersprüchliche Schreibvorgänge nach. Wie der iCloud-Schlüsselbund sie tatsächlich auflöst, ist nicht
+  getestet.
+- Zurücksetzen löscht alles im Schlüsselbund, also auch einen zweiten oder den gemeinsamen Tresor. Ein gesperrtes
+  Gerät neben einem nicht zusammengeführten zweiten Tresor sagt das bei **Passwort vergessen?** nicht.
+- Nur das zusammenführende Gerät weiß, welche Geräte mit dem anderen Tresor kamen. Andere Geräte des bleibenden
+  Tresors zeigen sie als gewöhnliche neue Geräte.
+- Haben beide Tresore dasselbe Passwort und hat das Gerät mit der größeren Kennung beide Tresorschlüssel, liest es
+  beide, führt aber nicht zusammen und meldet kein zweites CardSafe. Das steht dann nur auf dem anderen Gerät.
+
 ## Die Apple Watch
 
 Zur Apple Watch gibt es noch kein Bild. Sie ist von sich aus ausgeschaltet. Solange sie aus ist, gilt alles oben ohne

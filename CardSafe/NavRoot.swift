@@ -19,6 +19,7 @@ struct NavRoot: View {
         case addDevice
         case exclude(DeviceRecord, ExclusionChoice?)
         case recoverySheet(VaultSecret)
+        case join(Vault.SeparateVault)
 
         var id: String {
             switch self {
@@ -26,6 +27,7 @@ struct NavRoot: View {
                 case .addDevice: "addDevice"
                 case .exclude(let device, _): device.id.uuidString
                 case .recoverySheet: "recoverySheet"
+                case .join(let separate): separate.keyID.uuidString
             }
         }
     }
@@ -160,6 +162,7 @@ struct NavRoot: View {
                     case .addDevice: AddDeviceSheet()
                     case .exclude(let device, let choice): ExcludeDeviceView(device: device, choice: choice)
                     case .recoverySheet(let secret): RecoverySheetView(secret: secret)
+                    case .join(let separate): JoinVaultView(separate: separate, onKeepSheet: openRecoverySheet)
                 }
             }
         } detail: {
@@ -205,23 +208,21 @@ struct NavRoot: View {
 
     @ViewBuilder
     private var overview: some View {
-        let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices, standing: vault.standing(of:))
+        let status = HomeStatus(
+            unacknowledged: vault.unacknowledgedDevices, standing: vault.standing(of:), separateVaults: vault.separateVaults)
         if !isEmpty || status != .allQuiet {
             HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device, choice in
                 sheet = .exclude(device, choice)
+            } onJoin: { separate in
+                sheet = .join(separate)
             }
         }
         if isEmpty {
             EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
         }
-        if !vault.recoverySheetIsKept, status == .allQuiet {
-            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated) {
-                Task {
-                    if let secret = await vault.secretAfterConfirmation() {
-                        sheet = .recoverySheet(secret)
-                    }
-                }
-            }
+        // Next to a second vault as well: joining voids one of the two sheets, so the one that is missing matters more, not less.
+        if !vault.recoverySheetIsKept, status == .allQuiet || isSeparateVault(status) {
+            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated, onOpen: openRecoverySheet)
         }
         if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
             AddDeviceHint {
@@ -231,6 +232,19 @@ struct NavRoot: View {
                 withAnimation {
                     settingsAccessor.addDeviceHintDismissed = true
                 }
+            }
+        }
+    }
+
+    private func isSeparateVault(_ status: HomeStatus) -> Bool {
+        if case .separateVault = status { return true }
+        return false
+    }
+
+    private func openRecoverySheet() {
+        Task {
+            if let secret = await vault.secretAfterConfirmation() {
+                sheet = .recoverySheet(secret)
             }
         }
     }
