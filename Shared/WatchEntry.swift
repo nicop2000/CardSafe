@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the watch shows of one entry. It holds only what the watch has a use for: a card's PIN is not in it.
+/// What the watch shows of one entry. It holds only what the watch has a use for.
 enum WatchEntry: Codable, Equatable, Identifiable {
     case card(WatchCard)
     case note(WatchNote)
@@ -28,9 +28,35 @@ struct WatchCard: Codable, Equatable {
     let number: String
     let expiry: String
     let securityCode: String
+    let pin: String
 
     var lastFourDigits: String {
         String(number.filter(\.isWholeNumber).suffix(4))
+    }
+
+    /// The number with its middle covered. Below twelve digits the first and last four would leave next to
+    /// nothing covered, so only the last four stay readable then.
+    var maskedNumber: String {
+        let count = number.filter(\.isWholeNumber).count
+        let leading = count >= 12 ? 4 : 0
+        var position = 0
+        return String(number.map { character in
+            guard character.isWholeNumber else { return character }
+            defer { position += 1 }
+            return position < leading || position >= count - 4 ? character : "*"
+        })
+    }
+}
+
+/// The values of a card that the watch covers. At most one of them is uncovered at a time.
+enum WatchCardSecret {
+    case number
+    case securityCode
+    case pin
+
+    /// What is uncovered after this value was tapped while `uncovered` was.
+    func tapped(whileUncovered uncovered: WatchCardSecret?) -> WatchCardSecret? {
+        uncovered == self ? nil : self
     }
 }
 

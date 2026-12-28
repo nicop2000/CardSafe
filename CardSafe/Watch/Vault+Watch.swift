@@ -44,7 +44,8 @@ extension WatchEntry {
         self = .card(WatchCard(
             id: card.id, title: card.name.isEmpty ? card.cardType.display : card.name, holder: card.cardHolderName,
             number: PaymentInfo.formattedCardNumber(card.paymentInfo.cardNumber),
-            expiry: card.paymentInfo.expirationDate.shortDisplay, securityCode: card.paymentInfo.cvv))
+            expiry: card.paymentInfo.expirationDate.shortDisplay, securityCode: card.paymentInfo.cvv,
+            pin: card.additionals.pin))
     }
 
     init(_ note: SecureNote) {

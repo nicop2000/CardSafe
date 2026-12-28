@@ -42,29 +42,48 @@ struct WatchEntryView: View {
 
 private struct WatchCardView: View {
     let card: WatchCard
+    @State private var uncovered: WatchCardSecret?
 
     var body: some View {
         List {
-            if !card.number.isEmpty {
+            if card.maskedNumber != card.number {
+                WatchHiddenValue(
+                    label: "Kartennummer", value: card.number, cover: card.maskedNumber,
+                    isShown: uncovered == .number) { tap(.number) }
+            } else if !card.number.isEmpty {
                 WatchValue(label: "Kartennummer", value: card.number, isMonospaced: true)
             }
             WatchValue(label: "Gültig bis", value: card.expiry, isMonospaced: true)
             if !card.securityCode.isEmpty {
-                WatchHiddenValue(label: "CVV", value: card.securityCode)
+                WatchHiddenValue(label: "CVV", value: card.securityCode, isShown: uncovered == .securityCode) {
+                    tap(.securityCode)
+                }
+            }
+            if !card.pin.isEmpty {
+                WatchHiddenValue(label: "PIN", value: card.pin, isShown: uncovered == .pin) {
+                    tap(.pin)
+                }
             }
             if !card.holder.isEmpty {
                 WatchValue(label: "Karteninhaber:in", value: card.holder, isMonospaced: false)
             }
         }
     }
+
+    private func tap(_ secret: WatchCardSecret) {
+        uncovered = secret.tapped(whileUncovered: uncovered)
+    }
 }
 
 private struct WatchNoteView: View {
     let note: WatchNote
+    @State private var isShown = false
 
     var body: some View {
         List {
-            WatchHiddenValue(label: "Inhalt", value: note.content)
+            WatchHiddenValue(label: "Inhalt", value: note.content, isShown: isShown) {
+                isShown.toggle()
+            }
         }
     }
 }
@@ -87,22 +106,23 @@ private struct WatchValue: View {
     }
 }
 
-/// Covered until it is tapped, and covered again by another tap.
+/// Covered or not as its owner says. A tap asks the owner to change that.
 private struct WatchHiddenValue: View {
     let label: LocalizedStringKey
     let value: String
-    @State private var isShown = false
+    /// What stands in place of the value while it is covered. Without it the row says how to uncover it.
+    var cover: String?
+    let isShown: Bool
+    let onTap: () -> Void
 
     var body: some View {
-        Button {
-            isShown.toggle()
-        } label: {
+        Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                if isShown {
-                    Text(value)
+                if let text = isShown ? value : cover {
+                    Text(text)
                         .font(.body.monospaced())
                         .privacySensitive()
                 } else {

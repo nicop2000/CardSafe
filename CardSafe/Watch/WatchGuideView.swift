@@ -18,11 +18,11 @@ struct WatchGuideView: View {
                     title: "CardSafe auf der Apple Watch",
                     message: "Von sich aus zeigt die Watch nichts. Lies kurz, was sich ändert, wenn du sie einschaltest.")
                 point("applewatch", "Was die Watch zeigt",
-                      "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Die PIN einer Karte geht nie an die Watch.")
+                      "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Von einer Karte bekommt die Watch auch CVV und PIN. Nummer, CVV und PIN sind dort verdeckt, bis du sie antippst. Es ist immer nur eines davon zu sehen.")
                 point("iphone.radiowaves.left.and.right", "Die Watch speichert nichts",
                       "Sie liest die freigegebenen Einträge jedes Mal frisch vom iPhone und vergisst sie, sobald du den Arm senkst. Ist das iPhone nicht in Reichweite, zeigt die Watch nichts.")
                 point("lock.open", "Was die freigegebenen Einträge schützt",
-                      "Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an, die nur deine Watch öffnen kann. Diese Kopie hängt nicht an deinem App-Passwort, sondern am Code deiner Watch und an der Handgelenkerkennung. Wer deine entsperrte Watch trägt und dein iPhone in der Nähe hat, kann die freigegebenen Einträge lesen.")
+                      "Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an, die nur deine Watch öffnen kann. Diese Kopie hängt nicht an deinem App-Passwort, sondern am Code deiner Watch und an der Handgelenkerkennung. Wer deine entsperrte Watch trägt und dein iPhone in der Nähe hat, kann die freigegebenen Einträge lesen, bei Karten samt CVV und PIN. Ein Antippen genügt, Face ID wird dort nicht verlangt.")
                 point("power", "So schaltest du sie wieder aus",
                       "Mit demselben Schalter in den Einstellungen. Das iPhone löscht dann sofort alle Kopien für die Watch, und die Watch zeigt nichts mehr.")
                 if watch.isOn {

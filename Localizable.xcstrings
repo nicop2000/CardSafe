@@ -2161,18 +2161,18 @@
         }
       }
     },
-    "Die Watch kann diese Karte lesen, solange dein iPhone in Reichweite ist: Nummer, Ablaufdatum und CVV. Die PIN geht nie an die Watch." : {
+    "Die Watch kann diese Karte lesen, solange dein iPhone in Reichweite ist: Nummer, Ablaufdatum, CVV und PIN. Dort genügt dafür ein Antippen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The watch can read this card while your iPhone is in reach: number, expiry date and CVV. The PIN never goes to the watch."
+            "value" : "The watch can read this card while your iPhone is in reach: number, expiry date, CVV and PIN. A tap is enough for that there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El reloj puede leer esta tarjeta mientras tu iPhone esté cerca: número, fecha de caducidad y CVV. El PIN nunca se envía al reloj."
+            "value" : "El reloj puede leer esta tarjeta mientras tu iPhone esté cerca: número, fecha de caducidad, CVV y PIN. Allí basta con un toque."
           }
         }
       }
@@ -3105,18 +3105,18 @@
         }
       }
     },
-    "Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an, die nur deine Watch öffnen kann. Diese Kopie hängt nicht an deinem App-Passwort, sondern am Code deiner Watch und an der Handgelenkerkennung. Wer deine entsperrte Watch trägt und dein iPhone in der Nähe hat, kann die freigegebenen Einträge lesen." : {
+    "Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an, die nur deine Watch öffnen kann. Diese Kopie hängt nicht an deinem App-Passwort, sondern am Code deiner Watch und an der Handgelenkerkennung. Wer deine entsperrte Watch trägt und dein iPhone in der Nähe hat, kann die freigegebenen Einträge lesen, bei Karten samt CVV und PIN. Ein Antippen genügt, Face ID wird dort nicht verlangt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For every shared entry the iPhone keeps a copy that only your watch can open. That copy does not depend on your app password but on your watch’s passcode and on wrist detection. Whoever wears your unlocked watch and has your iPhone nearby can read the shared entries."
+            "value" : "For every shared entry the iPhone makes a copy that only your watch can open. This copy does not depend on your app password, but on your watch’s passcode and wrist detection. Anyone who wears your unlocked watch and has your iPhone nearby can read the shared entries, for cards including the CVV and the PIN. A tap is enough, Face ID is not asked for there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por cada entrada compartida, el iPhone guarda una copia que solo tu reloj puede abrir. Esa copia no depende de la contraseña de la app, sino del código de tu reloj y de la detección de muñeca. Quien lleve tu reloj desbloqueado y tenga tu iPhone cerca puede leer las entradas compartidas."
+            "value" : "Por cada entrada compartida, el iPhone guarda una copia que solo tu reloj puede abrir. Esa copia no depende de la contraseña de la app, sino del código de tu reloj y de la detección de muñeca. Quien lleve tu reloj desbloqueado y tenga tu iPhone cerca puede leer las entradas compartidas, en las tarjetas incluidos el CVV y el PIN. Basta con un toque, allí no se pide Face ID."
           }
         }
       }
@@ -5089,18 +5089,18 @@
         }
       }
     },
-    "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Die PIN einer Karte geht nie an die Watch." : {
+    "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Von einer Karte bekommt die Watch auch CVV und PIN. Nummer, CVV und PIN sind dort verdeckt, bis du sie antippst. Es ist immer nur eines davon zu sehen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the cards and notes for which you turn on “Show on the watch”. Everything else stays on the iPhone. A card’s PIN never goes to the watch."
+            "value" : "Only the cards and notes for which you turn on “Show on the watch”. Everything else stays on the iPhone. For a card, the watch also gets the CVV and the PIN. The number, CVV and PIN are covered there until you tap them. Only one of them is visible at a time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo las tarjetas y notas en las que actives «Mostrar en el reloj». Todo lo demás se queda en el iPhone. El PIN de una tarjeta nunca se envía al reloj."
+            "value" : "Solo las tarjetas y notas en las que actives «Mostrar en el reloj». Todo lo demás se queda en el iPhone. De una tarjeta, el reloj recibe también el CVV y el PIN. Allí el número, el CVV y el PIN están ocultos hasta que los tocas. Solo se ve uno de ellos a la vez."
           }
         }
       }

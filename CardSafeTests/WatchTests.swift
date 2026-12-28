@@ -156,8 +156,8 @@ final class WatchTests {
         #expect(share.answer(.entry(id: Card.mastercard.id, watchKey: watch.keys.key!.fingerprint)) == .nothing)
     }
 
-    @Test("The watch is not given a card's PIN")
-    func pinStaysOnThePhone() async throws {
+    @Test("The watch is given a card's PIN, and the iPhone keeps it only sealed")
+    func pinTravelsSealed() async throws {
         let vault = await makeVaultWithWatch()
         let card = Card(
             id: "pin-card", name: "Giro", cardHolderName: "Kim", bank: "Bank",
@@ -169,8 +169,35 @@ final class WatchTests {
 
         let entry = try #require(await watch.client.entry(id: card.id))
         #expect(entry == .card(WatchCard(
-            id: "pin-card", title: "Giro", holder: "Kim", number: "4242 4242 4242 4242", expiry: "03/31", securityCode: "123")))
-        #expect(String(decoding: try JSONEncoder().encode(entry), as: UTF8.self).contains("9731") == false)
+            id: "pin-card", title: "Giro", holder: "Kim", number: "4242 4242 4242 4242", expiry: "03/31", securityCode: "123", pin: "9731")))
+        let copy = try #require(try store.entry(id: card.id))
+        #expect(copy.sealed.range(of: Data("9731".utf8)) == nil)
+    }
+
+    @Test("The watch covers the middle of a card number until it is tapped", arguments: [
+        ("4242 4242 4242 4242", "4242 **** **** 4242"),
+        ("3782 822463 10005", "3782 ****** *0005"),
+        ("6200 0000 0000 0000 003", "6200 **** **** ***0 003"),
+        ("4222 2222 2222", "4222 **** 2222"),
+        ("4222 2222 222", "**** ***2 222"),
+        ("1234 5", "*234 5"),
+        ("1234", "1234"),
+        ("", ""),
+    ])
+    func middleOfTheNumberIsCovered(number: String, masked: String) {
+        let card = WatchCard(id: "c", title: "", holder: "", number: number, expiry: "", securityCode: "", pin: "")
+        #expect(card.maskedNumber == masked)
+    }
+
+    @Test("Only one covered value of a card is uncovered at a time, and a second tap covers it again")
+    func oneValueIsUncoveredAtATime() {
+        var uncovered = WatchCardSecret.number.tapped(whileUncovered: nil)
+        #expect(uncovered == .number)
+        uncovered = WatchCardSecret.pin.tapped(whileUncovered: uncovered)
+        #expect(uncovered == .pin)
+        uncovered = WatchCardSecret.securityCode.tapped(whileUncovered: uncovered)
+        #expect(uncovered == .securityCode)
+        #expect(WatchCardSecret.securityCode.tapped(whileUncovered: uncovered) == nil)
     }
 
     @Test("Editing a marked entry renews its copy, and deleting or unmarking it removes the copy")
