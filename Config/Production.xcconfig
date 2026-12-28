@@ -1,5 +1,7 @@
 // Production builds: the app as it ships through TestFlight and the App Store.
 
+#include "Version.xcconfig"
+
 // The watch app derives its own identifier from this one.
 APP_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
