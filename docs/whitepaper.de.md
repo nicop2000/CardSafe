@@ -91,7 +91,7 @@ Ein Gerät, das den Tresor nur über iCloud erhalten hat, kann ihn nicht öffnen
 
 Die App zeigt den Tresorschlüssel nur im entsperrten Zustand und erst, nachdem du dich mit Face ID, Touch ID, dem Gerätecode oder ersatzweise dem App-Passwort bestätigt hast. Der QR-Code enthält die 24 Wörter und sonst nichts.
 
-Die Wörter stammen aus der englischen Liste von BIP-39 mit 2048 Wörtern [24]. Jedes Wort steht für 11 Bit. 24 Wörter tragen die 256 Bit des Tresorschlüssels und 8 Bit Prüfsumme, das erste Byte seines SHA-256-Werts. CardSafe übernimmt nur diese Schreibweise. Die Wörter sind der Tresorschlüssel selbst, aus ihnen wird nichts weiter abgeleitet. Ein falsches Wort oder eine falsche Reihenfolge fällt meist an der Prüfsumme auf. Sie hat 8 Bit, etwa eine von 256 falschen Eingaben besteht sie also. Eine solche Eingabe lehnt die App danach ab, weil kein Schlüsseldatensatz diesen Tresorschlüssel nennt. Die ersten vier Buchstaben bestimmen jedes Wort eindeutig, die Eingabe ergänzt den Rest.
+Die Wörter stammen aus der englischen Liste von BIP-39 mit 2048 Wörtern [24]. Jedes Wort steht für 11 Bit. 24 Wörter tragen die 256 Bit des Tresorschlüssels und 8 Bit Prüfsumme, das erste Byte seines SHA-256-Werts. CardSafe übernimmt nur diese Schreibweise. Die Wörter sind der Tresorschlüssel selbst, aus ihnen wird nichts weiter abgeleitet. Ein falsches Wort oder eine falsche Reihenfolge fällt meist an der Prüfsumme auf. Sie hat 8 Bit, etwa eine von 256 falschen Eingaben besteht sie also. Eine solche Eingabe lehnt die App danach ab, weil kein Schlüsseldatensatz diesen Tresorschlüssel nennt. Die ersten vier Buchstaben bestimmen jedes Wort eindeutig, die Eingabe ergänzt den Rest. Die Eingabe hat 24 Felder mit denselben Nummern wie der Bogen. Ein Feld, dessen Inhalt kein Wort der Liste ist, markiert sie, sobald du es verlässt. In ein Feld eingefügte Wörter verteilt sie auf die folgenden Felder, auch alle 24 auf einmal.
 
 Ein Gerät nimmt nur einen Tresorschlüssel an, zu dem es einen Schlüsseldatensatz vorfindet. Einen Tresorschlüssel, den es schon hat, behält es daneben. Tauchen die Daten eines früheren Tresors wieder auf, etwa weil der iCloud-Schlüsselbund eine Zeit lang abgeschaltet war, lassen sie sich deshalb weiter öffnen. Danach fragt das Gerät wie gewohnt nach dem Passwort. Solange der Tresorschlüssel fehlt, prüft die App kein Passwort und zählt deshalb auch keinen Fehlversuch.
 
@@ -99,7 +99,7 @@ Ein Gerät nimmt nur einen Tresorschlüssel an, zu dem es einen Schlüsseldatens
 
 Das Gerät, das den Tresor anlegt, zeigt am Ende der Einrichtung den Wiederherstellungsbogen. Später steht er in den Einstellungen. Er enthält den QR-Code, die 24 nummerierten Wörter, das Datum und eine kurze Anleitung. Du kannst ihn drucken oder als PDF sichern. Die App baut die PDF im Arbeitsspeicher und übergibt sie dem Teilen-Menü des Systems. Ob das System beim Teilen eine temporäre Datei anlegt, wurde nicht geprüft.
 
-Danach fragt die App drei zufällig gewählte Wörter des Bogens ab, zum Beispiel Wort 7, 15 und 22. In diese Felder lässt sich nichts einfügen, und die Wörter sind währenddessen nicht zu sehen. Von der Abfrage kommst du zurück zum Bogen. Erst wenn alle drei stimmen, gilt der Bogen als gesichert. Überspringen lässt sich der Schritt nicht. Beendest du die App vorher, steht nach dem nächsten Entsperren wieder diese Seite vor deinen Einträgen, gleich ob du mit dem Passwort oder mit Face ID entsperrst. Nur die auf diesem Gerät bestandene Abfrage nimmt die Seite weg. Ein Vermerk im synchronisierten Schlüsselbund tut das nicht. Die Abfrage zeigt nur, dass du die Wörter irgendwo nachschlagen konntest. Sie kann nicht prüfen, ob der Bogen an einem sicheren Ort liegt.
+Danach fragt die App drei zufällig gewählte Wörter des Bogens ab, zum Beispiel Wort 7, 15 und 22. In diese Felder lässt sich nichts einfügen, und die Wörter sind währenddessen nicht zu sehen. Du kannst die App verlassen, um auf dem Bogen nachzusehen: Die Abfrage fragt danach dieselben drei Wörter und hat behalten, was du schon getippt hast, auch wenn sich die App inzwischen gesperrt hat. Von der Abfrage kommst du zurück zum Bogen. Erst wenn alle drei stimmen, gilt der Bogen als gesichert. Eine Seite bestätigt das und sagt noch einmal, wofür der Bogen da ist und wo er hingehört, bevor es in die App weitergeht. Überspringen lässt sich der Schritt nicht. Beendest du die App vorher, steht nach dem nächsten Entsperren wieder diese Seite vor deinen Einträgen, gleich ob du mit dem Passwort oder mit Face ID entsperrst. Nur die auf diesem Gerät bestandene Abfrage nimmt die Seite weg. Ein Vermerk im synchronisierten Schlüsselbund tut das nicht. Die Abfrage zeigt nur, dass du die Wörter irgendwo nachschlagen konntest. Sie kann nicht prüfen, ob der Bogen an einem sicheren Ort liegt.
 
 Ein Gerät, das den Tresorschlüssel per QR-Code oder über die Wörter bekommen hat, fragt nicht nach dem Bogen. Es geht davon aus, dass es ihn gibt.
 
@@ -131,7 +131,13 @@ Apple gibt die Wahrscheinlichkeit, dass eine zufällige Person durchkommt, für 
 
 Solange der Tresor entsperrt ist, liegt der Datenschlüssel im Arbeitsspeicher. Ist ein Fenster der App nicht im Vordergrund, deckt die App es ab. Das Bild im App-Umschalter zeigt deshalb nichts vom Inhalt. Auf dem iPad kann die App mehrere Fenster haben, und jedes bekommt seine eigene Abdeckung. Die automatische Sperre greift nach null Sekunden bis fünf Minuten, voreingestellt sind fünf Sekunden. Diese Frist prüft CardSafe erst, wenn du zur App zurückkehrst. Bis dahin kann der Schlüssel im Speicher der angehaltenen App bleiben, auch bei der Einstellung **Sofort**.
 
-Um eine Prüfziffer, eine PIN oder den Inhalt einer Notiz anzuzeigen oder zu kopieren, brauchst du Face ID, Touch ID oder den Gerätecode [17]. Dasselbe gilt, wenn du einen Eintrag bearbeitest. Die volle Kartennummer erscheint ohne weitere Bestätigung. Auf einem Gerät ohne Code entfallen diese Bestätigungen. Kopierte Werte bleiben auf dem Gerät und verfallen nach 60 Sekunden.
+In der entsperrten App siehst, kopierst und bearbeitest du deine Einträge ohne weitere Bestätigung. Kartennummer, Prüfziffer, PIN und der Inhalt einer Notiz sind verdeckt, bis du sie aufdeckst, und von den Werten einer Karte ist immer nur einer aufgedeckt. Das schützt vor einem Blick über die Schulter, nicht vor jemandem, der die entsperrte App in der Hand hat: Er liest alle Einträge.
+
+Eine weitere Bestätigung mit Face ID, Touch ID, dem Gerätecode oder ersatzweise dem App-Passwort [17] verlangt die App, bevor sie den Tresorschlüssel zeigt, bevor sie ein Gerät ausschließt und bevor sie alles löscht. Das App-Passwort selbst verlangt sie, bevor du es änderst und bevor du die Watch einschaltest. Zwei Tresore führt sie erst zusammen, wenn du Tresorschlüssel und Passwort des anderen eingegeben hast.
+
+Sperrt sich die App, verwirft sie den Datenschlüssel und die entschlüsselten Listen. Der Sperrbildschirm steht in einem eigenen Fenster über allem anderen, und was darunter liegt, ist weder zu sehen noch zu bedienen, auch nicht für VoiceOver. Ein Formular, das gerade offen war, bleibt darunter stehen, damit nach dem Entsperren nichts fehlt, was du getippt hast. Das gilt für eine neue oder bearbeitete Karte oder Notiz, für die Abfrage der drei Wörter, für das Zusammenführen, für das Ausschließen eines Geräts und für die Erklärung zur Watch. Im Arbeitsspeicher bleibt dabei, was in diesem Formular steht. Bei einer Karte, die du gerade bearbeitest, sind das auch ihre Nummer, ihre Prüfziffer und ihre PIN, und beim Zusammenführen der eingegebene Tresorschlüssel des anderen Tresors. Eine Seite, die den Tresorschlüssel dieses Tresors zeigt, behält ihn nicht: Sie blendet ihn beim Sperren aus und zeigt ihn erst nach einer neuen Bestätigung wieder. Stellt die App fest, dass das Gerät ausgeschlossen, das Passwort oder der Tresorschlüssel ersetzt, der Tresor zusammengeführt oder gelöscht wurde, verwirft sie auch das offene Formular.
+
+Kopierte Werte bleiben auf dem Gerät und verfallen nach 60 Sekunden.
 
 ## Synchronisierung und die Rolle von Apple
 
@@ -247,7 +253,7 @@ CardSafe hat eine App für die Apple Watch. Von sich aus ist sie ausgeschaltet u
 
 ### Was sich mit dem Einschalten ändert
 
-Du schaltest die Watch in den Einstellungen der iPhone-App ein. Die App erklärt vorher, was das bedeutet, und verlangt das App-Passwort. Danach kannst du einzelne Karten und Notizen für die Watch freigeben. Jede Freigabe verlangt Face ID, Touch ID oder den Gerätecode. Was du nicht freigibst, erreicht die Watch nie.
+Du schaltest die Watch in den Einstellungen der iPhone-App ein. Die App erklärt vorher, was das bedeutet, und verlangt das App-Passwort. Danach kannst du einzelne Karten und Notizen für die Watch freigeben. Eine Freigabe verlangt keine weitere Bestätigung: Wer die entsperrte App bedient, kann sie setzen. Was du nicht freigibst, erreicht die Watch nie.
 
 Für freigegebene Einträge gilt ab dann ein anderer Schutz als für alle übrigen: Die Watch liest sie ohne App-Passwort und ohne Tresorschlüssel. Deshalb ist die Funktion von sich aus aus.
 
@@ -351,7 +357,7 @@ Schaltest du die Watch aus, löscht das iPhone ihren öffentlichen Schlüssel, d
 
 ## Wie getestet wurde
 
-Das Projekt hat 229 Unit-Tests und 52 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
+Das Projekt hat 244 Unit-Tests und 57 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
 
 31 der Unit-Tests befassen sich mit dem Tresorschlüssel. Sie prüfen unter anderem, dass ein zweites Gerät ohne ihn mit keinem Passwort etwas öffnet, dass Schlüsseldatensatz und richtiges Passwort ohne ihn keinen Datenschlüssel ergeben und dass die Wörter die von BIP-39 veröffentlichten Beispiele wiedergeben. Sie prüfen auch, dass ein Gerät den Tresorschlüssel eines früheren Tresors behält, wenn es einen zweiten bekommt, dass ein gefälschter Vermerk im synchronisierten Schlüsselbund die Pflicht zum Bogen eines neuen Tresors nicht aufhebt und dass Face ID nichts öffnet, solange der Tresorschlüssel auf dem Gerät fehlt.
 

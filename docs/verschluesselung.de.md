@@ -64,6 +64,17 @@ selben Datenschlüssel. Auch Face ID öffnet nicht, solange der Tresorschlüssel
 ersten Entsperren gemerkt hat. So fällt auf, wenn jemand im Schlüsselbund einen fremden Schlüsseldatensatz
 untergeschoben hat.
 
+Beim Sperren verwirft die App den Datenschlüssel und die entschlüsselten Listen. Der Sperrbildschirm steht in einem
+eigenen Fenster über allem anderen. Ein offenes Formular bleibt darunter im Arbeitsspeicher, damit nach dem Entsperren
+nichts Getipptes fehlt, bei einer Karte in Bearbeitung also auch deren Nummer, Prüfziffer und PIN. Den angezeigten
+Tresorschlüssel behält keine Seite über eine Sperre hinweg. Wurde inzwischen das Gerät ausgeschlossen, der Schlüssel
+ersetzt oder der Tresor zusammengeführt oder gelöscht, verwirft die App auch das Formular.
+
+In der entsperrten App brauchst du keine weitere Bestätigung, um Einträge zu sehen, zu kopieren, zu bearbeiten oder
+für die Watch freizugeben. Eine weitere Bestätigung steht nur noch vor dem Anzeigen des Tresorschlüssels, vor dem
+Ausschließen eines Geräts, vor dem Löschen von allem, vor dem Ändern des Passworts, vor dem Einschalten der Watch und
+vor dem Zusammenführen.
+
 ## Bild 4: Ein unbekanntes Gerät ausschließen
 
 ![Schlüsseltausch: Zustand vorher und nachher, Umschläge mit dem neuen Tresorschlüssel, Reihenfolge der Schritte, Folgen für die Geräte](bilder/verschluesselung-4-schluesseltausch.svg)

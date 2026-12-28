@@ -91,7 +91,7 @@ A device that received the vault only through iCloud cannot open it. Instead of 
 
 The app shows the vault key only while unlocked and only after you confirm with Face ID, Touch ID, the device passcode or, failing those, the app password. The QR code contains the 24 words and nothing else.
 
-The words come from the English BIP-39 list of 2048 words [24]. Each word stands for 11 bits. 24 words carry the 256 bits of the vault key and 8 checksum bits, the first byte of its SHA-256 value. CardSafe takes only this way of writing from BIP-39. The words are the vault key itself, and nothing further is derived from them. A wrong word or a wrong order usually fails the checksum. The checksum has 8 bits, so about one wrong entry in 256 passes it. The app then rejects that entry because no key record names this vault key. The first four letters identify every word, and the entry field completes the rest.
+The words come from the English BIP-39 list of 2048 words [24]. Each word stands for 11 bits. 24 words carry the 256 bits of the vault key and 8 checksum bits, the first byte of its SHA-256 value. CardSafe takes only this way of writing from BIP-39. The words are the vault key itself, and nothing further is derived from them. A wrong word or a wrong order usually fails the checksum. The checksum has 8 bits, so about one wrong entry in 256 passes it. The app then rejects that entry because no key record names this vault key. The first four letters identify every word, and the entry completes the rest. The entry has 24 fields with the same numbers as the sheet. It marks a field whose content is not a word of the list as soon as you leave it. Words pasted into one field are dealt out over the following fields, all 24 at once if you like.
 
 A device accepts only a vault key for which it finds a key record. It keeps a vault key it already has next to the new one. If the items of an earlier vault reappear, for example because iCloud Keychain was turned off for a while, they can still be opened. After that the device asks for the password as usual. While the vault key is missing, the app checks no password and therefore counts no failed attempt.
 
@@ -99,7 +99,7 @@ A device accepts only a vault key for which it finds a key record. It keeps a va
 
 The device that creates the vault shows the recovery sheet at the end of setup. Later it is in the settings. It contains the QR code, the 24 numbered words, the date and short instructions. You can print it or save it as a PDF. The app builds the PDF in memory and hands it to the system share sheet. Whether the system writes a temporary file while sharing was not checked.
 
-The app then asks for three randomly chosen words of the sheet, for example words 7, 15 and 22. Nothing can be pasted into these fields, and the words are not visible meanwhile. You can go back from the check to the sheet. Only when all three are right does the sheet count as kept. The step cannot be skipped. If you quit the app before that, the same page stands in front of your entries after the next unlock, whether you unlock with the password or with Face ID. Only the check passed on this device removes the page. A note in the synced keychain does not. The check only shows that you could look the words up somewhere. It cannot tell whether the sheet is in a safe place.
+The app then asks for three randomly chosen words of the sheet, for example words 7, 15 and 22. Nothing can be pasted into these fields, and the words are not visible meanwhile. You can leave the app to look at the sheet: afterwards the check asks for the same three words and has kept what you already typed, even if the app has locked in the meantime. You can go back from the check to the sheet. Only when all three are right does the sheet count as kept. A page confirms that and says once more what the sheet is for and where to keep it, before you go on into the app. The step cannot be skipped. If you quit the app before that, the same page stands in front of your entries after the next unlock, whether you unlock with the password or with Face ID. Only the check passed on this device removes the page. A note in the synced keychain does not. The check only shows that you could look the words up somewhere. It cannot tell whether the sheet is in a safe place.
 
 A device that received the vault key through the QR code or the words does not ask about the sheet. It assumes that the sheet exists.
 
@@ -131,7 +131,13 @@ Apple gives the chance that a random person passes as less than 1 in 1,000,000 f
 
 The data key is in memory while the vault is unlocked. When a window of the app is not in the foreground, the app covers it, so the picture in the app switcher shows none of its content. On iPad the app can have several windows, and each gets its own cover. The automatic lock has a delay from zero to five minutes, with five seconds as the default. CardSafe checks this delay when you return to the app. Until then the key can stay in the memory of the suspended app, even with the setting **Immediately**.
 
-Showing or copying a CVV, a PIN or the content of a note requires Face ID, Touch ID or the device passcode [17]. Editing an entry requires the same. The full card number needs no extra confirmation. On a device without a passcode, these confirmations are skipped. Copied values stay on the device and expire after 60 seconds.
+In the unlocked app you see, copy and edit your entries without further confirmation. The card number, the CVV, the PIN and the content of a note are masked until you reveal them, and only one value of a card is revealed at a time. That protects against a look over your shoulder, not against somebody who holds the unlocked app: they read every entry.
+
+The app asks for a further confirmation with Face ID, Touch ID, the device passcode or, failing those, the app password [17] before it shows the vault key, before it excludes a device and before it deletes everything. It asks for the app password itself before you change it and before you turn the watch on. It joins two vaults only after you have entered the vault key and the password of the other one.
+
+When the app locks, it discards the data key and the decrypted lists. The lock screen stands in a window of its own above everything else, and what lies beneath can be neither seen nor operated, not by VoiceOver either. A form that was open stays beneath it, so that nothing you typed is missing after you unlock. This holds for a new or edited card or note, for the check of the three words, for joining, for excluding a device and for the explanation of the watch. What is in that form stays in memory meanwhile. For a card you are editing, that includes its number, its CVV and its PIN, and while joining it includes the vault key of the other vault that you entered. A page that shows the vault key of this vault does not keep it: it hides the key when the app locks and shows it again only after a new confirmation. When the app finds that the device was excluded, that the password or the vault key was replaced, or that the vault was joined or deleted, it discards the open form as well.
+
+Copied values stay on the device and expire after 60 seconds.
 
 ## Sync and the role of Apple
 
@@ -247,7 +253,7 @@ CardSafe has an app for Apple Watch. It is off by default and then only shows ho
 
 ### What turning it on changes
 
-You turn the watch on in the settings of the iPhone app. The app first explains what that means and asks for the app password. After that you can share single cards and notes with the watch. Each time you share one, the app asks for Face ID, Touch ID or the device passcode. What you do not share never reaches the watch.
+You turn the watch on in the settings of the iPhone app. The app first explains what that means and asks for the app password. After that you can share single cards and notes with the watch. Sharing one needs no further confirmation: whoever operates the unlocked app can do it. What you do not share never reaches the watch.
 
 From then on, shared entries are protected differently from all others: the watch reads them without the app password and without the vault key. That is why the feature is off by default.
 
@@ -351,7 +357,7 @@ When you turn the watch off, the iPhone deletes the watch's public key, the list
 
 ## How it was tested
 
-The project has 229 unit tests and 52 user interface tests. For this paper all of them ran on an iPhone simulator with Xcode 27.3 and passed.
+The project has 244 unit tests and 57 user interface tests. For this paper all of them ran on an iPhone simulator with Xcode 27.3 and passed.
 
 Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
 
