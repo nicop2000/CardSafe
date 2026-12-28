@@ -273,6 +273,7 @@ struct NavRoot: View {
         cards = vault.cards()
         notes = vault.notes()
         devices = vault.devices()
+        vault.refreshWatchCopies()
     }
 
     private func addCard() {

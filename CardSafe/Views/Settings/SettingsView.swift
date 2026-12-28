@@ -42,6 +42,7 @@ struct SettingsView: View {
                     Text("Die App sperrt sich, wenn sie länger als eingestellt im Hintergrund war.")
                 }
                 DevicesSection(devices: devices)
+                WatchSection()
                 Section {
                     Toggle("Synchronisierung für die ganze App", isOn: $accessor.globalSyncIndicator)
                         .accessibilityIdentifier("settings.sync")

@@ -23,6 +23,7 @@ struct NoteDetailView: View {
                 LabeledContent("Zuletzt geändert", value: note.updatedAt.formatted(date: .abbreviated, time: .shortened))
                     .foregroundStyle(.secondary)
             }
+            WatchShareSection(entryID: note.id, footer: "Die Watch kann diese Notiz lesen, solange dein iPhone in Reichweite ist.")
             Section {
                 Button("Notiz löschen", role: .destructive, action: onDelete)
                     .frame(maxWidth: .infinity)

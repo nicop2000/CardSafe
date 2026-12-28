@@ -478,6 +478,41 @@
         }
       }
     },
+    "App-Passwort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña de la app"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "shouldTranslate" : false
+    },
+    "Apple Watch ausschalten?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off Apple Watch?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el Apple Watch?"
+          }
+        }
+      }
+    },
     "Auch der Tresorschlüssel wird ersetzt. Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr." : {
       "localizations" : {
         "en" : {
@@ -522,6 +557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En tus otros dispositivos no cambia nada."
+          }
+        }
+      }
+    },
+    "Auf der Watch zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on the watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el reloj"
           }
         }
       }
@@ -574,6 +625,22 @@
         }
       }
     },
+    "Ausgeschaltet. Die Watch bekommt nichts zu sehen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned off. The watch gets to see nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado. El reloj no ve nada."
+          }
+        }
+      }
+    },
     "Ausgeschlossen, aber wieder in der Liste" : {
       "localizations" : {
         "en" : {
@@ -586,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluido, pero de nuevo en la lista"
+          }
+        }
+      }
+    },
+    "Ausschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
           }
         }
       }
@@ -762,6 +845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirma que este dispositivo debe adoptar el nuevo CardSafe"
+          }
+        }
+      }
+    },
+    "Bestätige, um den Eintrag auf der Watch zu zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm to show this entry on the watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma para mostrar esta entrada en el reloj"
           }
         }
       }
@@ -958,6 +1057,38 @@
         }
       }
     },
+    "CardSafe auf der Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe on Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe en el Apple Watch"
+          }
+        }
+      }
+    },
+    "CardSafe ist auf deiner Apple Watch nicht installiert. Installiere es in der Watch-App auf dem iPhone unter „Verfügbare Apps“ und versuche es noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe is not installed on your Apple Watch. Install it in the Watch app on the iPhone under “Available Apps” and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe no está instalado en tu Apple Watch. Instálalo en la app Watch del iPhone, en «Apps disponibles», e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "CardSafe läuft auch auf deinen anderen Geräten" : {
       "localizations" : {
         "en" : {
@@ -986,6 +1117,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoja de recuperación de CardSafe"
+          }
+        }
+      }
+    },
+    "CardSafe wurde auf der Watch neu installiert oder die Watch hat ihren Code verloren. Deshalb ist sie hier ausgeschaltet, und alle Freigaben sind gelöscht. Schalte sie wieder ein, wenn du sie weiter nutzen möchtest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe was reinstalled on the watch, or the watch lost its passcode. That is why it is turned off here and nothing is shared any more. Turn it on again if you want to keep using it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe se reinstaló en el reloj o el reloj perdió su código. Por eso está desactivado aquí y ya no se comparte nada. Vuelve a activarlo si quieres seguir usándolo."
           }
         }
       }
@@ -1118,6 +1265,38 @@
         }
       }
     },
+    "Das hat nicht geklappt. Versuche es bitte noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no ha funcionado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Das hat noch nicht geklappt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That hasn’t worked yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso aún no ha funcionado."
+          }
+        }
+      }
+    },
     "Das hier kenne ich nicht." : {
       "localizations" : {
         "en" : {
@@ -1130,6 +1309,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este no lo conozco."
+          }
+        }
+      }
+    },
+    "Das iPhone löscht alle Kopien für die Watch und merkt sich nicht, welche Einträge freigegeben waren. Die Watch zeigt danach nichts mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iPhone deletes all copies for the watch and does not remember which entries were shared. After that the watch shows nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone elimina todas las copias para el reloj y no recuerda qué entradas estaban compartidas. Después el reloj ya no muestra nada."
           }
         }
       }
@@ -1374,6 +1569,22 @@
         }
       }
     },
+    "Deine Watch hat keinen Code. Ohne Code könnte jeder die Einträge lesen, der die Watch in die Hand bekommt. Lege in den Einstellungen der Watch einen Code fest und versuche es noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch has no passcode. Without one, anyone who gets hold of the watch could read the entries. Set a passcode in the watch’s settings and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj no tiene código. Sin código, cualquiera que tenga el reloj en sus manos podría leer las entradas. Define un código en los ajustes del reloj e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "Denk dir etwas aus, das nur du kennst." : {
       "localizations" : {
         "en" : {
@@ -1594,6 +1805,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sincronización está desactivada, así que esta lista ya no se actualiza."
+          }
+        }
+      }
+    },
+    "Die Watch gehört jetzt dazu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch is part of it now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj ya forma parte."
+          }
+        }
+      }
+    },
+    "Die Watch ist eingeschaltet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj está activado."
+          }
+        }
+      }
+    },
+    "Die Watch kann diese Karte lesen, solange dein iPhone in Reichweite ist: Nummer, Ablaufdatum und CVV. Die PIN geht nie an die Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch can read this card while your iPhone is in reach: number, expiry date and CVV. The PIN never goes to the watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj puede leer esta tarjeta mientras tu iPhone esté cerca: número, fecha de caducidad y CVV. El PIN nunca se envía al reloj."
+          }
+        }
+      }
+    },
+    "Die Watch kann diese Notiz lesen, solange dein iPhone in Reichweite ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch can read this note while your iPhone is in reach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj puede leer esta nota mientras tu iPhone esté cerca."
+          }
+        }
+      }
+    },
+    "Die Watch speichert nichts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch stores nothing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj no guarda nada"
+          }
+        }
+      }
+    },
+    "Die Watch zeigt nur Einträge, bei denen „Auf der Watch zeigen“ eingeschaltet ist. Das stellst du in der Detailansicht einer Karte oder Notiz ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch only shows entries that have “Show on the watch” turned on. You set that in the detail view of a card or note."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj solo muestra las entradas que tienen activado «Mostrar en el reloj». Lo ajustas en la vista de detalle de una tarjeta o nota."
           }
         }
       }
@@ -1934,6 +2241,22 @@
         }
       }
     },
+    "Einschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        }
+      }
+    },
     "Einstellungen" : {
       "localizations" : {
         "en" : {
@@ -1946,6 +2269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración"
+          }
+        }
+      }
+    },
+    "Einträge auf der Watch zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show entries on the watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar entradas en el reloj"
           }
         }
       }
@@ -2266,6 +2605,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para un dispositivo que ya no usas o que no reconoces."
+          }
+        }
+      }
+    },
+    "Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an, die nur deine Watch öffnen kann. Diese Kopie hängt nicht an deinem App-Passwort, sondern am Code deiner Watch und an der Handgelenkerkennung. Wer deine entsperrte Watch trägt und dein iPhone in der Nähe hat, kann die freigegebenen Einträge lesen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For every shared entry the iPhone keeps a copy that only your watch can open. That copy does not depend on your app password but on your watch’s passcode and on wrist detection. Whoever wears your unlocked watch and has your iPhone nearby can read the shared entries."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por cada entrada compartida, el iPhone guarda una copia que solo tu reloj puede abrir. Esa copia no depende de la contraseña de la app, sino del código de tu reloj y de la detección de muñeca. Quien lleve tu reloj desbloqueado y tenga tu iPhone cerca puede leer las entradas compartidas."
           }
         }
       }
@@ -2746,6 +3101,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora mismo no puedo dejarte entrar."
+          }
+        }
+      }
+    },
+    "Ich erreiche die Watch nicht. Öffne CardSafe auf der Watch, lass sie am Handgelenk und versuche es noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can’t reach the watch. Open CardSafe on the watch, keep it on your wrist and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llego al reloj. Abre CardSafe en el reloj, déjalo en la muñeca e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Ich gebe der Watch nur, was du freigibst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I only give the watch what you share."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo le doy al reloj lo que tú compartes."
           }
         }
       }
@@ -3502,6 +3889,22 @@
         }
       }
     },
+    "Mit demselben Schalter in den Einstellungen. Das iPhone löscht dann sofort alle Kopien für die Watch, und die Watch zeigt nichts mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the same switch in the settings. The iPhone then deletes all copies for the watch right away, and the watch shows nothing any more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el mismo interruptor en los ajustes. El iPhone elimina entonces de inmediato todas las copias para el reloj, y el reloj ya no muestra nada."
+          }
+        }
+      }
+    },
     "Mit diesem Bogen und deinem Passwort öffnest du CardSafe auf einem neuen Gerät, auch wenn du kein anderes Gerät mehr hast." : {
       "localizations" : {
         "en" : {
@@ -3514,6 +3917,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con esta hoja y tu contraseña abres CardSafe en un dispositivo nuevo, aunque ya no tengas ningún otro dispositivo."
+          }
+        }
+      }
+    },
+    "Mit diesem iPhone ist keine Apple Watch gekoppelt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple Watch is paired with this iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún Apple Watch enlazado con este iPhone."
           }
         }
       }
@@ -3838,6 +4257,22 @@
         }
       }
     },
+    "Noch zeigt sie nichts. Öffne eine Karte oder Notiz und schalte dort „Auf der Watch zeigen“ ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It shows nothing yet. Open a card or note and turn on “Show on the watch” there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no muestra nada. Abre una tarjeta o nota y activa allí «Mostrar en el reloj»."
+          }
+        }
+      }
+    },
     "Noch zwei Dinge" : {
       "localizations" : {
         "en" : {
@@ -3934,6 +4369,22 @@
         }
       }
     },
+    "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Die PIN einer Karte geht nie an die Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the cards and notes for which you turn on “Show on the watch”. Everything else stays on the iPhone. A card’s PIN never goes to the watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo las tarjetas y notas en las que actives «Mostrar en el reloj». Todo lo demás se queda en el iPhone. El PIN de una tarjeta nunca se envía al reloj."
+          }
+        }
+      }
+    },
     "Nur noch dein Passwort" : {
       "localizations" : {
         "en" : {
@@ -3962,6 +4413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre CardSafe en tu otro dispositivo y activa la sincronización en los ajustes."
+          }
+        }
+      }
+    },
+    "Öffne jetzt CardSafe auf deiner Apple Watch und lass es geöffnet. Gib dann hier dein App-Passwort ein: Ab dem Einschalten lassen sich freigegebene Einträge ohne dieses Passwort lesen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now open CardSafe on your Apple Watch and leave it open. Then enter your app password here: once the watch is turned on, shared entries can be read without that password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre ahora CardSafe en tu Apple Watch y déjalo abierto. Luego introduce aquí la contraseña de la app: una vez activado el reloj, las entradas compartidas se pueden leer sin esa contraseña."
           }
         }
       }
@@ -4366,6 +4833,22 @@
         }
       }
     },
+    "Sie liest die freigegebenen Einträge jedes Mal frisch vom iPhone und vergisst sie, sobald du den Arm senkst. Ist das iPhone nicht in Reichweite, zeigt die Watch nichts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reads the shared entries from the iPhone every time and forgets them as soon as you lower your arm. If the iPhone is not in reach, the watch shows nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee las entradas compartidas del iPhone cada vez y las olvida en cuanto bajas el brazo. Si el iPhone no está cerca, el reloj no muestra nada."
+          }
+        }
+      }
+    },
     "Sieh auf deinem Ausdruck oder in deiner PDF nach und gib diese drei Wörter ein." : {
       "localizations" : {
         "en" : {
@@ -4430,6 +4913,22 @@
         }
       }
     },
+    "So funktioniert die Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the watch works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona el reloj"
+          }
+        }
+      }
+    },
     "So öffnest du CardSafe auf einem neuen Gerät" : {
       "localizations" : {
         "en" : {
@@ -4442,6 +4941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo abrir CardSafe en un dispositivo nuevo"
+          }
+        }
+      }
+    },
+    "So schaltest du sie wieder aus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to turn it off again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo volver a desactivarlo"
           }
         }
       }
@@ -4734,6 +5249,22 @@
         }
       }
     },
+    "Von sich aus zeigt die Watch nichts. Lies kurz, was sich ändert, wenn du sie einschaltest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By itself the watch shows nothing. Take a moment to read what changes when you turn it on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por sí solo el reloj no muestra nada. Lee un momento qué cambia cuando lo activas."
+          }
+        }
+      }
+    },
     "Vor Kurzem aktiv" : {
       "localizations" : {
         "en" : {
@@ -4766,6 +5297,38 @@
         }
       }
     },
+    "Was die freigegebenen Einträge schützt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What protects the shared entries"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué protege las entradas compartidas"
+          }
+        }
+      }
+    },
+    "Was die Watch zeigt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the watch shows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué muestra el reloj"
+          }
+        }
+      }
+    },
     "Was dort schon zu sehen war, kann ich nicht zurückholen." : {
       "localizations" : {
         "en" : {
@@ -4778,6 +5341,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No puedo recuperar lo que ya se haya visto allí."
+          }
+        }
+      }
+    },
+    "Watch einschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on the watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar el reloj"
           }
         }
       }

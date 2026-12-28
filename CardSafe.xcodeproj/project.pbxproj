@@ -11,6 +11,8 @@
 		DA2234342E09811A00C37435 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DA2234332E09811A00C37435 /* AppIcon.icon */; };
 		DA3A195F2DF77AB100C5590F /* KeychainManager in Frameworks */ = {isa = PBXBuildFile; productRef = DA3A195E2DF77AB100C5590F /* KeychainManager */; };
 		DA9015A02E85D7D200504662 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA90159F2E85D7D200504662 /* Localizable.xcstrings */; };
+		DA57A7C42F5000010000000A /* CardSafeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DA57A7C42F50000100000002 /* CardSafeWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DA57A7C42F5000010000000B /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DA2234332E09811A00C37435 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,7 +30,28 @@
 			remoteGlobalIDString = DA3A18BB2DF76FF200C5590F;
 			remoteInfo = CardSafe;
 		};
+		DA57A7C42F5000010000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DA3A18B42DF76FF200C5590F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DA57A7C42F50000100000001;
+			remoteInfo = CardSafeWatch;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		DA57A7C42F50000100000009 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				DA57A7C42F5000010000000A /* CardSafeWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		DA2234332E09811A00C37435 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -39,11 +62,25 @@
 		DAC0F1A12F3B000100C0F1A1 /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
 		DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
 		DAD931952F2A953500377318 /* CardSafe.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = CardSafe.xctestplan; sourceTree = "<group>"; };
+		DA57A7C42F50000100000002 /* CardSafeWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CardSafeWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DA57A7C42F50000100000005 /* Exceptions for "CardSafe" folder in "CardSafeWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Views/Guardian/GuardianView.swift,
+			);
+			target = DA57A7C42F50000100000001 /* CardSafeWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DA3A18BE2DF76FF200C5590F /* CardSafe */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DA57A7C42F50000100000005 /* Exceptions for "CardSafe" folder in "CardSafeWatch" target */,
+			);
 			path = CardSafe;
 			sourceTree = "<group>";
 		};
@@ -55,6 +92,16 @@
 		DA3A18D72DF76FF400C5590F /* CardSafeUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CardSafeUITests;
+			sourceTree = "<group>";
+		};
+		DA57A7C42F50000100000003 /* CardSafeWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CardSafeWatch;
+			sourceTree = "<group>";
+		};
+		DA57A7C42F50000100000004 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -83,6 +130,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DA57A7C42F50000100000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -93,6 +147,8 @@
 				DAC0F1A32F3B000100C0F1A1 /* Config */,
 				DA90159F2E85D7D200504662 /* Localizable.xcstrings */,
 				DA3A18BE2DF76FF200C5590F /* CardSafe */,
+				DA57A7C42F50000100000004 /* Shared */,
+				DA57A7C42F50000100000003 /* CardSafeWatch */,
 				DA3A18CD2DF76FF400C5590F /* CardSafeTests */,
 				DA3A18D72DF76FF400C5590F /* CardSafeUITests */,
 				DA3A18BD2DF76FF200C5590F /* Products */,
@@ -106,6 +162,7 @@
 				DA3A18BC2DF76FF200C5590F /* CardSafe.app */,
 				DA3A18CA2DF76FF400C5590F /* CardSafeTests.xctest */,
 				DA3A18D42DF76FF400C5590F /* CardSafeUITests.xctest */,
+				DA57A7C42F50000100000002 /* CardSafeWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -129,13 +186,16 @@
 				DA3A18B82DF76FF200C5590F /* Sources */,
 				DA3A18B92DF76FF200C5590F /* Frameworks */,
 				DA3A18BA2DF76FF200C5590F /* Resources */,
+				DA57A7C42F50000100000009 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				DA57A7C42F5000010000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				DA3A18BE2DF76FF200C5590F /* CardSafe */,
+				DA57A7C42F50000100000004 /* Shared */,
 			);
 			name = CardSafe;
 			packageProductDependencies = (
@@ -192,6 +252,29 @@
 			productReference = DA3A18D42DF76FF400C5590F /* CardSafeUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		DA57A7C42F50000100000001 /* CardSafeWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DA57A7C42F5000010000000E /* Build configuration list for PBXNativeTarget "CardSafeWatch" */;
+			buildPhases = (
+				DA57A7C42F50000100000006 /* Sources */,
+				DA57A7C42F50000100000007 /* Frameworks */,
+				DA57A7C42F50000100000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DA57A7C42F50000100000003 /* CardSafeWatch */,
+				DA57A7C42F50000100000004 /* Shared */,
+			);
+			name = CardSafeWatch;
+			packageProductDependencies = (
+			);
+			productName = CardSafeWatch;
+			productReference = DA57A7C42F50000100000002 /* CardSafeWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -212,6 +295,9 @@
 					DA3A18D32DF76FF400C5590F = {
 						CreatedOnToolsVersion = 16.4;
 						TestTargetID = DA3A18BB2DF76FF200C5590F;
+					};
+					DA57A7C42F50000100000001 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -236,6 +322,7 @@
 				DA3A18BB2DF76FF200C5590F /* CardSafe */,
 				DA3A18C92DF76FF400C5590F /* CardSafeTests */,
 				DA3A18D32DF76FF400C5590F /* CardSafeUITests */,
+				DA57A7C42F50000100000001 /* CardSafeWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -264,6 +351,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DA57A7C42F50000100000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA57A7C42F5000010000000B /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -288,6 +383,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DA57A7C42F50000100000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -300,6 +402,11 @@
 			isa = PBXTargetDependency;
 			target = DA3A18BB2DF76FF200C5590F /* CardSafe */;
 			targetProxy = DA3A18D52DF76FF400C5590F /* PBXContainerItemProxy */;
+		};
+		DA57A7C42F5000010000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DA57A7C42F50000100000001 /* CardSafeWatch */;
+			targetProxy = DA57A7C42F5000010000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -613,6 +720,58 @@
 			};
 			name = Production;
 		};
+		DA57A7C42F5000010000000F /* Development */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DAC0F1A12F3B000100C0F1A1 /* Development.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_BUNDLE_IDENTIFIER)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(WATCH_APPSTORE_PROFILE_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Development;
+		};
+		DA57A7C42F50000100000010 /* Production */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_BUNDLE_IDENTIFIER)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(WATCH_APPSTORE_PROFILE_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Production;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -648,6 +807,15 @@
 			buildConfigurations = (
 				DA3A18E52DF76FF400C5590F /* Development */,
 				DA3A18E62DF76FF400C5590F /* Production */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Production;
+		};
+		DA57A7C42F5000010000000E /* Build configuration list for PBXNativeTarget "CardSafeWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA57A7C42F5000010000000F /* Development */,
+				DA57A7C42F50000100000010 /* Production */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Production;

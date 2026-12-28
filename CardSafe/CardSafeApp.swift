@@ -31,12 +31,19 @@ struct CardSafeApp: App {
         #else
         let assumesRecoverySheet = false
         #endif
+        #if DEBUG
+        // A simulator cannot pair a watch, so a UI test gets one that lives in this process.
+        let watchLink: WatchLink = ProcessInfo().arguments.contains(LoopbackWatch.launchArgument) ? LoopbackWatch() : WatchSessionLink()
+        #else
+        let watchLink: WatchLink = WatchSessionLink()
+        #endif
         let vault = Vault(
             storage: storage,
             syncEnabled: { settingsAccessor.globalSyncIndicator },
             adoptSync: { settingsAccessor.globalSyncIndicator = true },
             biometricsEnabled: { settingsAccessor.biometricUnlockEnabled },
-            assumesRecoverySheet: assumesRecoverySheet
+            assumesRecoverySheet: assumesRecoverySheet,
+            watch: WatchShare(link: watchLink)
         )
         #if DEBUG
         if ProcessInfo().arguments.contains("--reset") {

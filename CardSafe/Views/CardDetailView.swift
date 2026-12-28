@@ -53,6 +53,9 @@ struct CardDetailView: View {
                         .textSelection(.enabled)
                 }
             }
+            WatchShareSection(
+                entryID: card.id,
+                footer: "Die Watch kann diese Karte lesen, solange dein iPhone in Reichweite ist: Nummer, Ablaufdatum und CVV. Die PIN geht nie an die Watch.")
             Section {
                 Button("Karte löschen", role: .destructive, action: onDelete)
                     .frame(maxWidth: .infinity)

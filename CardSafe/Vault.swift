@@ -121,6 +121,8 @@ final class Vault: ObservableObject {
     /// and others that the password opened along with it.
     private var readOnlyKeys: [UUID: SymmetricKey] = [:]
     private let storage: KeychainAccessor
+    /// What this device shares with its Apple Watch. Nil where there is nothing to share with.
+    let watch: WatchShare?
     private let syncEnabled: () -> Bool
     private let biometricsEnabled: () -> Bool
     private let adoptSync: () -> Void
@@ -162,7 +164,9 @@ final class Vault: ObservableObject {
              await Task.detached { VaultCrypto.stretch(password, iterations: iterations) }.value
          },
          recoveryPositions: @escaping () -> [Int] = { RecoveryCheck.randomPositions() },
-         assumesRecoverySheet: Bool = false) {
+         assumesRecoverySheet: Bool = false,
+         watch: WatchShare? = nil) {
+        self.watch = watch
         self.pickRecoveryPositions = recoveryPositions
         self.assumesRecoverySheet = assumesRecoverySheet
         self.storage = storage
@@ -181,6 +185,8 @@ final class Vault: ObservableObject {
         self.canUnlockWithBiometrics = biometricsEnabled() && storage.biometricKeys.hasKeys
         refreshLockout()
         checkAccess()
+        // The watch asks while the app is in the background, where nothing else looks for an exclusion.
+        watch?.beforeAnswering = { [weak self] in self?.checkAccess() }
     }
 
     // MARK: - Locking
@@ -333,6 +339,13 @@ final class Vault: ObservableObject {
         canUnlockWithBiometrics = false
     }
 
+    /// What opens entries on this device without the password goes when the device is shut out or its key
+    /// was replaced: the copy behind Face ID, and the copies the watch reads.
+    private func forgetAccessWithoutPassword() {
+        forgetBiometricCopy()
+        watch?.switchOff()
+    }
+
     /// Finds out whether another device has shut this one out or replaced the keys it holds.
     /// Call it when the app returns to the foreground and from time to time while it is open:
     /// both arrive through iCloud at any moment.
@@ -349,7 +362,7 @@ final class Vault: ObservableObject {
         if let storedDeviceID, storage.isRevoked(deviceID: storedDeviceID) {
             guard state != .excluded else { return }
             dropKeys()
-            forgetBiometricCopy()
+            forgetAccessWithoutPassword()
             state = .excluded
         } else if let writeKey {
             settle(standing(of: writeKey, in: storage.vaultRecords()))
@@ -394,7 +407,7 @@ final class Vault: ObservableObject {
                 passwordChangedElsewhere = false
                 state = .setupRequired
         }
-        forgetBiometricCopy()
+        forgetAccessWithoutPassword()
         return false
     }
 
@@ -486,6 +499,7 @@ final class Vault: ObservableObject {
         } catch {
             print("Error resetting everything: \(error)")
         }
+        watch?.switchOff()
         dropKeys()
         canUnlockWithBiometrics = false
         passwordChangedElsewhere = false
@@ -1137,6 +1151,7 @@ final class Vault: ObservableObject {
         checkAccess()
         guard let writeKey else { throw VaultError.locked }
         try storage.save(card: card, sync: syncEnabled(), keyID: writeKey.id, key: writeKey.key)
+        refreshWatchCopies()
     }
 
     func notes() -> [SecureNote] {
@@ -1147,11 +1162,13 @@ final class Vault: ObservableObject {
         checkAccess()
         guard let writeKey else { throw VaultError.locked }
         try storage.save(note: note, sync: syncEnabled(), keyID: writeKey.id, key: writeKey.key)
+        refreshWatchCopies()
     }
 
     func delete(itemID: String) {
         guard state == .unlocked else { return }
         storage.delete(itemID: itemID)
+        refreshWatchCopies()
     }
 
     func applySyncSetting() {
