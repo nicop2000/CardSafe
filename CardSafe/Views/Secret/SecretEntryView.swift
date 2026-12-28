@@ -69,7 +69,7 @@ struct SecretEntryView: View {
     }
 
     private func submit() {
-        isTyping = false
+        // The field keeps the keyboard after a rejection, so the word that is wrong can be corrected right away.
         rejection = vault.enterSecret(phrase: entry.phrase)
         if rejection == nil {
             entry = PhraseEntry()

@@ -677,7 +677,7 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(newDevice.staticTexts["lock.secret.error"].waitForExistence(timeout: 5))
         XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
 
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.9)).tap()
+        // The field still has the keyboard, so the wrong word is corrected without tapping it again.
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: other.count) + words[23])
         newDevice.buttons["lock.secret.submit"].tap()
         XCTAssertTrue(newDevice.secureTextFields["lock.password"].waitForExistence(timeout: 5))
