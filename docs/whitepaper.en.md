@@ -351,7 +351,7 @@ When you turn the watch off, the iPhone deletes the watch's public key, the list
 
 ## How it was tested
 
-The project has 202 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 51 user interface tests. Of those, only the five about merging were run for this paper.
+The project has 229 unit tests and 52 user interface tests. For this paper all of them ran on an iPhone simulator with Xcode 27.3 and passed.
 
 Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
 

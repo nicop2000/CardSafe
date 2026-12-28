@@ -387,6 +387,7 @@ final class CardSafeUITests: XCTestCase {
         addCard(number: "4242424242424242", in: app)
         SimulatorBiometrics.enroll()
         app.buttons["list.settings"].tap()
+        scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()
         app.buttons["Alles löschen"].tap()
         allowFaceIDIfAsked()
@@ -919,6 +920,7 @@ final class CardSafeUITests: XCTestCase {
         sleep(6)
         XCTAssertFalse(notice.exists)
         app.buttons["list.settings"].tap()
+        scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()
         XCTAssertTrue(text(containing: "ein zweites CardSafe", in: app).waitForExistence(timeout: 5),
                       "A reset deletes the hidden vault as well, and says so")
