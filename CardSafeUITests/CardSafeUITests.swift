@@ -805,6 +805,100 @@ final class CardSafeUITests: XCTestCase {
         }
     }
 
+    // MARK: - A second vault
+
+    @MainActor
+    func testSecondVaultIsExplainedAndJoined() {
+        let otherPassword = "Stuhl-7350"
+        let app = launchUnlocked(arguments: ["--other-device-sets-up-separately", otherPassword])
+        addCard(number: "4242424242424242", in: app)
+        let otherCard = app.collectionViews.staticTexts["Main Card"]
+        XCTAssertTrue(app.buttons["home.separateVault.open"].waitForExistence(timeout: 20))
+        XCTAssertFalse(otherCard.exists, "The other vault's entries cannot be read yet")
+
+        app.buttons["home.separateVault.open"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.meaning").firstMatch.waitForExistence(timeout: 5))
+        scroll(to: app.buttons["join.start"], in: app)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.consequences").firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Zurücksetzen löscht beide CardSafes")).firstMatch.exists)
+        app.buttons["join.start"].tap()
+
+        let field = app.descendants(matching: .any).matching(identifier: "join.secret.words").firstMatch
+        type(String(repeating: "aban ", count: 23) + "zoo", into: field)
+        XCTAssertEqual(app.staticTexts["join.secret.count"].label, "24 von 24 Wörtern")
+        app.buttons["join.secret.submit"].tap()
+        XCTAssertTrue(app.staticTexts["join.secret.error"].waitForExistence(timeout: 5))
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "art")
+        app.buttons["join.secret.submit"].tap()
+
+        type(password + "\n", into: app.secureTextFields["join.password"])
+        XCTAssertTrue(app.staticTexts["join.error"].waitForExistence(timeout: 10), "This vault's password is not the other one's")
+        XCTAssertFalse(app.buttons["join.done"].exists)
+        type(otherPassword + "\n", into: app.secureTextFields["join.password"])
+
+        XCTAssertTrue(app.buttons["join.done"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.nextSteps").firstMatch.exists)
+        app.buttons["join.done"].tap()
+        XCTAssertTrue(otherCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).exists)
+        // The next look at the keychain must not bring the notice back, nor report the other vault's device as new.
+        sleep(6)
+        XCTAssertFalse(app.buttons["home.separateVault.open"].exists)
+        XCTAssertFalse(app.buttons["home.acknowledge"].exists)
+        XCTAssertTrue(app.staticTexts["home.status"].exists)
+    }
+
+    @MainActor
+    func testSecondVaultNobodyKnowsIsHiddenAndStaysHidden() {
+        let arguments = ["--other-device-sets-up-separately", "Stuhl-7350"]
+        let app = launchUnlocked(arguments: arguments)
+        let notice = app.buttons["home.separateVault.open"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 20))
+        notice.tap()
+        scroll(to: app.buttons["join.unknown"], in: app)
+        app.buttons["join.unknown"].tap()
+
+        XCTAssertTrue(notice.waitForNonExistence(timeout: 5))
+        sleep(6)
+        XCTAssertFalse(notice.exists)
+        app.buttons["list.settings"].tap()
+        app.buttons["settings.deleteAll"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "ein zweites CardSafe")).firstMatch.waitForExistence(timeout: 5),
+                      "A reset deletes the hidden vault as well, and says so")
+        app.terminate()
+
+        let relaunched = launch(reset: false, arguments: arguments)
+        unlock(relaunched)
+        XCTAssertTrue(relaunched.buttons["list.add"].waitForExistence(timeout: 5))
+        sleep(6)
+        XCTAssertFalse(relaunched.buttons["home.separateVault.open"].exists)
+    }
+
+    @MainActor
+    func testDeviceWhoseVaultWasTakenOverAsksForTheOtherKeyAndPassword() {
+        let otherPassword = "Stuhl-7350"
+        let first = launchUnlocked()
+        addCard(number: "4242424242424242", in: first)
+        first.terminate()
+
+        let app = launch(reset: false, arguments: ["--other-device-takes-this-vault-over", otherPassword, password])
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.secretOfJoinedVaultHint"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["list.add"].exists)
+        XCTAssertFalse(app.secureTextFields["lock.password"].exists, "The other vault's key comes before its password")
+        type(String(repeating: "aban ", count: 23) + "art", into: app.descendants(matching: .any).matching(identifier: "lock.secret.words").firstMatch)
+        app.buttons["lock.secret.submit"].tap()
+
+        XCTAssertTrue(app.staticTexts["lock.joinedElsewhereHint"].waitForExistence(timeout: 5))
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.error"].waitForExistence(timeout: 10), "This device's old password opens nothing any more")
+        unlock(app, with: otherPassword)
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 10))
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5), "Its own entries came along")
+        XCTAssertTrue(app.collectionViews.staticTexts["Main Card"].exists)
+        XCTAssertFalse(app.buttons["home.separateVault.open"].exists)
+    }
+
     @MainActor
     func testEditAndDeleteNote() {
         let app = launchUnlocked()

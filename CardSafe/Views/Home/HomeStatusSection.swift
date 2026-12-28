@@ -7,12 +7,15 @@ enum HomeStatus: Equatable {
     case changedDevice(DeviceRecord)
     /// The record of an excluded device is in the list again.
     case excludedDevice(DeviceRecord)
+    /// A vault that another device set up on its own lies next to this one.
+    case separateVault(Vault.SeparateVault)
     /// No unknown device has shown up. It says nothing more than that.
     case allQuiet
 
-    init(unacknowledged: [DeviceRecord], standing: (DeviceRecord) -> Vault.DeviceStanding) {
+    /// A device nobody has confirmed comes first: it may be somebody else's.
+    init(unacknowledged: [DeviceRecord], standing: (DeviceRecord) -> Vault.DeviceStanding, separateVaults: [Vault.SeparateVault] = []) {
         guard let device = unacknowledged.first else {
-            self = .allQuiet
+            self = separateVaults.first { !$0.isIgnored }.map(HomeStatus.separateVault) ?? .allQuiet
             return
         }
         self = switch standing(device) {
@@ -29,6 +32,7 @@ struct HomeStatusSection: View {
     let deviceCount: Int
     /// Opens the exclusion, at the given choice or, without one, at the question which it is.
     let onExclude: (DeviceRecord, ExclusionChoice?) -> Void
+    let onJoin: (Vault.SeparateVault) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var vault: Vault
 
@@ -55,6 +59,25 @@ struct HomeStatusSection: View {
                         "home.excludedDevice", title: "Ein ausgeschlossenes Gerät ist wieder da",
                         text: Text("„\(device.name)“ wurde ausgeschlossen und steht jetzt wieder in der Liste. Vielleicht hat es sich nur verspätet gemeldet, vielleicht hat jemand den Eintrag zurückgelegt. Einen neuen Tresorschlüssel bekommt es von diesem Gerät nicht."),
                         keep: nil, exclude: "Wieder ausschließen", device: device, choice: nil)
+                case .separateVault(let separate):
+                    VStack(alignment: .leading, spacing: 14) {
+                        row(.worried, title: "Hier liegt ein zweites CardSafe",
+                            text: Text("Zwei deiner Geräte haben je ein eigenes CardSafe eingerichtet. Deshalb zeigt jedes nur seine eigenen Einträge. Verloren ist nichts, und du kannst beide zusammenführen."))
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("home.separateVault")
+                        Button {
+                            onJoin(separate)
+                        } label: {
+                            Text("Was bedeutet das?")
+                                .foregroundStyle(Color.onAccentInk)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.accentInk)
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("home.separateVault.open")
+                    }
+                    .padding(.vertical, 4)
             }
         }
         .selectionDisabled()

@@ -141,6 +141,23 @@ struct ChoiceLabel: View {
     }
 }
 
+/// One point of an explanation, with a symbol in front of it.
+struct ExplainedPoint: View {
+    let systemImage: String
+    let text: LocalizedStringKey
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.tint)
+                .frame(width: 26)
+            Text(text)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// The one main action of a page. Shows progress in place, because deriving a key takes a moment.
 struct MainActionButton: View {
     let title: LocalizedStringKey

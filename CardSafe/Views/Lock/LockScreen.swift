@@ -32,7 +32,7 @@ struct LockScreen: View {
                 hint
             }
             if vault.missingSecret != nil {
-                SecretEntryView()
+                SecretEntryView(identifier: "lock.secret") { vault.enterSecret(phrase: $0)?.message }
             } else {
                 passwordEntry
             }
@@ -113,6 +113,7 @@ struct LockScreen: View {
         return switch reason {
             case .secretMissing, .secretOfAnotherVault: "Tresorschlüssel fehlt"
             case .secretReplaced: "Neuer Tresorschlüssel fehlt"
+            case .secretOfJoinedVault, .joinedElsewhere: "Zusammengeführt"
             case .excluded: "Dieses Gerät wurde ausgeschlossen"
             default: "Gesperrt"
         }
@@ -130,6 +131,12 @@ struct LockScreen: View {
             case .secretReplaced:
                 hintText("Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.secretReplacedHint")
+            case .secretOfJoinedVault:
+                hintText("Auf einem anderen Gerät wurde das CardSafe von diesem Gerät mit dem dortigen zusammengeführt. Deine Einträge von hier liegen jetzt dort, verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen von dort. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen Geräts ein.")
+                    .accessibilityIdentifier("lock.secretOfJoinedVaultHint")
+            case .joinedElsewhere:
+                hintText("Auf einem anderen Gerät wurde das CardSafe von diesem Gerät mit dem dortigen zusammengeführt. Gib hier das Passwort ein, mit dem du CardSafe auf dem anderen Gerät entsperrst. Das bisherige Passwort von diesem Gerät gilt nicht mehr.")
+                    .accessibilityIdentifier("lock.joinedElsewhereHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:

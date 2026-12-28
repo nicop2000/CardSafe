@@ -23,11 +23,32 @@ struct VaultKeyRecord: Codable, Equatable {
 /// of that key, which a device may keep while locked and which signs nothing. Whoever holds a replaced key
 /// can sign further handovers away from it, but none away from the key that replaced it.
 struct Handover: Codable, Equatable {
+    /// Why one key leads to another. It is signed along with the rest.
+    enum Kind: String, Codable {
+        /// `to` was made to take the place of `from`, as when a device is excluded.
+        case replacement
+        /// `from` belonged to a vault that was set up on its own, and the vault of `to` has taken its entries over.
+        case join
+    }
+
     let from: UUID
     let to: UUID
     /// The public signing key of `to`, against which the next handover is checked.
     let successor: Data
     let signature: Data
+    var kind = Kind.replacement
+}
+
+extension Handover {
+    /// A handover written before there were joins names no kind and is a replacement.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        from = try container.decode(UUID.self, forKey: .from)
+        to = try container.decode(UUID.self, forKey: .to)
+        successor = try container.decode(Data.self, forKey: .successor)
+        signature = try container.decode(Data.self, forKey: .signature)
+        kind = try container.decodeIfPresent(Kind.self, forKey: .kind) ?? .replacement
+    }
 }
 
 /// What the handovers say became of a key.
@@ -209,10 +230,12 @@ enum VaultCrypto {
         SigningKeys(for: key).publicKey
     }
 
-    static func makeHandover(from old: UUID, key oldKey: SymmetricKey, to new: UUID, key newKey: SymmetricKey) throws -> Handover {
+    static func makeHandover(
+        from old: UUID, key oldKey: SymmetricKey, to new: UUID, key newKey: SymmetricKey,
+        kind: Handover.Kind = .replacement) throws -> Handover {
         let successor = publicKey(for: newKey)
-        let signature = try SigningKeys(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor))
-        return Handover(from: old, to: new, successor: successor, signature: signature)
+        let signature = try SigningKeys(for: oldKey).signature(for: handoverData(from: old, to: new, successor: successor, kind: kind))
+        return Handover(from: old, to: new, successor: successor, signature: signature, kind: kind)
     }
 
     static func succession(of id: UUID, publicKey: Data, in handovers: [Handover]) -> Succession {
@@ -238,12 +261,17 @@ enum VaultCrypto {
 
     private static func isGenuine(_ handover: Handover, signedBy publicKey: Data) -> Bool {
         SigningKeys.isValid(
-            handover.signature, for: handoverData(from: handover.from, to: handover.to, successor: handover.successor),
+            handover.signature,
+            for: handoverData(from: handover.from, to: handover.to, successor: handover.successor, kind: handover.kind),
             publicKey: publicKey)
     }
 
-    private static func handoverData(from old: UUID, to new: UUID, successor: Data) -> Data {
-        Data(("handover" + old.uuidString + new.uuidString).utf8) + successor
+    private static func handoverData(from old: UUID, to new: UUID, successor: Data, kind: Handover.Kind) -> Data {
+        let label = switch kind {
+            case .replacement: "handover"
+            case .join: "join"
+        }
+        return Data((label + old.uuidString + new.uuidString).utf8) + successor
     }
 
     static func retire(_ key: SymmetricKey, id: UUID, at date: Date, sealedBy: UUID, sealer: SymmetricKey) throws -> RetiredKey {

@@ -213,14 +213,7 @@ struct ExcludeDeviceView: View {
     }
 
     private func consequence(_ systemImage: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: systemImage)
-                .foregroundStyle(.tint)
-                .frame(width: 26)
-            Text(text)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        ExplainedPoint(systemImage: systemImage, text: text)
     }
 
     // MARK: - Actions
