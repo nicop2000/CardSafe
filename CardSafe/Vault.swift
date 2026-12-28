@@ -393,6 +393,12 @@ final class Vault: ObservableObject {
         return true
     }
 
+    /// Which key the vault is open with. It tells an unlock that returns to the same vault from one that
+    /// opens what has taken its place.
+    var openKeyID: UUID? {
+        writeKey?.id
+    }
+
     func lock() {
         guard state == .unlocked else { return }
         dropKeys()

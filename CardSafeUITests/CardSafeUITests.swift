@@ -290,7 +290,9 @@ final class CardSafeUITests: XCTestCase {
         addCard(number: "4242424242424242", in: app)
         cardRow(endingIn: "4242", in: app).tap()
 
-        tapAndConfirmWithFaceID(app.buttons["card.edit"])
+        // With Face ID enrolled, a confirmation would stand in front of the form until a face is shown.
+        SimulatorBiometrics.enroll()
+        app.buttons["card.edit"].tap()
         type("Reisekarte", into: app.textFields["card.name"])
         app.buttons["card.save"].tap()
 
@@ -310,6 +312,31 @@ final class CardSafeUITests: XCTestCase {
 
         app.buttons["Anzeigen"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["4242 4242 4242 4242"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testOnlyOneValueOfACardIsReadableAtATime() {
+        let app = launchUnlocked()
+        app.buttons["list.add"].tap()
+        app.buttons["list.addCard"].tap()
+        type("4242424242424242", into: app.textFields["card.number"])
+        type("123", into: app.secureTextFields["card.cvv"])
+        app.buttons["card.save"].tap()
+        cardRow(endingIn: "4242", in: app).tap()
+
+        // With Face ID enrolled, a confirmation would stand in front of the CVV until a face is shown.
+        SimulatorBiometrics.enroll()
+        let show = app.buttons.matching(NSPredicate(format: "label == %@", "Anzeigen"))
+        XCTAssertTrue(show.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(show.count, 2)
+        show.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["4242 4242 4242 4242"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["123"].exists)
+
+        show.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["123"].waitForExistence(timeout: 5), "The CVV needs no confirmation")
+        XCTAssertFalse(app.staticTexts["4242 4242 4242 4242"].exists, "Showing one value hides the other")
+        XCTAssertEqual(show.count, 1)
     }
 
     @MainActor
@@ -599,7 +626,7 @@ final class CardSafeUITests: XCTestCase {
 
         app.collectionViews.staticTexts["Wallet"].tap()
         XCTAssertFalse(app.staticTexts["apfel birne kirsche"].exists)
-        tapAndConfirmWithFaceID(app.buttons["Anzeigen"])
+        app.buttons["Anzeigen"].tap()
         XCTAssertTrue(app.staticTexts["apfel birne kirsche"].waitForExistence(timeout: 5))
 
         app.navigationBars.buttons.firstMatch.tap()
@@ -611,20 +638,19 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testDeviceWithoutPasscodeAsksForTheAppPassword() {
         let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
-        addNote(title: "Wallet", content: "apfel birne kirsche", in: app)
-        app.collectionViews.staticTexts["Wallet"].tap()
+        app.buttons["list.settings"].tap()
 
-        app.buttons["note.edit"].tap()
+        app.buttons["settings.recoverySheet"].tap()
         let field = app.alerts.secureTextFields["confirm.password"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText("falsch-9999")
         app.alerts.buttons["OK"].tap()
         XCTAssertTrue(app.alerts.staticTexts["Falsches Passwort. Bitte versuche es erneut."].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.textFields["note.title"].exists)
+        XCTAssertFalse(secretWords(in: app).exists)
 
         app.alerts.secureTextFields["confirm.password"].typeText(password)
         app.alerts.buttons["OK"].tap()
-        XCTAssertTrue(app.textFields["note.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(secretWords(in: app).waitForExistence(timeout: 5))
     }
 
     // MARK: - The vault's secret
@@ -659,8 +685,12 @@ final class CardSafeUITests: XCTestCase {
         replaceText(in: app.textFields["recovery.check.word.2"], with: asked[2])
         app.buttons["recovery.check.submit"].tap()
 
-        XCTAssertTrue(app.buttons["setup.recovery.done"].waitForExistence(timeout: 5))
-        app.buttons["setup.recovery.done"].tap()
+        XCTAssertTrue(app.buttons["recovery.continue"].waitForExistence(timeout: 5), "A page says that the sheet is kept")
+        XCTAssertTrue(app.staticTexts["Bogen gesichert"].exists)
+        XCTAssertTrue(text(containing: "Ohne den Bogen und ohne ein anderes Gerät", in: app).exists)
+        XCTAssertFalse(app.buttons["list.add"].exists, "The entries come after it, not at once")
+        keepScreenshot(named: "Confirmation after the check")
+        app.buttons["recovery.continue"].tap()
         XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["home.recoverySheet"].exists)
         addCard(number: "4242424242424242", in: app)
@@ -669,18 +699,27 @@ final class CardSafeUITests: XCTestCase {
         let newDevice = launch(reset: false, arguments: ["--device-lacks-secret"], sheetIsKept: false)
         XCTAssertTrue(newDevice.staticTexts["lock.secretHint"].waitForExistence(timeout: 5))
         XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
-        let field = newDevice.descendants(matching: .any).matching(identifier: "lock.secret.words").firstMatch
         let other = words[23] == "zoo" ? "abandon" : "zoo"
-        // The first four letters are enough: the app writes the word out.
-        type(words.dropLast().map { $0.prefix(4) + " " }.joined() + other, into: field)
-        XCTAssertEqual(newDevice.staticTexts["lock.secret.count"].label, "24 von 24 Wörtern")
+        // The first four letters are enough: the app writes the word out. The return key and the space both move on.
+        typeWords(String(words[0].prefix(4)) + "\n" + words.dropFirst().dropLast().map { $0.prefix(4) + " " }.joined() + other,
+                  into: "lock.secret", in: newDevice)
+        waitForWords(24, in: "lock.secret", of: newDevice)
+        XCTAssertEqual(newDevice.textFields["lock.secret.word.0"].value as? String, words[0])
+        XCTAssertEqual(newDevice.textFields["lock.secret.word.22"].value as? String, words[22])
+        // The page has followed the cursor down to the last field.
+        let lastField = newDevice.textFields["lock.secret.word.23"]
+        XCTAssertLessThan(lastField.frame.maxY, newDevice.keyboards.firstMatch.frame.minY)
+        XCTAssertTrue(lastField.isHittable)
+        keepScreenshot(named: "All words typed")
         newDevice.buttons["lock.secret.submit"].tap()
         XCTAssertTrue(newDevice.staticTexts["lock.secret.error"].waitForExistence(timeout: 5))
         XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
 
-        // The field still has the keyboard, so the wrong word is corrected without tapping it again.
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: other.count) + words[23])
-        newDevice.buttons["lock.secret.submit"].tap()
+        // The last field still has the keyboard and its word, so the wrong word is corrected without tapping it again.
+        // On the last field the return key hands the words in.
+        let last = newDevice.textFields["lock.secret.word.23"]
+        XCTAssertEqual(last.value as? String, other)
+        last.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: other.count) + words[23] + "\n")
         XCTAssertTrue(newDevice.secureTextFields["lock.password"].waitForExistence(timeout: 5))
         unlock(newDevice)
         XCTAssertTrue(cardRow(endingIn: "4242", in: newDevice).waitForExistence(timeout: 5))
@@ -827,12 +866,11 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(text(containing: "Zurücksetzen löscht alles", in: app).exists)
         app.buttons["join.start"].tap()
 
-        let field = app.descendants(matching: .any).matching(identifier: "join.secret.words").firstMatch
-        type(String(repeating: "aban ", count: 23) + "zoo", into: field)
-        XCTAssertEqual(app.staticTexts["join.secret.count"].label, "24 von 24 Wörtern")
+        typeWords(String(repeating: "aban ", count: 23) + "zoo", into: "join.secret", in: app)
+        waitForWords(24, in: "join.secret", of: app)
         app.buttons["join.secret.submit"].tap()
         XCTAssertTrue(app.staticTexts["join.secret.error"].waitForExistence(timeout: 5))
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "art")
+        app.textFields["join.secret.word.23"].typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "art")
         app.buttons["join.secret.submit"].tap()
 
         XCTAssertTrue(app.staticTexts["join.attempts"].waitForExistence(timeout: 5))
@@ -879,7 +917,8 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(text(containing: "Es bleibt das CardSafe vom anderen Gerät", in: app).exists)
         XCTAssertTrue(text(containing: "Danach entsperrst du es mit dem Passwort des anderen CardSafe", in: app).exists)
         app.buttons["join.start"].tap()
-        type(String(repeating: "aban ", count: 23) + "art", into: app.descendants(matching: .any).matching(identifier: "join.secret.words").firstMatch)
+        typeWords(String(repeating: "aban ", count: 23) + "art", into: "join.secret", in: app)
+        waitForWords(24, in: "join.secret", of: app)
         app.buttons["join.secret.submit"].tap()
         type(otherPassword + "\n", into: app.secureTextFields["join.password"])
 
@@ -946,7 +985,8 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["lock.secretOfJoinedVaultHint"].label.contains("Setze dieses Gerät nicht zurück"))
         XCTAssertFalse(app.buttons["list.add"].exists)
         XCTAssertFalse(app.secureTextFields["lock.password"].exists, "The other vault's key comes before its password")
-        type(String(repeating: "aban ", count: 23) + "art", into: app.descendants(matching: .any).matching(identifier: "lock.secret.words").firstMatch)
+        typeWords(String(repeating: "aban ", count: 23) + "art", into: "lock.secret", in: app)
+        waitForWords(24, in: "lock.secret", of: app)
         app.buttons["lock.secret.submit"].tap()
 
         XCTAssertTrue(app.staticTexts["lock.joinedElsewhereHint"].waitForExistence(timeout: 5))
@@ -985,7 +1025,7 @@ final class CardSafeUITests: XCTestCase {
         addNote(title: "Wallet", content: "apfel birne kirsche", in: app)
         app.collectionViews.staticTexts["Wallet"].tap()
 
-        tapAndConfirmWithFaceID(app.buttons["note.edit"])
+        app.buttons["note.edit"].tap()
         let title = app.textFields["note.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         title.tap()
@@ -1006,6 +1046,162 @@ final class CardSafeUITests: XCTestCase {
         type("Wallet", into: app.textFields["note.title"])
 
         XCTAssertFalse(app.buttons["note.save"].isEnabled)
+    }
+
+    // MARK: - Word fields
+
+    @MainActor
+    func testWordFieldsMoveOnGoBackAndMarkWhatIsNoWord() {
+        let first = launchUnlocked()
+        first.terminate()
+        let app = launch(reset: false, arguments: ["--device-lacks-secret"])
+        XCTAssertTrue(app.staticTexts["lock.secret.instruction"].waitForExistence(timeout: 5))
+        let field = { (index: Int) in app.textFields["lock.secret.word.\(index)"] }
+
+        typeWords("abst", into: "lock.secret", in: app)
+        XCTAssertEqual(field(0).value as? String, "abst", "Nothing is written out while it is typed")
+        XCTAssertTrue(app.buttons["abstract"].waitForExistence(timeout: 5), "The word it can become is offered above the keyboard")
+        field(0).typeText("\n")
+        XCTAssertEqual(field(0).value as? String, "abstract")
+        XCTAssertEqual(field(0).label, "Wort 1")
+
+        // The keyboard is in the second field now.
+        app.typeText("xyz ")
+        XCTAssertEqual(field(1).value as? String, "xyz")
+        XCTAssertEqual(field(1).label, "Wort 2, kein Wort der Liste")
+        XCTAssertEqual(app.staticTexts["lock.secret.count"].label, "1 von 24 Wörtern")
+
+        // The delete key in the empty third field goes back into the second.
+        app.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(field(1).value as? String, "x")
+        app.typeText(XCUIKeyboardKey.delete.rawValue + "zo")
+        XCTAssertTrue(app.buttons["zone"].waitForExistence(timeout: 5))
+        app.buttons["zone"].tap()
+        XCTAssertEqual(field(1).value as? String, "zone")
+        XCTAssertEqual(field(1).label, "Wort 2")
+        app.typeText("zoo")
+        XCTAssertEqual(field(2).value as? String, "zoo", "Choosing a word moves on as well")
+        keepScreenshot(named: "Word fields while typing")
+
+        // A field in the last row is not behind the keyboard while it has the cursor.
+        app.swipeUp()
+        field(22).tap()
+        app.typeText("ab")
+        XCTAssertTrue(field(22).isHittable)
+        XCTAssertTrue(app.buttons["abandon"].waitForExistence(timeout: 5))
+        keepScreenshot(named: "Word fields, last row")
+        XCTAssertFalse(app.buttons["lock.secret.submit"].isEnabled)
+    }
+
+    @MainActor
+    func testAllWordsPastedIntoOneFieldAreDealtOut() {
+        let first = launchUnlocked()
+        first.terminate()
+        let app = launch(reset: false, arguments: ["--device-lacks-secret"])
+        let field = app.textFields["lock.secret.word.2"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+
+        UIPasteboard.general.string = (["zoo", "zone"] + Array(repeating: "abandon", count: 21) + ["art"]).joined(separator: " ")
+        app.textFields["lock.secret.word.0"].tap()
+        app.textFields["lock.secret.word.0"].press(forDuration: 1.2)
+        let paste = app.menuItems["Einsetzen"]
+        if !paste.waitForExistence(timeout: 3) {
+            // The long press sometimes only places the cursor. A tap on the field that has it brings the menu.
+            app.textFields["lock.secret.word.0"].tap()
+        }
+        XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        paste.tap()
+        // iOS asks before an app reads what another one has copied.
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", "erlauben")).firstMatch
+        if allow.waitForExistence(timeout: 3) {
+            allow.tap()
+        }
+
+        waitForWords(24, in: "lock.secret", of: app)
+        XCTAssertEqual(app.textFields["lock.secret.word.0"].value as? String, "zoo")
+        XCTAssertEqual(field.value as? String, "abandon")
+        XCTAssertEqual(app.textFields["lock.secret.word.23"].value as? String, "art")
+        XCTAssertTrue(app.buttons["lock.secret.submit"].isEnabled)
+    }
+
+    // MARK: - Leaving the app with a sheet open
+
+    @MainActor
+    func testOpenFormIsStillThereAfterTheAppLockedInTheBackground() {
+        let app = launchUnlocked(arguments: ["--locks-at-once"])
+        app.buttons["list.add"].tap()
+        app.buttons["list.addCard"].tap()
+        type("Reisekarte", into: app.textFields["card.name"])
+        type("4242424242424242", into: app.textFields["card.number"])
+
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 5), "The app locked while it was away")
+        XCTAssertFalse(app.textFields["card.name"].exists, "Nothing of the form is in reach while the app is locked")
+        XCTAssertFalse(app.textFields["card.number"].exists)
+        XCTAssertFalse(app.buttons["card.save"].exists)
+        XCTAssertFalse(app.buttons["list.add"].exists)
+
+        unlock(app)
+        XCTAssertTrue(app.textFields["card.name"].waitForExistence(timeout: 5), "The form is where it was left")
+        XCTAssertEqual(app.textFields["card.name"].value as? String, "Reisekarte")
+        XCTAssertEqual(app.textFields["card.number"].value as? String, "4242 4242 4242 4242")
+        app.buttons["card.save"].tap()
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Reisekarte"].exists)
+    }
+
+    @MainActor
+    func testRecoveryCheckKeepsItsWordsAndWhatWasTypedWhileTheAppIsLeft() {
+        let app = launch(reset: true, arguments: ["--device-has-no-passcode", "--locks-at-once"], sheetIsKept: false)
+        createPassword(in: app)
+        app.buttons["setup.finish"].tap()
+        app.buttons["setup.recovery.show"].tap()
+        confirmWithAppPassword(in: app)
+        let words = shownWords(in: app)
+        scroll(to: app.buttons["recovery.check"], in: app)
+        app.buttons["recovery.check"].tap()
+        let positions = { (0..<3).map { app.staticTexts["recovery.check.position.\($0)"].label } }
+        XCTAssertTrue(app.staticTexts["recovery.check.position.0"].waitForExistence(timeout: 5))
+        let asked = positions()
+        let answers = asked.map { words[Int($0.filter(\.isNumber))! - 1] }
+        type(answers[0], into: app.textFields["recovery.check.word.0"])
+
+        // Away to look at the sheet, long enough for the app to lock.
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["recovery.check.word.0"].exists)
+        unlock(app)
+
+        XCTAssertTrue(app.textFields["recovery.check.word.0"].waitForExistence(timeout: 5), "The check is where it was left")
+        XCTAssertEqual(positions(), asked, "It asks for the same words as before")
+        XCTAssertEqual(app.textFields["recovery.check.word.0"].value as? String, answers[0])
+        type(answers[1], into: app.textFields["recovery.check.word.1"])
+        type(answers[2], into: app.textFields["recovery.check.word.2"])
+        app.buttons["recovery.check.submit"].tap()
+        XCTAssertTrue(app.buttons["recovery.continue"].waitForExistence(timeout: 5))
+        app.buttons["recovery.continue"].tap()
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+
+        // A page that shows the vault key does not show it again by itself after a lock.
+        app.buttons["list.settings"].tap()
+        app.buttons["settings.recoverySheet"].tap()
+        confirmWithAppPassword(in: app)
+        XCTAssertEqual(shownWords(in: app), words)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        unlock(app)
+        XCTAssertTrue(app.buttons["recovery.showAgain"].waitForExistence(timeout: 5))
+        XCTAssertFalse(secretWords(in: app).exists)
+        XCTAssertFalse(app.buttons["recovery.share"].exists)
+        app.buttons["recovery.showAgain"].tap()
+        confirmWithAppPassword(in: app)
+        XCTAssertEqual(shownWords(in: app), words)
     }
 
     // MARK: - Helpers
@@ -1138,6 +1334,8 @@ final class CardSafeUITests: XCTestCase {
             type(words[Int(label.label.filter(\.isNumber))! - 1], into: app.textFields["recovery.check.word.\(index)"])
         }
         app.buttons["recovery.check.submit"].tap()
+        XCTAssertTrue(app.buttons["recovery.continue"].waitForExistence(timeout: 5))
+        app.buttons["recovery.continue"].tap()
     }
 
     @MainActor
@@ -1154,6 +1352,30 @@ final class CardSafeUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + text)
+    }
+
+    /// Types into the numbered word fields, beginning with the first. A space or a line break in `text` moves
+    /// on to the next field, as it does for the user.
+    @MainActor
+    private func typeWords(_ text: String, into identifier: String, in app: XCUIApplication) {
+        type(text, into: app.textFields["\(identifier).word.0"])
+    }
+
+    /// The keys are sent faster than the app takes them, so the count is waited for.
+    @MainActor
+    private func waitForWords(_ count: Int, in identifier: String, of app: XCUIApplication) {
+        let label = app.staticTexts["\(identifier).count"]
+        let reached = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "\(count) von 24 Wörtern"), object: label)
+        XCTAssertEqual(XCTWaiter.wait(for: [reached], timeout: 15), .completed, "Got \(label.label)")
+    }
+
+    @MainActor
+    private func keepScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor

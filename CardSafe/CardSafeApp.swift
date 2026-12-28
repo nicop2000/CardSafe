@@ -51,6 +51,12 @@ struct CardSafeApp: App {
             vault.wipe()
         }
         #endif
+        #if DEBUG
+        // Spares a UI test the wait before the app locks behind its back.
+        if ProcessInfo().arguments.contains("--locks-at-once") {
+            settingsAccessor.autoLockDelay = .immediately
+        }
+        #endif
         _vault = StateObject(wrappedValue: vault)
     }
 

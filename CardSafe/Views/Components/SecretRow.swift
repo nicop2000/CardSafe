@@ -1,14 +1,13 @@
 import SwiftUI
 
-/// A value that stays masked until it is revealed, optionally only after device authentication.
+/// A value that stays masked until it is revealed. Whoever shows the row decides whether it is: a list of
+/// several rows reveals one of them at a time.
 struct SecretRow: View {
     let label: LocalizedStringKey
     let value: String
     let hidden: String
-    let needsAuthentication: Bool
-    @State private var isRevealed = false
+    @Binding var isRevealed: Bool
     @State private var didCopy = false
-    @EnvironmentObject private var vault: Vault
 
     var body: some View {
         HStack {
@@ -28,7 +27,7 @@ struct SecretRow: View {
             }
             .accessibilityLabel("Kopieren")
             Button {
-                toggle()
+                isRevealed.toggle()
             } label: {
                 Image(systemName: isRevealed ? "eye.slash" : "eye")
             }
@@ -37,30 +36,12 @@ struct SecretRow: View {
         .buttonStyle(.borderless)
     }
 
-    private func toggle() {
-        guard !isRevealed else {
-            isRevealed = false
-            return
-        }
-        Task {
-            isRevealed = await isAllowed()
-        }
-    }
-
     private func copy() {
+        Clipboard.copy(value)
+        didCopy = true
         Task {
-            if !isRevealed {
-                guard await isAllowed() else { return }
-            }
-            Clipboard.copy(value)
-            didCopy = true
             try? await Task.sleep(for: .seconds(1.5))
             didCopy = false
         }
-    }
-
-    private func isAllowed() async -> Bool {
-        guard needsAuthentication else { return true }
-        return await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um die geschützten Daten zu sehen"), orPasswordOf: vault)
     }
 }

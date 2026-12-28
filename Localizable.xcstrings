@@ -673,6 +673,22 @@
         }
       }
     },
+    "Auf einem neuen Gerät öffnest du CardSafe mit diesem Bogen und deinem Passwort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a new device you open CardSafe with this sheet and your password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo nuevo abres CardSafe con esta hoja y tu contraseña."
+          }
+        }
+      }
+    },
     "Aus den beiden CardSafes wird eines, in dem alle Einträge stehen. Beide Geräte gehören danach dazu." : {
       "localizations" : {
         "en" : {
@@ -913,38 +929,6 @@
         }
       }
     },
-    "Bestätige, um den Eintrag auf der Watch zu zeigen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm to show this entry on the watch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirma para mostrar esta entrada en el reloj"
-          }
-        }
-      }
-    },
-    "Bestätige, um den Eintrag zu bearbeiten" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm to edit the entry"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirma para editar la entrada"
-          }
-        }
-      }
-    },
     "Bestätige, um den Tresorschlüssel zu sehen" : {
       "localizations" : {
         "en" : {
@@ -961,22 +945,6 @@
         }
       }
     },
-    "Bestätige, um die geschützten Daten zu sehen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm to view the protected details"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirma para ver los datos protegidos"
-          }
-        }
-      }
-    },
     "Bewahre den Bogen getrennt von deinen Geräten auf, am besten ausgedruckt. Wer ihn findet, braucht zusätzlich dein Passwort." : {
       "localizations" : {
         "en" : {
@@ -989,6 +957,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda la hoja separada de tus dispositivos, mejor impresa. Quien la encuentre necesita además tu contraseña."
+          }
+        }
+      }
+    },
+    "Bewahre ihn getrennt von deinen Geräten auf, am besten ausgedruckt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it apart from your devices, printed if you can."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdala separada de tus dispositivos, mejor impresa."
           }
         }
       }
@@ -1053,6 +1037,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar la hoja"
+          }
+        }
+      }
+    },
+    "Bogen gesichert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sheet kept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoja guardada"
           }
         }
       }
@@ -1165,6 +1165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CardSafe también funciona en tus otros dispositivos"
+          }
+        }
+      }
+    },
+    "CardSafe war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe was locked in the meantime. That is why the vault key is hidden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe estuvo bloqueado entretanto. Por eso la llave de la caja fuerte está oculta."
           }
         }
       }
@@ -1649,6 +1665,22 @@
         }
       }
     },
+    "Das stimmt. Dein Bogen ist gesichert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is right. Your sheet is kept safe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcto. Tu hoja está guardada."
+          }
+        }
+      }
+    },
     "Das war es nicht. Probier es noch einmal." : {
       "localizations" : {
         "en" : {
@@ -1949,22 +1981,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La misma cuenta de Apple"
-          }
-        }
-      }
-    },
-    "Die 24 Wörter eintippen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type in the 24 words"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribir las 24 palabras"
           }
         }
       }
@@ -2461,6 +2477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Olvidaste tu contraseña? Puedes restablecerla, pero se eliminarán todas tus tarjetas guardadas."
+          }
+        }
+      }
+    },
+    "Du hast gezeigt, dass du deinen Wiederherstellungsbogen hast." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have shown that you have your recovery sheet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has demostrado que tienes tu hoja de recuperación."
           }
         }
       }
@@ -5185,6 +5217,22 @@
         }
       }
     },
+    "Ohne den Bogen und ohne ein anderes Gerät lassen sich deine Einträge nicht wiederherstellen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the sheet and without another device, your entries cannot be recovered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin la hoja y sin otro dispositivo, tus entradas no se pueden recuperar."
+          }
+        }
+      }
+    },
     "Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast." : {
       "localizations" : {
         "en" : {
@@ -5969,6 +6017,22 @@
         }
       }
     },
+    "Tippe jedes Wort in das Feld mit seiner Nummer. Das Leerzeichen springt ins nächste Feld, und du kannst auch alle 24 Wörter auf einmal einfügen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type each word into the field with its number. The space bar jumps to the next field, and you can also paste all 24 words at once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe cada palabra en el campo con su número. La barra espaciadora salta al campo siguiente, y también puedes pegar las 24 palabras de una vez."
+          }
+        }
+      }
+    },
     "Titel" : {
       "localizations" : {
         "en" : {
@@ -6045,6 +6109,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escanear la llave de la caja fuerte"
+          }
+        }
+      }
+    },
+    "Tresorschlüssel wieder anzeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show vault key again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar de nuevo la llave de la caja fuerte"
           }
         }
       }
@@ -6493,6 +6573,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Palabra %lld"
+          }
+        }
+      }
+    },
+    "Wort %lld, kein Wort der Liste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word %lld, not a word of the list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabra %lld, no es una palabra de la lista"
           }
         }
       }

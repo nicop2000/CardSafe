@@ -7,7 +7,7 @@ struct SettingsView: View {
     @StateObject private var navigationModel: NavigationModel = NavigationModel()
     @State private var showDeleteConfirmation = false
     @State private var devices: [DeviceRecord] = []
-    @State private var recoverySecret: VaultSecret?
+    @State private var showsRecoverySheet = false
 
     var body: some View {
         NavigationStack(path: $navigationModel.path) {
@@ -29,12 +29,12 @@ struct SettingsView: View {
                     SecuredNavigationLink(path: $navigationModel.path, label: "Passwort ändern", destination: .setNewPassword)
                     Button("Wiederherstellungsbogen") {
                         Task {
-                            recoverySecret = await vault.secretAfterConfirmation()
+                            showsRecoverySheet = await vault.secretAfterConfirmation() != nil
                         }
                     }
                     .accessibilityIdentifier("settings.recoverySheet")
-                    .sheet(item: $recoverySecret) { secret in
-                        RecoverySheetView(secret: secret)
+                    .sheet(isPresented: $showsRecoverySheet) {
+                        RecoverySheetView()
                     }
                 } header: {
                     Label("Sicherheit", systemImage: "lock.fill")

@@ -239,31 +239,155 @@ final class SecretTests {
 
     @Test("A beginning that can only become one word counts as that word, and the count follows")
     func typedBeginningsStandForTheirWords() throws {
-        var entry = PhraseEntry(text: "aban Zoo  add\nxyz ab")
+        var entry = PhraseEntry()
+        entry.edit(0, to: "aban Zoo  add\nxyz ab")
+        #expect(Array(entry.words.prefix(6)) == ["abandon", "zoo", "add", "xyz", "ab", ""])
         #expect(entry.phrase == "abandon zoo add xyz ab")
         #expect(entry.enteredCount == 3)
 
         let secret = VaultSecret()
-        entry.text = secret.words.map { String($0.prefix(4)) }.joined(separator: " ")
-        #expect(entry.enteredCount == 24)
+        entry = PhraseEntry()
+        for (index, word) in secret.words.enumerated() {
+            entry.moveFocus(to: index)
+            entry.edit(index, to: String(word.prefix(4)))
+        }
+        #expect(entry.enteredCount == 24, "The field the user is still in counts as well")
+        #expect(entry.isComplete)
         #expect(VaultSecret(phrase: entry.phrase) == secret)
     }
 
-    @Test("The word being typed is offered in full and takes its place when chosen")
+    @Test("The word being typed is offered in full, and choosing it moves on to the next field")
     func typedWordIsCompleted() {
-        var entry = PhraseEntry(text: "zoo ab")
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 1)
+        entry.edit(1, to: "ab")
         #expect(entry.suggestions == ["abandon", "ability", "able"])
-        entry.text = "zoo abo"
+        entry.edit(1, to: "abo")
         #expect(entry.suggestions == ["about", "above"])
 
         entry.complete(with: "about")
-        #expect(entry.text == "zoo about ")
+        #expect(entry.words[1] == "about")
+        #expect(entry.focus == 2)
         #expect(entry.suggestions.isEmpty)
 
-        entry.text = "zoo"
+        entry.edit(2, to: "zoo")
         #expect(entry.suggestions.isEmpty)
-        entry.text = "zo"
+        entry.edit(2, to: "zo")
         #expect(entry.suggestions == ["zone", "zoo"])
+    }
+
+    @Test("Every beginning is written out as the one word it can become, and only then")
+    func everyWordIsFoundByItsBeginning() {
+        for word in Mnemonic.wordList {
+            var entry = PhraseEntry()
+            entry.edit(0, to: String(word.prefix(4)) + " ")
+            #expect(entry.words[0] == word || Mnemonic.isWord(String(word.prefix(4))), "\(word)")
+            entry.edit(1, to: word + " ")
+            #expect(entry.words[1] == word)
+        }
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: "a")
+        #expect(entry.suggestions == ["abandon", "ability", "able"])
+        entry.edit(0, to: "zz")
+        #expect(entry.suggestions.isEmpty)
+    }
+
+    @Test("A space or the return key ends a word, writes it out and moves to the next field")
+    func endingAWordMovesOn() {
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: "abst")
+        #expect(entry.words[0] == "abst", "Nothing is written out under the fingers")
+        #expect(entry.focus == 0)
+        entry.edit(0, to: "abst ")
+        #expect(entry.words[0] == "abstract")
+        #expect(entry.focus == 1)
+
+        entry.edit(1, to: "zoo")
+        entry.advance()
+        #expect(entry.focus == 2)
+        entry.edit(2, to: " ")
+        #expect(entry.focus == 2, "A space in an empty field goes nowhere")
+        #expect(entry.words[2].isEmpty)
+    }
+
+    @Test("Behind the last field the keyboard closes")
+    func lastField() {
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 23)
+        entry.edit(23, to: "zoo")
+        entry.advance()
+        #expect(entry.focus == nil)
+        entry.advance()
+        #expect(entry.focus == nil)
+    }
+
+    @Test("The delete key in an empty field goes back to the one before and leaves its word")
+    func deletingInAnEmptyFieldGoesBack() {
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: "zoo ")
+        entry.stepBack()
+        #expect(entry.focus == 0)
+        #expect(entry.words[0] == "zoo")
+        entry.stepBack()
+        #expect(entry.focus == 0, "There is nothing before the first field")
+    }
+
+    @Test("Several words in one field are dealt out over the following ones, and all 24 may come at once")
+    func severalWordsAreDistributed() throws {
+        let secret = VaultSecret()
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: secret.phrase)
+        #expect(entry.words == secret.words)
+        #expect(entry.focus == nil)
+        #expect(entry.isComplete)
+
+        entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: secret.numberedRows.joined().joined(separator: "\n"))
+        #expect(entry.words == secret.words, "The numbers the sheet puts in front are no words")
+
+        entry = PhraseEntry()
+        entry.edit(21, to: "zoo zone able about above")
+        #expect(Array(entry.words.suffix(3)) == ["zoo", "zone", "able"], "What does not fit is dropped")
+        #expect(entry.focus == nil)
+
+        entry = PhraseEntry()
+        entry.edit(4, to: "zoo ab")
+        #expect(entry.words[4] == "zoo")
+        #expect(entry.words[5] == "ab")
+        #expect(entry.focus == 5, "The last of them is still being typed")
+        entry.edit(5, to: "ab zone ")
+        #expect(entry.words[5] == "ab")
+        #expect(entry.words[6] == "zone")
+        #expect(entry.focus == 7)
+    }
+
+    @Test("A field is marked once it is left with something that is no word of the list")
+    func fieldsThatHoldNoWordAreMarked() {
+        var entry = PhraseEntry()
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: "xyz")
+        #expect(!entry.isMarked(0), "Not while it is being typed")
+        entry.moveFocus(to: 1)
+        #expect(entry.isMarked(0))
+        entry.edit(1, to: "ab")
+        entry.moveFocus(to: 2)
+        #expect(entry.isMarked(1), "A beginning that could become several words is none of them")
+        entry.edit(2, to: "abst")
+        entry.moveFocus(to: nil)
+        #expect(entry.words[2] == "abstract")
+        #expect(!entry.isMarked(2))
+        #expect(!entry.isMarked(3), "An empty field is not wrong, only missing")
+
+        entry.moveFocus(to: 0)
+        entry.edit(0, to: "zoo")
+        entry.moveFocus(to: nil)
+        #expect(!entry.isMarked(0))
+        #expect(entry.enteredCount == 2)
     }
 
     // MARK: - Keeping the recovery sheet

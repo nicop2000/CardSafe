@@ -82,16 +82,7 @@ private struct WatchShareToggle: View {
     var body: some View {
         Section {
             Toggle("Auf der Watch zeigen", isOn: Binding(get: { watch.sharedIDs.contains(entryID) }, set: { shows in
-                guard shows else {
-                    vault.showOnWatch(false, entryID: entryID)
-                    return
-                }
-                // From here on the entry can be read without the app's password, so it asks like revealing a secret does.
-                Task {
-                    let reason = String(localized: "Bestätige, um den Eintrag auf der Watch zu zeigen")
-                    guard await DeviceAuthentication.confirm(reason: reason, orPasswordOf: vault) else { return }
-                    vault.showOnWatch(true, entryID: entryID)
-                }
+                vault.showOnWatch(shows, entryID: entryID)
             }))
             .accessibilityIdentifier("entry.watch")
         } header: {

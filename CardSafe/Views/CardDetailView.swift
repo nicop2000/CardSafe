@@ -4,6 +4,14 @@ struct CardDetailView: View {
     let card: Card
     let onEdit: () -> Void
     let onDelete: () -> Void
+    @State private var revealed: SecretField?
+
+    /// The values that are masked until asked for. One of them is readable at a time.
+    private enum SecretField {
+        case number
+        case cvv
+        case pin
+    }
 
     var body: some View {
         List {
@@ -19,17 +27,17 @@ struct CardDetailView: View {
                         label: "Kartennummer",
                         value: card.paymentInfo.cardNumber,
                         hidden: card.paymentInfo.maskedCardNumber,
-                        needsAuthentication: false
+                        isRevealed: isRevealed(.number)
                     )
                     .accessibilityIdentifier("detail.number")
                 }
                 ValueRow(label: "Gültig bis", value: card.paymentInfo.expirationDate.shortDisplay)
                 if !card.paymentInfo.cvv.isEmpty {
-                    SecretRow(label: "CVV", value: card.paymentInfo.cvv, hidden: "•••", needsAuthentication: true)
+                    SecretRow(label: "CVV", value: card.paymentInfo.cvv, hidden: "•••", isRevealed: isRevealed(.cvv))
                         .accessibilityIdentifier("detail.cvv")
                 }
                 if !card.additionals.pin.isEmpty {
-                    SecretRow(label: "PIN", value: card.additionals.pin, hidden: "••••", needsAuthentication: true)
+                    SecretRow(label: "PIN", value: card.additionals.pin, hidden: "••••", isRevealed: isRevealed(.pin))
                         .accessibilityIdentifier("detail.pin")
                 }
             }
@@ -70,6 +78,10 @@ struct CardDetailView: View {
                     .accessibilityIdentifier("card.edit")
             }
         }
+    }
+
+    private func isRevealed(_ field: SecretField) -> Binding<Bool> {
+        Binding(get: { revealed == field }, set: { revealed = $0 ? field : nil })
     }
 
     private var hasConditions: Bool {

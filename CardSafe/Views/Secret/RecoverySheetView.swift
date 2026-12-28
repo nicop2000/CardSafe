@@ -4,12 +4,20 @@ import UniformTypeIdentifiers
 
 /// The recovery sheet: the secret in a form that outlasts every device, to print or to keep as a PDF.
 /// Until the user has named some of its words, it leads on to the check that asks for them.
+/// The secret is read from the open vault and given up when the vault locks. The page and the check stay,
+/// so the user can leave the app to look at the sheet and come back to the words already typed.
+/// Showing the secret again then takes the same confirmation as showing it the first time.
+/// A check that was passed ends on a page that says so, and that page is the way out.
 struct RecoverySheetView: View {
-    let secret: VaultSecret
+    /// Called when the user goes on from the page that confirms the check.
+    var onFinished: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var vault: Vault
+    @State private var secret: VaultSecret?
+    @State private var wasOpened = false
     @State private var date = Date.now
     @State private var check: RecoveryCheck?
+    @State private var isConfirmed = false
 
     var body: some View {
         NavigationStack {
@@ -24,31 +32,11 @@ struct RecoverySheetView: View {
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 12) {
-                    SecretWordsView(secret: secret)
-                    Text("Erstellt am \(date.formatted(date: .long, time: .omitted))")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                if let secret {
+                    shown(secret)
+                } else if wasOpened {
+                    hidden
                 }
-                .panel()
-                Label(RecoverySheet.keeping, systemImage: "archivebox")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
-                ShareLink(
-                    item: RecoverySheet(pdf: RecoverySheet.pdf(secret: secret, date: date)),
-                    preview: SharePreview("Wiederherstellungsbogen")
-                ) {
-                    Label("Drucken oder als PDF sichern", systemImage: "printer")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.onAccentInk)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .tint(.accentInk)
-                .accessibilityIdentifier("recovery.share")
                 if vault.recoverySheetIsKept {
                     Label("Du hast bestätigt, dass du diesen Bogen hast.", systemImage: "checkmark.seal.fill")
                         .font(.footnote)
@@ -69,7 +57,13 @@ struct RecoverySheetView: View {
             }
             .navigationDestination(item: $check) { check in
                 RecoveryCheckView(check: check) {
+                    isConfirmed = true
+                }
+            }
+            .navigationDestination(isPresented: $isConfirmed) {
+                RecoverySheetConfirmation {
                     dismiss()
+                    onFinished()
                 }
             }
             .toolbar {
@@ -81,6 +75,87 @@ struct RecoverySheetView: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isConfirmed)
+        .sensoryFeedback(.success, trigger: isConfirmed) { _, new in new }
+        .onAppear {
+            guard !wasOpened else { return }
+            wasOpened = true
+            secret = vault.secretToShow
+        }
+        .onChange(of: vault.state) {
+            if vault.state != .unlocked {
+                secret = nil
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func shown(_ secret: VaultSecret) -> some View {
+        VStack(spacing: 12) {
+            SecretWordsView(secret: secret)
+            Text("Erstellt am \(date.formatted(date: .long, time: .omitted))")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .panel()
+        Label(RecoverySheet.keeping, systemImage: "archivebox")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+        ShareLink(
+            item: RecoverySheet(pdf: RecoverySheet.pdf(secret: secret, date: date)),
+            preview: SharePreview("Wiederherstellungsbogen")
+        ) {
+            Label("Drucken oder als PDF sichern", systemImage: "printer")
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.onAccentInk)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+        .tint(.accentInk)
+        .accessibilityIdentifier("recovery.share")
+    }
+
+    private var hidden: some View {
+        VStack(spacing: 12) {
+            Label("CardSafe war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet.", systemImage: "eye.slash")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Tresorschlüssel wieder anzeigen", systemImage: "qrcode") {
+                Task {
+                    secret = await vault.secretAfterConfirmation()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .tint(.accentInk)
+            .accessibilityIdentifier("recovery.showAgain")
+        }
+        .panel()
+    }
+}
+
+/// Says that the check was passed, and once more what the sheet is for, before the user is back in the app.
+private struct RecoverySheetConfirmation: View {
+    let onContinue: () -> Void
+
+    var body: some View {
+        GuardianPage {
+            GuardianSpeech(mood: .happy, size: 130, line: "Das stimmt. Dein Bogen ist gesichert.")
+            PageTitle(title: "Bogen gesichert", message: "Du hast gezeigt, dass du deinen Wiederherstellungsbogen hast.")
+            VStack(alignment: .leading, spacing: 14) {
+                ExplainedPoint(systemImage: "iphone.gen3", text: "Auf einem neuen Gerät öffnest du CardSafe mit diesem Bogen und deinem Passwort.")
+                ExplainedPoint(systemImage: "archivebox", text: "Bewahre ihn getrennt von deinen Geräten auf, am besten ausgedruckt.")
+                ExplainedPoint(systemImage: "exclamationmark.triangle", text: "Ohne den Bogen und ohne ein anderes Gerät lassen sich deine Einträge nicht wiederherstellen.")
+            }
+            .panel()
+            .accessibilityIdentifier("recovery.confirmed")
+            MainActionButton(title: "Weiter", action: onContinue)
+                .accessibilityIdentifier("recovery.continue")
+        }
+        .navigationBarBackButtonHidden()
     }
 }
 

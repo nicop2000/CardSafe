@@ -4,11 +4,12 @@ struct NoteDetailView: View {
     let note: SecureNote
     let onEdit: () -> Void
     let onDelete: () -> Void
+    @State private var isRevealed = false
 
     var body: some View {
         List {
             Section {
-                SecretRow(label: "Inhalt", value: note.content, hidden: "••••••••••••", needsAuthentication: true)
+                SecretRow(label: "Inhalt", value: note.content, hidden: "••••••••••••", isRevealed: $isRevealed)
                     .accessibilityIdentifier("note.secret")
             } header: {
                 Label(note.category.display, systemImage: note.category.symbol)
