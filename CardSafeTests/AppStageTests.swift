@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 @testable import CardSafe
 
 @Suite("Screens around the vault")
@@ -114,5 +115,28 @@ struct NewPasswordTests {
         #expect(NewPassword(password: "Tisch-4821", confirmation: "Tisch-4822").problem == .mismatch)
         #expect(NewPassword(password: "Tis-1", confirmation: "Tis-1").problem == .tooShort)
         #expect(NewPassword(password: "Tisch-4821", confirmation: "Tisch-4821").problem == nil)
+    }
+}
+
+@Suite("Cover for the app switcher")
+@MainActor
+struct PrivacyCurtainTests {
+    private func covers(in scene: UIWindowScene) -> [UIWindow] {
+        scene.windows.filter { $0.windowLevel == PrivacyCurtain.windowLevel && !$0.isHidden }
+    }
+
+    /// The app the tests run in has its curtain up, so the scenes are told what the system tells them.
+    @Test("Every scene that stops being in front is covered by one window, until it is in front again")
+    func coversEachScene() throws {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        #expect(!scenes.isEmpty)
+        for scene in scenes {
+            let before = covers(in: scene).count
+            NotificationCenter.default.post(name: UIScene.willDeactivateNotification, object: scene)
+            NotificationCenter.default.post(name: UIScene.willDeactivateNotification, object: scene)
+            #expect(covers(in: scene).count == before + 1)
+            NotificationCenter.default.post(name: UIScene.didActivateNotification, object: scene)
+            #expect(covers(in: scene).count == before)
+        }
     }
 }
