@@ -4,7 +4,7 @@ Vier Bilder mit den Namen aus dem Code. Die Begründungen und Quellen stehen im 
 
 Der Code dazu liegt in `CardSafe/IO/VaultCrypto.swift`, `CardSafe/IO/VaultSecret.swift`,
 `CardSafe/IO/DeviceKey.swift`, `CardSafe/IO/KeychainAccessor.swift`, `CardSafe/IO/BiometricKeyStore.swift` und
-`CardSafe/Vault.swift`.
+`CardSafe/Vault.swift`. Der Code für die Apple Watch liegt in `Shared/`, `CardSafe/Watch/` und `CardSafeWatch/`.
 
 ## Das Wichtigste in fünf Sätzen
 
@@ -88,6 +88,29 @@ Der Ausschluss wirkt nur nach vorn. Was das ausgeschlossene Gerät vorher lesen 
 Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr. Die App erinnert daran, den neuen zu sichern.
 
 Ein gewöhnlicher Passwortwechsel und „Es ist meins, aber ausgedient“ ersetzen den Tresorschlüssel nicht.
+
+## Die Apple Watch
+
+Zur Apple Watch gibt es noch kein Bild. Sie ist von sich aus ausgeschaltet. Solange sie aus ist, gilt alles oben ohne
+Ausnahme.
+
+Eingeschaltet kommt ein Weg dazu, der am Passwort vorbeiführt:
+
+1. Die Watch erzeugt ein Schlüsselpaar (`WatchKey`). Der private Teil bleibt im Schlüsselbund der Watch, in einer
+   Klasse, die es nur auf einer Watch mit Code gibt. Den öffentlichen Teil holt das iPhone ab, nachdem du das
+   App-Passwort eingegeben hast.
+2. Für jeden Eintrag, bei dem du „Auf der Watch zeigen“ einschaltest, legt das iPhone eine Kopie an (`WatchCopy`),
+   verschlüsselt an den öffentlichen Schlüssel der Watch. Dazu kommt eine ebenso verschlüsselte Liste der freigegebenen
+   Einträge. In den anderen Bildern wäre das Türkis. Die PIN einer Karte ist in keiner Kopie.
+3. Die Kopien liegen im Schlüsselbund des iPhones, nur auf diesem Gerät und nie in iCloud. Das iPhone gibt sie heraus,
+   sobald es nach einem Neustart einmal entsperrt wurde, auch wenn CardSafe gesperrt ist.
+4. Die Watch fragt das iPhone bei jedem Öffnen neu, öffnet die Kopie mit ihrem privaten Schlüssel und speichert nichts.
+   Ohne iPhone in Reichweite zeigt sie nichts.
+
+Der Datenschlüssel, der Tresorschlüssel und das Passwort verlassen das iPhone dabei nie. Freigegebene Einträge schützt
+aber nicht mehr das Passwort, sondern der Code der Watch und ihre Handgelenkerkennung: Wer die entsperrte Watch trägt
+und das iPhone in der Nähe hat, liest sie. Ausschalten löscht den öffentlichen Schlüssel der Watch und alle Kopien auf
+dem iPhone.
 
 ## Die Bilder ändern
 

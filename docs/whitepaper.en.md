@@ -13,13 +13,14 @@ These limits matter most when you decide whether to trust the app:
 - Whoever has the encrypted items and the vault key can guess passwords without a limit on attempts. Everything then depends on the strength of your app password. Every device that has opened your CardSafe since you last excluded an unknown device has the vault key, and so does anyone who finds your current recovery sheet.
 - After an exclusion, the new vault key goes to every device that you confirmed as yours on the excluding device. The app can tell a device only by its name. If you confirm a foreign device, it gets the vault key too.
 - If you lose every device and have no recovery sheet, your entries are lost, even if you know the password.
+- If you turn on Apple Watch, anyone who wears your unlocked watch and has your iPhone in reach can read the entries you shared with it, without the app password. The watch is off by default.
 - Nobody outside the project has audited the app.
 
 The section [Limits and open risks](#limits-and-open-risks) has the full list.
 
 ## What CardSafe is and is not
 
-CardSafe stores data you want to look up, such as card numbers, CVVs, PINs, identity numbers and recovery keys. It does not make payments or fill in forms. The app's code contains no network requests of its own. Data leaves the device only through Apple's services, that is iCloud Keychain, the iCloud key-value store for the sync setting, and device backups.
+CardSafe stores data you want to look up, such as card numbers, CVVs, PINs, identity numbers and recovery keys. It does not make payments or fill in forms. The app's code contains no network requests of its own. Data leaves the device only through Apple's services, that is iCloud Keychain, the iCloud key-value store for the sync setting, and device backups. If you turn on [Apple Watch](#apple-watch), the entries you share with it also go to the paired watch.
 
 There is no recovery path for a forgotten password. **Forgot password?** deletes the vault. If sync is on, it deletes the vault on all devices. The recovery sheet does not replace the password. It only replaces a device that still has the vault key.
 
@@ -210,6 +211,38 @@ If the replacement is interrupted, either nothing has changed or the next unlock
 
 A device that was offline may still save entries with the old key. For 30 days, your devices accept these entries and seal them again with the new key. The start date is authenticated and cannot be moved. Entries that arrive later are skipped. The holder of the old key can use the same period.
 
+## Apple Watch
+
+CardSafe has an app for Apple Watch. It is off by default and then only shows how to turn it on. This part is new and has so far run only in tests, not on a real watch.
+
+### What turning it on changes
+
+You turn the watch on in the settings of the iPhone app. The app first explains what that means and asks for the app password. After that you can share single cards and notes with the watch. Each time you share one, the app asks for Face ID, Touch ID or the device passcode. What you do not share never reaches the watch.
+
+From then on, shared entries are protected differently from all others: the watch reads them without the app password and without the vault key. That is why the feature is off by default.
+
+### The watch's key
+
+When you turn the watch on, it creates an X-Wing key pair [27][28]. The private half is stored in the watch's keychain with the accessibility class `whenPasscodeSetThisDeviceOnly`. According to Apple, items can be stored in this class only on a device with a passcode. The system hands them out only while the device is unlocked, they never move to another device, and they are deleted when the passcode is removed [29]. If the watch has no passcode, no key is created and the feature stays off. The iPhone fetches the public half through WatchConnectivity, the connection between an iPhone and its paired watch [30]. The app on the watch has to be open for that.
+
+### Copies on the iPhone
+
+For every shared entry the iPhone makes a copy and seals it with HPKE [25] to the watch's public key. It also keeps a sealed list with the id, kind and title of the shared entries and the last four digits of the cards. The purpose, the entry's id and the fingerprint of the watch's key are bound into the encryption. A copy therefore opens only as the entry it was made for. The iPhone cannot open the copies again. A card's copy holds its title, holder, number, expiry date and CVV, a note's copy its title and content. A card's PIN is never included.
+
+The copies, the list and the watch's public key are stored in the iPhone's keychain. They are not synced and have the accessibility class `afterFirstUnlockThisDeviceOnly`. The system hands them out once the iPhone has been unlocked after a restart, and they do not move to another device [31]. That is weaker than `whenUnlocked` for the other items. It is needed because the app hands out the copies from the background while the iPhone is locked.
+
+The iPhone renews a copy when you change the entry, and deletes it when you delete the entry or stop sharing it. It picks up changes from other devices as soon as the app is unlocked and reloads its lists.
+
+### Reading on the watch
+
+The watch stores no entries. When you open the app, it asks the iPhone for the list, and when you tap an entry, for that entry. The system wakes the app on the iPhone in the background for this [30]. The app answers without opening the vault: it passes on the sealed bytes. Before it does, it checks whether another device has excluded this iPhone. The watch opens the bytes with its private key, shows the entry and discards it as soon as the app is no longer in the foreground. That is also the case when you lower your arm. The CVV and a note's content appear only after a tap. If the iPhone is not in reach, the watch shows nothing.
+
+Every request names the fingerprint of the key the watch holds. If it does not match the key the copies were sealed to, the iPhone deletes all copies and turns the watch off. That happens when the app was reinstalled on the watch, or when the watch lost its passcode and with it its key. You then turn the watch on again.
+
+### Turning it off
+
+When you turn the watch off, the iPhone deletes the watch's public key, the list and all copies. It does not remember which entries were shared: after you turn the watch on again, nothing is shared. The watch deletes its key the next time it asks the iPhone and learns that nothing is there for it any more. The same happens when you reset the app, when another device excludes this iPhone, and when another device has replaced the data key.
+
 ## Limits and open risks
 
 **Apple Account and sync**
@@ -259,13 +292,22 @@ A device that was offline may still save entries with the old key. For 30 days, 
 27. A record with the public key of an excluded device counts as excluded on the excluding device. The holder of the old data key can read public keys. If they put the public key of one of your devices into a record of their own and you exclude that record, your device counts as excluded there too. It gets no envelope and cannot be confirmed. To bring it back, exclude it there as retired and enter the password on it. It then registers with a new key pair.
 28. The list of excluded devices is kept in the app's settings on the device, not in a keychain. It is lost when the app is deleted or reset. After that the device goes by the exclusion notes alone.
 
+**Apple Watch**
+
+29. Shared entries depend neither on the app password nor on the vault key. Whoever wears your unlocked watch and has your iPhone in reach can read them. The iPhone does not have to be unlocked for that, and the app does not have to be open.
+30. Whether the watch locks when you take it off depends on its wrist detection. If that is off, a watch that was unlocked once stays unlocked. CardSafe does not check this setting.
+31. The watch's private key is stored in its keychain without additional encryption by CardSafe. Whoever has it and the copies from the iPhone's keychain reads the shared entries. Whoever can read only the iPhone's keychain sees the ids and the number of the shared entries.
+32. The iPhone does not verify by itself whom it takes the public key from and whom it sends the copies to. It relies on WatchConnectivity reaching only the CardSafe app on the paired watch. There is no comparison of fingerprints.
+33. If another device has changed or deleted a shared entry, the watch shows the old version until the app on the iPhone has been unlocked and has reloaded its lists.
+34. The app on the watch and the connection between watch and iPhone have not run on a real device yet, see [How it was tested](#how-it-was-tested).
+
 **Verification**
 
-29. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
+35. No external audit has taken place. The handover protocol and the distribution of the vault key were designed for this app and have not been formally analysed.
 
 ## How it was tested
 
-The project has 170 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 46 user interface tests, which were not run for this paper.
+The project has 184 unit tests, which all passed for this paper on an iPhone simulator with Xcode 27.3. There are also 47 user interface tests. Of those, only the one for Apple Watch was run for this paper.
 
 Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
 
@@ -273,8 +315,11 @@ Of the unit tests, 36 deal with key replacement. Many of them model an attacker 
 
 Of the unit tests, 18 deal with replacing the vault key. In them, every device has its own vault key store and its own key pair. One test gives the excluded device the new password and checks that it opens neither a key record nor an envelope. The same test fails when the code is changed so that the vault key stays the same on exclusion. Further tests check that a confirmed device follows without the words, that a forged device record and a swapped public key get no envelope, and that a damaged, a foreign and an older envelope lead no device anywhere. One test puts the record of an excluded device back, deletes its exclusion note and checks that a second exclusion sends that device nothing. It fails when the excluding device forgets whom it excluded. Further tests check that such a record cannot be confirmed, that a device keeps an exclusion it saw on another device, and that an excluded device comes back with a new key pair. One test stops the exclusion after every single write, to the keychain and to the app's settings, and checks that the device then opens with the old or the new password. Another lets every keychain write succeed and then report a failure, and checks the same. Two tests let an envelope arrive or vanish while the password is being tried. One follows a device after you adopted the new CardSafe and checks that a planted vault with its envelope does not open with a password its author does not know. Three more tests cover when a device makes a new key pair, and one covers the window that hides the app in the app switcher.
 
+Of the unit tests, 14 deal with Apple Watch. In them the watch is the code that also runs on the watch, with a key store in memory. Both sides exchange their messages in the same encoding as two devices do. One test checks that only a shared entry gets a copy, that another key does not open it, and that the watch reads it while the vault is locked. The same test fails if the code is changed so that entries which are not shared get a copy too. Further tests check that the watch is off by default, that turning it on takes the app password, that the PIN is not in the copy, and that changing an entry, deleting it and no longer sharing it renew or remove the copy. They also check that turning the watch off, resetting the app and an exclusion delete all copies, that another or a lost watch key deletes them as well, and that the watch refuses a copy that was sealed as another entry, as the list, to another key or for another fingerprint. One user interface test checks that the switch is off and that turning it on leads through the explanation and the app password.
+
 The tests leave these gaps:
 
+- The app for the watch has run neither on a real watch nor in a simulator. It was only compiled for watchOS. That leaves untested the connection through WatchConnectivity, waking the iPhone app in the background, the watch's keychain including the check for a passcode, and the watch's user interface.
 - No automated test syncs two real devices through iCloud. The tests simulate several devices on one shared keychain, without the delays and conflicts of iCloud.
 - The simulator does not enforce the biometric protection of the key copy.
 - Scanning the QR code with the camera was not tested. The simulator has no camera, and the tests type the words.
@@ -283,7 +328,7 @@ The tests leave these gaps:
 
 ## References
 
-Sources 1 to 23 were opened and checked on 24 December 2026, source 24 on 27 December 2026, sources 25 to 28 on 28 December 2026.
+Sources 1 to 23 were opened and checked on 24 December 2026, source 24 on 27 December 2026, sources 25 to 28 on 28 December 2026. Sources 29 to 31 were read on 28 December 2026 in the documentation that ships with Xcode 27.3.
 
 1. NIST, SP 800-38D, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, 2007. <https://csrc.nist.gov/pubs/sp/800/38/d/final>
 2. NIST, SP 800-132, *Recommendation for Password-Based Key Derivation, Part 1: Storage Applications*, 2010. <https://csrc.nist.gov/pubs/sp/800/132/final>
@@ -313,3 +358,6 @@ Sources 1 to 23 were opened and checked on 24 December 2026, source 24 on 27 Dec
 26. NIST, *FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard*, 2024. <https://csrc.nist.gov/pubs/fips/203/final>
 27. IRTF, Internet-Draft draft-connolly-cfrg-xwing-kem, *X-Wing: general-purpose hybrid post-quantum KEM*, version 11, 2026. <https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/>
 28. Apple Developer Documentation, CryptoKit, *XWingMLKEM768X25519*. <https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519>
+29. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenpasscodesetthisdeviceonly>
+30. Apple Developer Documentation, WatchConnectivity, *WCSession sendMessage(_:replyHandler:errorHandler:)*. <https://developer.apple.com/documentation/watchconnectivity/wcsession/sendmessage(_:replyhandler:errorhandler:)>
+31. Apple Developer Documentation, Security, *kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly>

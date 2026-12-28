@@ -13,13 +13,14 @@ Wenn du entscheiden willst, ob du der App vertraust, sind diese Grenzen am wicht
 - Wer die verschlüsselten Daten und den Tresorschlüssel hat, kann beliebig viele Passwörter durchprobieren. Dann hängt alles davon ab, wie stark dein App-Passwort ist. Den Tresorschlüssel hat jedes Gerät, auf dem dein CardSafe seit dem letzten Ausschluss eines unbekannten Geräts geöffnet war, und jeder, der deinen aktuellen Wiederherstellungsbogen findet.
 - Den neuen Tresorschlüssel bekommen nach einem Ausschluss alle Geräte, die du auf dem ausschließenden Gerät als deine bestätigt hast. Die App erkennt ein Gerät dabei nur an seinem Namen. Bestätigst du ein fremdes, bekommt es ihn auch.
 - Verlierst du alle Geräte und hast keinen Wiederherstellungsbogen, sind deine Einträge verloren, auch wenn du das Passwort kennst.
+- Schaltest du die Apple Watch ein, kann jeder die dafür freigegebenen Einträge ohne App-Passwort lesen, der deine entsperrte Watch trägt und dein iPhone in Reichweite hat. Von sich aus ist die Watch ausgeschaltet.
 - Niemand außerhalb des Projekts hat die App geprüft.
 
 Die vollständige Liste steht unter [Grenzen und offene Risiken](#grenzen-und-offene-risiken).
 
 ## Was CardSafe ist und was nicht
 
-CardSafe bewahrt Daten auf, die du nachschlagen willst, zum Beispiel Kartennummern, Prüfziffern, PINs, Ausweisnummern und Wiederherstellungsschlüssel. Die App bezahlt nicht und füllt keine Formulare aus. Ihr Code stellt keine eigenen Netzwerkanfragen. Daten verlassen das Gerät nur über Dienste von Apple: über den iCloud-Schlüsselbund, über den iCloud-Speicher für die Einstellung zur Synchronisierung und über Backups des Geräts.
+CardSafe bewahrt Daten auf, die du nachschlagen willst, zum Beispiel Kartennummern, Prüfziffern, PINs, Ausweisnummern und Wiederherstellungsschlüssel. Die App bezahlt nicht und füllt keine Formulare aus. Ihr Code stellt keine eigenen Netzwerkanfragen. Daten verlassen das Gerät nur über Dienste von Apple: über den iCloud-Schlüsselbund, über den iCloud-Speicher für die Einstellung zur Synchronisierung und über Backups des Geräts. Schaltest du die [Apple Watch](#apple-watch) ein, gehen die dafür freigegebenen Einträge außerdem an die gekoppelte Watch.
 
 Ein vergessenes Passwort lässt sich nicht wiederherstellen. **Passwort vergessen?** löscht den Tresor. Bei eingeschalteter Synchronisierung löscht es ihn auf allen Geräten. Der Wiederherstellungsbogen ersetzt das Passwort nicht. Er ersetzt nur ein Gerät, das den Tresorschlüssel noch hat.
 
@@ -210,6 +211,38 @@ Bricht der Vorgang ab, hat sich entweder nichts geändert, oder das nächste Ent
 
 Ein Gerät, das offline war, speichert vielleicht noch Einträge mit dem alten Schlüssel. Deine Geräte nehmen sie 30 Tage lang an und versiegeln sie mit dem neuen Schlüssel. Der Beginn der Frist ist authentifiziert und lässt sich nicht verschieben. Was später eintrifft, übergeht die App. Auch der Besitzer des alten Schlüssels kann diese Frist nutzen.
 
+## Apple Watch
+
+CardSafe hat eine App für die Apple Watch. Von sich aus ist sie ausgeschaltet und zeigt dann nur, wie du sie einschaltest. Dieser Teil ist neu und lief bisher nur in Tests, auf keiner echten Watch.
+
+### Was sich mit dem Einschalten ändert
+
+Du schaltest die Watch in den Einstellungen der iPhone-App ein. Die App erklärt vorher, was das bedeutet, und verlangt das App-Passwort. Danach kannst du einzelne Karten und Notizen für die Watch freigeben. Jede Freigabe verlangt Face ID, Touch ID oder den Gerätecode. Was du nicht freigibst, erreicht die Watch nie.
+
+Für freigegebene Einträge gilt ab dann ein anderer Schutz als für alle übrigen: Die Watch liest sie ohne App-Passwort und ohne Tresorschlüssel. Deshalb ist die Funktion von sich aus aus.
+
+### Der Schlüssel der Watch
+
+Beim Einschalten erzeugt die Watch ein Schlüsselpaar nach X-Wing [27][28]. Der private Teil liegt im Schlüsselbund der Watch mit der Zugriffsklasse `whenPasscodeSetThisDeviceOnly`. In dieser Klasse lässt sich laut Apple nur auf einem Gerät mit Code etwas speichern. Das System gibt den Inhalt nur bei entsperrtem Gerät heraus, er zieht auf kein anderes Gerät um, und er wird gelöscht, wenn der Code entfernt wird [29]. Hat die Watch keinen Code, entsteht kein Schlüssel, und die Funktion bleibt aus. Den öffentlichen Teil holt das iPhone über WatchConnectivity ab, die Verbindung zwischen einem iPhone und seiner gekoppelten Watch [30]. Dafür muss die App auf der Watch geöffnet sein.
+
+### Kopien auf dem iPhone
+
+Für jeden freigegebenen Eintrag legt das iPhone eine Kopie an und versiegelt sie mit HPKE [25] an den öffentlichen Schlüssel der Watch. Dazu kommt eine versiegelte Liste mit Kennung, Art und Titel der freigegebenen Einträge und den letzten vier Ziffern der Karten. In die Verschlüsselung sind der Zweck, die Kennung des Eintrags und der Fingerabdruck des Watch-Schlüssels eingebunden. Eine Kopie öffnet sich deshalb nur als der Eintrag, für den sie gemacht wurde. Das iPhone kann die Kopien nicht wieder öffnen. Von einer Karte enthält die Kopie Titel, Inhaber, Nummer, Ablaufdatum und Prüfziffer, von einer Notiz Titel und Inhalt. Die PIN einer Karte ist nie dabei.
+
+Die Kopien, die Liste und der öffentliche Schlüssel der Watch liegen im Schlüsselbund des iPhones. Sie werden nicht synchronisiert und haben die Zugriffsklasse `afterFirstUnlockThisDeviceOnly`. Das System gibt sie heraus, sobald das iPhone nach einem Neustart einmal entsperrt wurde, und sie ziehen auf kein anderes Gerät um [31]. Das ist schwächer als `whenUnlocked` bei den übrigen Daten. Es ist nötig, weil die App die Kopien aus dem Hintergrund herausgibt, während das iPhone gesperrt ist.
+
+Das iPhone erneuert eine Kopie, wenn du den Eintrag änderst, und löscht sie, wenn du ihn löschst oder die Freigabe zurücknimmst. Änderungen von anderen Geräten übernimmt es, sobald die App entsperrt ist und ihre Listen neu lädt.
+
+### Lesen auf der Watch
+
+Die Watch speichert keine Einträge. Öffnest du die App, fragt sie das iPhone nach der Liste, und wenn du einen Eintrag antippst, nach diesem Eintrag. Das System weckt dafür die App auf dem iPhone im Hintergrund [30]. Die App antwortet, ohne den Tresor zu öffnen: Sie reicht die versiegelten Bytes weiter. Vorher sieht sie nach, ob ein anderes Gerät dieses iPhone ausgeschlossen hat. Die Watch öffnet die Bytes mit ihrem privaten Schlüssel, zeigt den Eintrag an und verwirft ihn, sobald die App nicht mehr im Vordergrund ist. Das ist sie auch dann nicht mehr, wenn du den Arm senkst. Die Prüfziffer und der Inhalt einer Notiz erscheinen erst nach Antippen. Ist das iPhone nicht in Reichweite, zeigt die Watch nichts.
+
+Jede Anfrage nennt den Fingerabdruck des Schlüssels, den die Watch hat. Passt er nicht zu dem Schlüssel, an den die Kopien versiegelt sind, löscht das iPhone alle Kopien und schaltet die Watch aus. Das passiert, wenn die App auf der Watch neu installiert wurde oder die Watch ihren Code und damit ihren Schlüssel verloren hat. Du schaltest die Watch dann neu ein.
+
+### Ausschalten
+
+Schaltest du die Watch aus, löscht das iPhone ihren öffentlichen Schlüssel, die Liste und alle Kopien. Welche Einträge freigegeben waren, merkt es sich nicht: Nach dem nächsten Einschalten ist nichts freigegeben. Die Watch löscht ihren Schlüssel, sobald sie das iPhone das nächste Mal fragt und erfährt, dass nichts mehr für sie da ist. Dasselbe geschieht, wenn du die App zurücksetzt, wenn ein anderes Gerät dieses iPhone ausschließt und wenn ein anderes Gerät den Datenschlüssel ersetzt hat.
+
 ## Grenzen und offene Risiken
 
 **Apple-Account und Synchronisierung**
@@ -259,13 +292,22 @@ Ein Gerät, das offline war, speichert vielleicht noch Einträge mit dem alten S
 27. Ein Datensatz mit dem öffentlichen Schlüssel eines ausgeschlossenen Geräts gilt auf dem ausschließenden Gerät als ausgeschlossen. Öffentliche Schlüssel kann der Besitzer des alten Datenschlüssels lesen. Setzt er den öffentlichen Schlüssel eines deiner Geräte in einen eigenen Datensatz und schließt du diesen aus, gilt dort auch dein Gerät als ausgeschlossen. Es bekommt keinen Umschlag und lässt sich nicht bestätigen. Um es zurückzuholen, schließt du es dort als ausgedient aus und gibst auf ihm das Passwort ein. Es trägt sich dann mit einem neuen Schlüsselpaar ein.
 28. Die Liste der ausgeschlossenen Geräte liegt in den Einstellungen der App auf dem Gerät, nicht in einem Schlüsselbund. Sie geht verloren, wenn die App gelöscht oder zurückgesetzt wird. Danach richtet sich das Gerät allein nach den Ausschlussvermerken.
 
+**Apple Watch**
+
+29. Freigegebene Einträge hängen weder am App-Passwort noch am Tresorschlüssel. Wer deine entsperrte Watch trägt und dein iPhone in Reichweite hat, kann sie lesen. Das iPhone muss dafür nicht entsperrt und die App nicht geöffnet sein.
+30. Ob sich die Watch sperrt, wenn du sie ablegst, hängt an ihrer Handgelenkerkennung. Ist die ausgeschaltet, bleibt eine einmal entsperrte Watch entsperrt. CardSafe prüft diese Einstellung nicht.
+31. Der private Schlüssel der Watch liegt in ihrem Schlüsselbund, ohne dass CardSafe ihn zusätzlich verschlüsselt. Wer ihn und die Kopien aus dem Schlüsselbund des iPhones hat, liest die freigegebenen Einträge. Wer nur den Schlüsselbund des iPhones lesen kann, sieht die Kennungen und die Zahl der freigegebenen Einträge.
+32. Das iPhone prüft nicht selbst, von wem es den öffentlichen Schlüssel annimmt und wem es die Kopien schickt. Es verlässt sich darauf, dass WatchConnectivity nur die CardSafe-App auf der gekoppelten Watch erreicht. Einen Vergleich von Fingerabdrücken gibt es nicht.
+33. Hat ein anderes Gerät einen freigegebenen Eintrag geändert oder gelöscht, zeigt die Watch die alte Fassung, bis die App auf dem iPhone entsperrt wurde und ihre Listen neu geladen hat.
+34. Die App auf der Watch und die Verbindung zwischen Watch und iPhone liefen noch auf keinem echten Gerät, siehe [Wie getestet wurde](#wie-getestet-wurde).
+
 **Prüfung**
 
-29. Eine externe Prüfung gab es nicht. Das Übergabeprotokoll und die Verteilung des Tresorschlüssels wurden für diese App entworfen und nicht formal analysiert.
+35. Eine externe Prüfung gab es nicht. Das Übergabeprotokoll und die Verteilung des Tresorschlüssels wurden für diese App entworfen und nicht formal analysiert.
 
 ## Wie getestet wurde
 
-Das Projekt hat 170 Unit-Tests. Für dieses Papier liefen sie auf einem iPhone-Simulator mit Xcode 27.3 und waren alle erfolgreich. Dazu kommen 46 Tests der Oberfläche, die für dieses Papier nicht ausgeführt wurden.
+Das Projekt hat 184 Unit-Tests. Für dieses Papier liefen sie auf einem iPhone-Simulator mit Xcode 27.3 und waren alle erfolgreich. Dazu kommen 47 Tests der Oberfläche. Von ihnen lief für dieses Papier nur der für die Apple Watch.
 
 31 der Unit-Tests befassen sich mit dem Tresorschlüssel. Sie prüfen unter anderem, dass ein zweites Gerät ohne ihn mit keinem Passwort etwas öffnet, dass Schlüsseldatensatz und richtiges Passwort ohne ihn keinen Datenschlüssel ergeben und dass die Wörter die von BIP-39 veröffentlichten Beispiele wiedergeben. Sie prüfen auch, dass ein Gerät den Tresorschlüssel eines früheren Tresors behält, wenn es einen zweiten bekommt, dass ein gefälschter Vermerk im synchronisierten Schlüsselbund die Pflicht zum Bogen eines neuen Tresors nicht aufhebt und dass Face ID nichts öffnet, solange der Tresorschlüssel auf dem Gerät fehlt.
 
@@ -273,8 +315,11 @@ Das Projekt hat 170 Unit-Tests. Für dieses Papier liefen sie auf einem iPhone-S
 
 18 der Unit-Tests befassen sich mit dem Ersetzen des Tresorschlüssels. Jedes Gerät hat darin seinen eigenen Tresorschlüssel-Speicher und sein eigenes Schlüsselpaar. Ein Test gibt dem ausgeschlossenen Gerät das neue Passwort und prüft, dass es weder einen Schlüsseldatensatz noch einen Umschlag öffnet. Derselbe Test schlägt fehl, wenn man den Code so ändert, dass der Tresorschlüssel beim Ausschluss gleich bleibt. Weitere Tests prüfen, dass ein bestätigtes Gerät ohne die Wörter folgt, dass ein gefälschter Gerätedatensatz und ein vertauschter öffentlicher Schlüssel keinen Umschlag bekommen und dass ein beschädigter, ein fremder und ein älterer Umschlag kein Gerät irgendwohin führen. Ein Test legt den Datensatz eines ausgeschlossenen Geräts zurück, löscht dessen Ausschlussvermerk und prüft, dass ein zweiter Ausschluss diesem Gerät nichts schickt. Er schlägt fehl, wenn das ausschließende Gerät vergisst, wen es ausgeschlossen hat. Weitere Tests prüfen, dass sich ein solcher Datensatz nicht bestätigen lässt, dass ein Gerät einen Ausschluss behält, den es auf einem anderen Gerät gesehen hat, und dass ein ausgeschlossenes Gerät mit einem neuen Schlüsselpaar zurückkommt. Ein Test bricht den Ausschluss nach jedem einzelnen Schreibvorgang ab, im Schlüsselbund und in den Einstellungen der App, und prüft, dass das Gerät danach mit dem alten oder dem neuen Passwort öffnet. Ein weiterer lässt jeden Schreibvorgang im Schlüsselbund gelingen und danach einen Fehler melden und prüft dasselbe. Zwei Tests lassen einen Umschlag eintreffen oder verschwinden, während das Passwort geprüft wird. Einer begleitet ein Gerät, nachdem du das neue CardSafe übernommen hast, und prüft, dass ein untergeschobener Tresor samt Umschlag sich nicht mit einem Passwort öffnet, das sein Urheber nicht kennt. Drei weitere Tests prüfen, wann ein Gerät ein neues Schlüsselpaar erzeugt, und einer prüft das Fenster, das die App im App-Umschalter verdeckt.
 
+14 der Unit-Tests befassen sich mit der Apple Watch. Die Watch ist darin der Code, der auch auf der Uhr läuft, mit einem Schlüsselspeicher im Arbeitsspeicher. Beide Seiten tauschen ihre Nachrichten in derselben Kodierung aus wie zwei Geräte. Ein Test prüft, dass nur ein freigegebener Eintrag eine Kopie bekommt, dass ein anderer Schlüssel sie nicht öffnet und dass die Watch sie liest, während der Tresor gesperrt ist. Derselbe Test schlägt fehl, wenn man den Code so ändert, dass auch nicht freigegebene Einträge eine Kopie bekommen. Weitere Tests prüfen, dass die Watch von sich aus aus ist, dass das Einschalten das App-Passwort verlangt, dass die PIN nicht in der Kopie steht und dass Ändern, Löschen und Zurücknehmen der Freigabe die Kopie erneuern oder entfernen. Sie prüfen auch, dass Ausschalten, Zurücksetzen und ein Ausschluss alle Kopien löschen, dass ein anderer oder verlorener Schlüssel der Watch sie ebenfalls löscht und dass die Watch eine Kopie ablehnt, die als anderer Eintrag, als Liste, an einen anderen Schlüssel oder für einen anderen Fingerabdruck versiegelt wurde. Ein Test der Oberfläche prüft, dass der Schalter aus ist und das Einschalten über die Erklärung und das App-Passwort führt.
+
 Diese Lücken bleiben:
 
+- Die App für die Watch lief auf keiner echten Watch und in keinem Simulator. Sie wurde nur für watchOS übersetzt. Ungetestet sind damit die Verbindung über WatchConnectivity, das Wecken der iPhone-App im Hintergrund, der Schlüsselbund der Watch samt der Prüfung auf einen Code und die Oberfläche der Watch.
 - Kein automatischer Test gleicht zwei echte Geräte über iCloud ab. Die Tests bilden mehrere Geräte auf einem gemeinsamen Schlüsselbund nach, ohne die Verzögerungen und Konflikte von iCloud.
 - Der Simulator setzt den biometrischen Schutz der Schlüsselkopie nicht durch.
 - Das Scannen des QR-Codes mit der Kamera wurde nicht getestet. Der Simulator hat keine Kamera, die Tests tippen die Wörter ein.
@@ -283,7 +328,7 @@ Diese Lücken bleiben:
 
 ## Quellen
 
-Die Quellen 1 bis 23 wurden am 24. Dezember 2026 geöffnet und geprüft, Quelle 24 am 27. Dezember 2026, die Quellen 25 bis 28 am 28. Dezember 2026.
+Die Quellen 1 bis 23 wurden am 24. Dezember 2026 geöffnet und geprüft, Quelle 24 am 27. Dezember 2026, die Quellen 25 bis 28 am 28. Dezember 2026. Die Quellen 29 bis 31 wurden am 28. Dezember 2026 in der Dokumentation gelesen, die Xcode 27.3 mitbringt.
 
 1. NIST, SP 800-38D, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, 2007. <https://csrc.nist.gov/pubs/sp/800/38/d/final>
 2. NIST, SP 800-132, *Recommendation for Password-Based Key Derivation, Part 1: Storage Applications*, 2010. <https://csrc.nist.gov/pubs/sp/800/132/final>
@@ -313,3 +358,6 @@ Die Quellen 1 bis 23 wurden am 24. Dezember 2026 geöffnet und geprüft, Quelle 
 26. NIST, *FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard*, 2024. <https://csrc.nist.gov/pubs/fips/203/final>
 27. IRTF, Internet-Draft draft-connolly-cfrg-xwing-kem, *X-Wing: general-purpose hybrid post-quantum KEM*, Fassung 11, 2026. <https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/>
 28. Apple Developer Documentation, CryptoKit, *XWingMLKEM768X25519*. <https://developer.apple.com/documentation/cryptokit/xwingmlkem768x25519>
+29. Apple Developer Documentation, Security, *kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessiblewhenpasscodesetthisdeviceonly>
+30. Apple Developer Documentation, WatchConnectivity, *WCSession sendMessage(_:replyHandler:errorHandler:)*. <https://developer.apple.com/documentation/watchconnectivity/wcsession/sendmessage(_:replyhandler:errorhandler:)>
+31. Apple Developer Documentation, Security, *kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly*. <https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly>
