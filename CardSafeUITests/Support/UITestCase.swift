@@ -1,0 +1,220 @@
+import XCTest
+
+class UITestCase: XCTestCase {
+    let password = "Tisch-4821"
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        SimulatorBiometrics.unenroll()
+    }
+
+    override func tearDownWithError() throws {
+        SimulatorBiometrics.unenroll()
+    }
+
+    // MARK: - Helpers
+
+    @MainActor
+    func secretWords(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "secret.words").firstMatch
+    }
+
+    /// The 24 words as the app shows them, read off the screen like a person would.
+    @MainActor
+    func shownWords(in app: XCUIApplication) -> [String] {
+        let shown = secretWords(in: app)
+        XCTAssertTrue(shown.waitForExistence(timeout: 5))
+        return shown.label.split(separator: " ").map(String.init).filter { $0.allSatisfy(\.isLetter) }
+    }
+
+    @MainActor
+    func scroll(to element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<4 where !(element.exists && element.isHittable) {
+            app.swipeUp()
+        }
+    }
+
+    @MainActor
+    func text(containing part: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
+    @MainActor
+    func turnOnSync(in app: XCUIApplication) {
+        let toggle = app.switches["settings.sync"]
+        if !toggle.waitForExistence(timeout: 3) {
+            app.swipeUp()
+        }
+        toggle.switches.firstMatch.tap()
+    }
+
+    @MainActor
+    func openNewCard(in app: XCUIApplication) {
+        open("list.addCard", in: app, until: app.textFields["card.number"])
+    }
+
+    @MainActor
+    func openNewNote(in app: XCUIApplication) {
+        open("list.addNote", in: app, until: app.textFields["note.title"])
+    }
+
+    /// On a busy simulator a tap on an entry of the menu is now and then dropped and the menu stays open.
+    /// So the tap is repeated while the menu stands and the form has not come.
+    @MainActor
+    private func open(_ item: String, in app: XCUIApplication, until form: XCUIElement) {
+        app.buttons["list.add"].tap()
+        let entry = app.buttons[item]
+        var taps = 0
+        while taps < 3, !form.exists, entry.waitForExistence(timeout: 5) {
+            entry.tap()
+            taps += 1
+            _ = form.waitForExistence(timeout: 3)
+        }
+    }
+
+    @MainActor
+    func addNote(title: String, content: String, in app: XCUIApplication) {
+        openNewNote(in: app)
+        type(title, into: app.textFields["note.title"])
+        let editor = app.textViews["note.content"]
+        editor.tap()
+        editor.typeText(content)
+        app.buttons["note.save"].tap()
+        XCTAssertTrue(app.collectionViews.staticTexts[title].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    /// Unless a test is about the recovery sheet itself, the app takes it as kept: the setup does not end
+    /// before 24 words were copied off the screen and three of them typed in again.
+    func launch(reset: Bool, arguments: [String] = [], sheetIsKept: Bool = true) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments
+        if sheetIsKept {
+            app.launchArguments.append("--recovery-sheet-kept")
+        }
+        if reset {
+            app.launchArguments.append("--reset")
+        }
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    func launchUnlocked(arguments: [String] = []) -> XCUIApplication {
+        let app = launch(reset: true, arguments: arguments)
+        setUpPassword(in: app)
+        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    @MainActor
+    func setUpPassword(in app: XCUIApplication) {
+        createPassword(in: app)
+        finishSetup(in: app)
+    }
+
+    /// Leaves the closing page of the setup. The recovery sheet is taken as kept, so nothing follows it.
+    @MainActor
+    func finishSetup(in app: XCUIApplication) {
+        app.buttons["setup.finish"].tap()
+    }
+
+    @MainActor
+    func confirmWithAppPassword(in app: XCUIApplication, password: String = "Tisch-4821") {
+        let field = app.alerts.secureTextFields["confirm.password"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText(password)
+        app.alerts.buttons["OK"].tap()
+        // Above a keyboard the alert moves up once its field has the focus, and a tap during that move misses the button.
+        let stillFilled = NSPredicate { _, _ in field.exists && (field.value as? String)?.contains("•") == true }
+        if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: stillFilled, object: nil)], timeout: 2) == .completed {
+            app.alerts.buttons["OK"].tap()
+        }
+    }
+
+    @MainActor
+    func createPassword(in app: XCUIApplication) {
+        app.buttons["setup.new"].tap()
+        type(password, into: app.secureTextFields["setup.password"])
+        type(password, into: app.secureTextFields["setup.confirm"])
+        app.buttons["setup.save"].tap()
+        XCTAssertTrue(app.buttons["setup.finish"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func replaceText(in field: XCUIElement, with text: String) {
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + text)
+    }
+
+    /// Types into the numbered word fields, beginning with the first. A space or a line break in `text` moves
+    /// on to the next field, as it does for the user.
+    @MainActor
+    func typeWords(_ text: String, into identifier: String, in app: XCUIApplication) {
+        type(text, into: app.textFields["\(identifier).word.0"])
+    }
+
+    /// The keys are sent faster than the app takes them, so what a field ends up showing is waited for.
+    @MainActor
+    func expect(_ expected: String, as attribute: String = "value", in element: XCUIElement,
+                        _ message: String = "", line: UInt = #line) {
+        let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "%K == %@", attribute, expected), object: element)
+        if XCTWaiter.wait(for: [reached], timeout: 10) != .completed {
+            let shown = attribute == "label" ? element.label : element.value as? String
+            XCTAssertEqual(shown, expected, message, line: line)
+        }
+    }
+
+    /// The keys are sent faster than the app takes them, so the count is waited for.
+    @MainActor
+    func waitForWords(_ count: Int, in identifier: String, of app: XCUIApplication) {
+        let label = app.staticTexts["\(identifier).count"]
+        let reached = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "\(count) von 24 Wörtern"), object: label)
+        XCTAssertEqual(XCTWaiter.wait(for: [reached], timeout: 15), .completed, "Got \(label.label)")
+    }
+
+    @MainActor
+    func keepScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    func unlock(_ app: XCUIApplication, with password: String = "Tisch-4821") {
+        type(password, into: app.secureTextFields["lock.password"])
+        app.buttons["lock.unlock"].tap()
+    }
+
+    @MainActor
+    func addCard(number: String, in app: XCUIApplication) {
+        openNewCard(in: app)
+        type(number, into: app.textFields["card.number"])
+        app.buttons["card.save"].tap()
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func cardRow(endingIn lastFour: String, in app: XCUIApplication) -> XCUIElement {
+        app.collectionViews.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "•••• " + lastFour)).firstMatch
+    }
+
+    @MainActor
+    func allowFaceIDIfAsked() {
+        let permissionAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if permissionAlert.waitForExistence(timeout: 3) {
+            permissionAlert.buttons.element(boundBy: permissionAlert.buttons.count - 1).tap()
+        }
+    }
+
+    @MainActor
+    func type(_ text: String, into field: XCUIElement) {
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
+        field.tap()
+        field.typeText(text)
+    }
+}
