@@ -200,6 +200,8 @@ final class CardSafeUITests: XCTestCase {
         SimulatorBiometrics.matchFace()
 
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 10))
+        // The face was shown later than the app waits before it locks while away.
+        XCTAssertFalse(app.secureTextFields["lock.password"].waitForExistence(timeout: 5), "The time under the prompt is no time away")
     }
 
     @MainActor

@@ -160,7 +160,12 @@ struct LockedModifier: ViewModifier {
 
     private func authenticate() {
         Task {
-            if await !vault.unlockWithBiometrics(reason: String(localized: "Entsperre deine Karten")) {
+            // Without this the app would take a face that is recognised late for a return from away,
+            // and lock again what the face has just opened.
+            let opened = await DeviceAuthentication.prompting {
+                await vault.unlockWithBiometrics(reason: String(localized: "Entsperre deine Karten"))
+            }
+            if !opened {
                 faceIdFailed = true
             }
         }

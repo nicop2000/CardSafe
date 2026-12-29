@@ -26,9 +26,16 @@ enum DeviceAuthentication {
             guard let vault else { return true }
             return await confirmWithPassword(of: vault, reason: reason)
         }
+        return await prompting {
+            (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        }
+    }
+
+    /// Runs what brings up a system prompt, so that the time under it does not count as time away.
+    static func prompting<Answer>(_ ask: () async -> Answer) async -> Answer {
         isPrompting = true
         defer { isPrompting = false }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        return await ask()
     }
 
     /// A simulator always reports a passcode, so a UI test has to ask for a device without one.
