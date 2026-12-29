@@ -26,7 +26,7 @@ final class WatchUITests: UITestCase {
         type(password, into: field)
         app.buttons["watch.switchOn"].tap()
         XCTAssertTrue(app.buttons["watch.done"].appears(within: 5))
-        app.buttons["watch.done"].tap()
+        leave(by: app.buttons["watch.done"])
         XCTAssertTrue(toggle.appears(within: 5))
         XCTAssertEqual(toggle.value as? String, "1")
 

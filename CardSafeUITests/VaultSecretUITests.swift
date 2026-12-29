@@ -162,7 +162,7 @@ final class VaultSecretUITests: UITestCase {
         XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
         let newSheet = app.staticTexts.matching(identifier: "exclude.nextSteps").containing(NSPredicate(format: "label CONTAINS %@", "Sichere den Wiederherstellungsbogen neu")).firstMatch
         XCTAssertTrue(newSheet.exists, "The old sheet no longer works, and the page says so")
-        app.buttons["exclude.done"].tap()
+        leave(by: app.buttons["exclude.done"])
 
         XCTAssertTrue(app.staticTexts["home.recoverySheet.outdated"].appears(within: 5), "The old sheet no longer works")
         app.buttons["home.recoverySheet"].tap()

@@ -40,7 +40,7 @@ final class SecondVaultUITests: UITestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.nextSteps").firstMatch.exists)
         scroll(to: app.buttons["join.done"], in: app)
         XCTAssertTrue(text(containing: "Setze keines der Geräte zurück", in: app).exists)
-        app.buttons["join.done"].tap()
+        leave(by: app.buttons["join.done"])
         XCTAssertTrue(otherCard.appears(within: 5))
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).exists)
 
@@ -80,7 +80,7 @@ final class SecondVaultUITests: UITestCase {
         XCTAssertTrue(text(containing: "Geblieben ist das CardSafe vom anderen Gerät", in: app).exists)
         XCTAssertTrue(text(containing: "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen CardSafe", in: app).exists)
         scroll(to: app.buttons["join.done"], in: app)
-        app.buttons["join.done"].tap()
+        leave(by: app.buttons["join.done"])
         XCTAssertTrue(otherCard.appears(within: 5))
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).exists, "Its own entries came along")
         let joined = app.descendants(matching: .any).matching(identifier: "home.joinedDevice").firstMatch

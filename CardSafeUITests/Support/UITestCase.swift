@@ -46,7 +46,11 @@ class UITestCase: XCTestCase {
         if !toggle.appears(within: 3) {
             app.swipeUp()
         }
-        toggle.switches.firstMatch.tap()
+        // A tap while the list still coasts only stops it.
+        for _ in 0..<3 where toggle.value as? String != "1" {
+            toggle.switches.firstMatch.tap()
+            _ = poll(for: 2) { toggle.value as? String == "1" }
+        }
     }
 
     @MainActor
@@ -76,6 +80,19 @@ class UITestCase: XCTestCase {
             taps += 1
             _ = expected.appears(within: 3)
         }
+    }
+
+    /// Leaves a page by its button and waits until the page is gone, so that the next tap does not land on it.
+    /// The tap is repeated while the page stays, for the same reason as above.
+    @MainActor
+    func leave(by button: XCUIElement) {
+        var taps = 0
+        while taps < 3, button.exists {
+            button.tap()
+            taps += 1
+            _ = button.disappears(within: 3)
+        }
+        XCTAssertFalse(button.exists, "Still on the page of \(button)")
     }
 
     @MainActor
@@ -220,6 +237,10 @@ class UITestCase: XCTestCase {
     func type(_ text: String, into field: XCUIElement) {
         XCTAssertTrue(field.appears(within: 5), "Missing field \(field)")
         field.tap()
+        // A tap right after the Face ID overlay is gone now and then has no effect.
+        if !poll(for: 2, until: { field.hasFocus }) {
+            field.tap()
+        }
         field.typeText(text)
     }
 }
@@ -244,5 +265,10 @@ extension XCUIElement {
     @MainActor
     func disappears(within timeout: TimeInterval) -> Bool {
         poll(for: timeout) { !exists }
+    }
+
+    @MainActor
+    var hasFocus: Bool {
+        value(forKey: "hasKeyboardFocus") as? Bool ?? false
     }
 }

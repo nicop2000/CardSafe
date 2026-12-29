@@ -104,7 +104,7 @@ final class DeviceUITests: UITestCase {
         XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
         // The device list refreshes underneath and must not take the page with it.
         sleep(6)
-        app.buttons["exclude.done"].tap()
+        leave(by: app.buttons["exclude.done"])
         XCTAssertTrue(app.buttons["devices.this"].appears(within: 5))
         XCTAssertFalse(app.buttons["devices.other"].exists)
         app.buttons["settings.close"].tap()
@@ -140,7 +140,7 @@ final class DeviceUITests: UITestCase {
         awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
         XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
-        app.buttons["exclude.done"].tap()
+        leave(by: app.buttons["exclude.done"])
 
         XCTAssertTrue(app.buttons["home.unknownDevice"].disappears(within: 5))
         app.buttons["list.settings"].tap()

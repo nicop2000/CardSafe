@@ -185,7 +185,9 @@ final class SetupAndLockUITests: UITestCase {
         SimulatorBiometrics.matchFace()
 
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 10))
-        XCTAssertFalse(app.secureTextFields["lock.password"].appears(within: 5), "The time under the prompt is no time away")
+        let lockField = app.secureTextFields["lock.password"]
+        XCTAssertTrue(lockField.disappears(within: 5))
+        XCTAssertFalse(lockField.appears(within: 5), "The time under the prompt is no time away")
     }
 
     @MainActor
