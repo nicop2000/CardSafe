@@ -111,7 +111,7 @@ struct NavRoot: View {
                         reload()
                     }
                     if vault.state == .unlocked {
-                        devices = vault.devices()
+                        showDevices()
                     }
                     try? await Task.sleep(for: .seconds(5))
                 }
@@ -299,13 +299,28 @@ struct NavRoot: View {
         toDelete = nil
     }
 
+    /// Only what has changed is written. Writing what is already there draws the list anew as well, and with it
+    /// a menu that stands open, where a tap can then go lost. This runs every few seconds, mostly with nothing new.
     private func reload() {
         guard vault.state == .unlocked else { return }
         vault.moveEntriesToWriteKey()
-        cards = vault.cards()
-        notes = vault.notes()
-        devices = vault.devices()
+        let foundCards = vault.cards()
+        if foundCards != cards {
+            cards = foundCards
+        }
+        let foundNotes = vault.notes()
+        if foundNotes != notes {
+            notes = foundNotes
+        }
+        showDevices()
         vault.refreshWatchCopies()
+    }
+
+    private func showDevices() {
+        let found = vault.devices()
+        if found != devices {
+            devices = found
+        }
     }
 
     private func addCard() {
