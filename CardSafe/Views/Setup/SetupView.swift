@@ -153,7 +153,7 @@ struct SetupFinishedView: View {
 struct RecoverySheetOffer: View {
     let onFinish: () -> Void
     @EnvironmentObject private var vault: Vault
-    @State private var shown: VaultSecret?
+    @State private var showsSheet = false
 
     var body: some View {
         GuardianPage(spacing: 20) {
@@ -177,14 +177,14 @@ struct RecoverySheetOffer: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .sheet(item: $shown) { secret in
-            RecoverySheetView(secret: secret)
+        .sheet(isPresented: $showsSheet) {
+            RecoverySheetView(onFinished: onFinish)
         }
     }
 
     private func show() {
         Task {
-            shown = await vault.secretAfterConfirmation()
+            showsSheet = await vault.secretAfterConfirmation() != nil
         }
     }
 }

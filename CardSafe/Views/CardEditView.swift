@@ -55,6 +55,7 @@ struct CardEditView: View {
                     }
                     expirationRow
                     FieldRow(label: "CVV", text: $draft.cvv, isSecret: true, digits: .cvv)
+                        .accessibilityIdentifier("card.cvv")
                     FieldRow(label: "PIN", text: $draft.pin, isSecret: true)
                         .keyboardType(.numberPad)
                 } header: {

@@ -18,7 +18,7 @@ struct NavRoot: View {
         case settings
         case addDevice
         case exclude(DeviceRecord, ExclusionChoice?)
-        case recoverySheet(VaultSecret)
+        case recoverySheet
         case join(Vault.SeparateVault)
 
         var id: String {
@@ -110,11 +110,21 @@ struct NavRoot: View {
                     if isEmpty {
                         reload()
                     }
-                    devices = vault.devices()
+                    if vault.state == .unlocked {
+                        devices = vault.devices()
+                    }
                     try? await Task.sleep(for: .seconds(5))
                 }
             }
             .onAppear(perform: reload)
+            .onChange(of: vault.state) {
+                // The lock screen leaves this view in place, so what it holds of the entries goes with the key.
+                if vault.state == .unlocked {
+                    reload()
+                } else {
+                    forgetEntries()
+                }
+            }
             .navigationTitle("CardSafe")
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
@@ -161,7 +171,7 @@ struct NavRoot: View {
                     case .settings: SettingsView()
                     case .addDevice: AddDeviceSheet()
                     case .exclude(let device, let choice): ExcludeDeviceView(device: device, choice: choice)
-                    case .recoverySheet(let secret): RecoverySheetView(secret: secret)
+                    case .recoverySheet: RecoverySheetView()
                     case .join(let separate): JoinVaultView(separate: separate, onKeepSheet: openRecoverySheet)
                 }
             }
@@ -243,8 +253,8 @@ struct NavRoot: View {
 
     private func openRecoverySheet() {
         Task {
-            if let secret = await vault.secretAfterConfirmation() {
-                sheet = .recoverySheet(secret)
+            if await vault.secretAfterConfirmation() != nil {
+                sheet = .recoverySheet
             }
         }
     }
@@ -282,7 +292,15 @@ struct NavRoot: View {
         }
     }
 
+    private func forgetEntries() {
+        cards = []
+        notes = []
+        devices = []
+        toDelete = nil
+    }
+
     private func reload() {
+        guard vault.state == .unlocked else { return }
         vault.moveEntriesToWriteKey()
         cards = vault.cards()
         notes = vault.notes()
@@ -300,23 +318,12 @@ struct NavRoot: View {
         noteDraft = NoteDraft(note: SecureNote(), isNew: true)
     }
 
-    /// The edit form shows every secret in the clear, so it asks like revealing them does.
     private func edit(_ card: Card) {
-        Task {
-            guard await confirmEditing() else { return }
-            draft = CardDraft(card: card)
-        }
+        draft = CardDraft(card: card)
     }
 
     private func edit(_ note: SecureNote) {
-        Task {
-            guard await confirmEditing() else { return }
-            noteDraft = NoteDraft(note: note, isNew: false)
-        }
-    }
-
-    private func confirmEditing() async -> Bool {
-        await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um den Eintrag zu bearbeiten"), orPasswordOf: vault)
+        noteDraft = NoteDraft(note: note, isNew: false)
     }
 
     private func save(_ card: Card) -> Bool {

@@ -58,6 +58,117 @@ struct AppStageTests {
     }
 }
 
+@Suite("What the lock screen leaves in place")
+struct ScreenBeneathLockTests {
+    private let key = UUID()
+
+    /// The entries are open, as after an unlock.
+    private func open(_ screen: AppScreen = .content) -> ScreenBeneathLock {
+        var beneath = ScreenBeneathLock()
+        beneath.follow(screen, lockKeepsPlace: true, openKey: key)
+        return beneath
+    }
+
+    @Test("A lock that asks for the same vault's password leaves the screen and its sheets where they were",
+          arguments: [AppScreen.content, .recoverySheet, .setupFinished])
+    func usualLockKeepsThePlace(screen: AppScreen) {
+        var beneath = open(screen)
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        #expect(beneath.screen == screen)
+        #expect(beneath.mounted(for: .lock) == screen)
+
+        beneath.follow(screen, lockKeepsPlace: true, openKey: key)
+        #expect(beneath.screen == screen)
+        #expect(beneath.generation == 0, "Nothing starts over")
+    }
+
+    @Test("Only the usual lock of an existing vault keeps the place", arguments: LockReason.allCases)
+    func reasons(reason: LockReason) {
+        #expect(ScreenBeneathLock.lockKeepsPlace(state: .locked, reason: reason) == (reason == .routine))
+        #expect(!ScreenBeneathLock.lockKeepsPlace(state: .excluded, reason: reason))
+        #expect(!ScreenBeneathLock.lockKeepsPlace(state: .setupRequired, reason: reason))
+        #expect(ScreenBeneathLock.lockKeepsPlace(state: .unlocked, reason: reason), "The moment between the password and the entries")
+    }
+
+    @Test("A lock for any other reason gives up what was open, also when the reason turns up later")
+    func otherLocksDiscard() {
+        var beneath = open()
+        beneath.follow(.lock, lockKeepsPlace: false, openKey: nil)
+        #expect(beneath.screen == nil)
+        #expect(beneath.mounted(for: .lock) == nil)
+
+        beneath = open()
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        beneath.follow(.lock, lockKeepsPlace: false, openKey: nil)
+        #expect(beneath.screen == nil)
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        #expect(beneath.screen == nil, "What was given up does not come back")
+    }
+
+    @Test("Deleting everything leaves nothing of the entries beneath the setup")
+    func wipe() {
+        var beneath = open()
+        beneath.follow(.setup(.welcome), lockKeepsPlace: false, openKey: nil)
+        #expect(beneath.screen == .setup(.welcome))
+        #expect(beneath.mounted(for: .setup(.welcome)) == .setup(.welcome))
+    }
+
+    @Test("A page that has no open vault behind it is not kept beneath a lock")
+    func pageWithoutAVaultIsNotKept() {
+        var beneath = ScreenBeneathLock()
+        beneath.follow(.vaultFound, lockKeepsPlace: false, openKey: nil)
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        #expect(beneath.screen == nil)
+    }
+
+    @Test("An unlock that opens another key than the one that was locked starts over")
+    func anotherKeyStartsOver() {
+        var beneath = open()
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        beneath.follow(.content, lockKeepsPlace: true, openKey: UUID())
+        #expect(beneath.generation == 1)
+
+        beneath.follow(.content, lockKeepsPlace: true, openKey: UUID())
+        #expect(beneath.generation == 1, "A key that is replaced while the vault is open belongs to what is on screen")
+    }
+
+    @Test("The page that asks for the recovery sheet stays once the sheet is kept, until the user leaves it",
+          arguments: [AppScreen.recoverySheet, .setupFinished])
+    func closingPageStaysUntilLeft(page: AppScreen) {
+        var beneath = open(page)
+        #expect(beneath.mounted(for: .content) == page)
+        beneath.follow(.content, lockKeepsPlace: true, openKey: key)
+        #expect(beneath.screen == page)
+
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        beneath.follow(.content, lockKeepsPlace: true, openKey: key)
+        #expect(beneath.screen == page, "Also across a lock, where the confirmation may still be open")
+
+        beneath.leaveClosingPage()
+        #expect(beneath.screen == .content)
+        #expect(beneath.mounted(for: .content) == .content)
+    }
+
+    @Test("The closing page of the setup is still there after a lock, although the setup is over by then")
+    func setupClosingPageSurvivesLock() {
+        var beneath = open(.setupFinished)
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        #expect(beneath.mounted(for: .recoverySheet) == .setupFinished)
+        beneath.follow(.recoverySheet, lockKeepsPlace: true, openKey: key)
+        #expect(beneath.screen == .setupFinished)
+    }
+
+    @Test("Launching into the lock screen has nothing beneath it")
+    func launch() {
+        var beneath = ScreenBeneathLock()
+        beneath.follow(.lock, lockKeepsPlace: true, openKey: nil)
+        #expect(beneath.mounted(for: .lock) == nil)
+        beneath.follow(.content, lockKeepsPlace: true, openKey: key)
+        #expect(beneath.screen == .content)
+        #expect(beneath.generation == 0)
+    }
+}
+
 @Suite("Lock screen")
 struct LockMomentTests {
     private func mood(state: Vault.State = .locked, reason: LockReason = .routine, lockedOut: Bool = false,
