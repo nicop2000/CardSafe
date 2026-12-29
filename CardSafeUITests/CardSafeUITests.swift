@@ -243,8 +243,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testSaveNeedsNameOrNumber() {
         let app = launchUnlocked()
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
 
         XCTAssertTrue(app.buttons["card.save"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["card.save"].isEnabled)
@@ -256,22 +255,20 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testCardNumberIsGroupedWhileTyping() {
         let app = launchUnlocked()
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
         let field = app.textFields["card.number"]
 
         type("4539148803436467", into: field)
-        XCTAssertEqual(field.value as? String, "4539 1488 0343 6467")
+        expect("4539 1488 0343 6467", in: field)
 
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + "371449635398431")
-        XCTAssertEqual(field.value as? String, "3714 496353 98431")
+        expect("3714 496353 98431", in: field)
     }
 
     @MainActor
     func testCancelDiscardsNewCard() {
         let app = launchUnlocked()
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
         type("4242424242424242", into: app.textFields["card.number"])
         app.buttons["card.cancel"].tap()
 
@@ -317,8 +314,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testOnlyOneValueOfACardIsReadableAtATime() {
         let app = launchUnlocked()
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
         type("4242424242424242", into: app.textFields["card.number"])
         type("123", into: app.secureTextFields["card.cvv"])
         app.buttons["card.save"].tap()
@@ -1041,8 +1037,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testNoteNeedsTitleAndContent() {
         let app = launchUnlocked()
-        app.buttons["list.add"].tap()
-        app.buttons["list.addNote"].tap()
+        openNewNote(in: app)
         type("Wallet", into: app.textFields["note.title"])
 
         XCTAssertFalse(app.buttons["note.save"].isEnabled)
@@ -1059,28 +1054,28 @@ final class CardSafeUITests: XCTestCase {
         let field = { (index: Int) in app.textFields["lock.secret.word.\(index)"] }
 
         typeWords("abst", into: "lock.secret", in: app)
-        XCTAssertEqual(field(0).value as? String, "abst", "Nothing is written out while it is typed")
+        expect("abst", in: field(0), "Nothing is written out while it is typed")
         XCTAssertTrue(app.buttons["abstract"].waitForExistence(timeout: 5), "The word it can become is offered above the keyboard")
         field(0).typeText("\n")
-        XCTAssertEqual(field(0).value as? String, "abstract")
-        XCTAssertEqual(field(0).label, "Wort 1")
+        expect("abstract", in: field(0))
+        expect("Wort 1", as: "label", in: field(0))
 
         // The keyboard is in the second field now.
         app.typeText("xyz ")
-        XCTAssertEqual(field(1).value as? String, "xyz")
-        XCTAssertEqual(field(1).label, "Wort 2, kein Wort der Liste")
-        XCTAssertEqual(app.staticTexts["lock.secret.count"].label, "1 von 24 Wörtern")
+        expect("xyz", in: field(1))
+        expect("Wort 2, kein Wort der Liste", as: "label", in: field(1))
+        expect("1 von 24 Wörtern", as: "label", in: app.staticTexts["lock.secret.count"])
 
         // The delete key in the empty third field goes back into the second.
         app.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue)
-        XCTAssertEqual(field(1).value as? String, "x")
+        expect("x", in: field(1))
         app.typeText(XCUIKeyboardKey.delete.rawValue + "zo")
         XCTAssertTrue(app.buttons["zone"].waitForExistence(timeout: 5))
         app.buttons["zone"].tap()
-        XCTAssertEqual(field(1).value as? String, "zone")
-        XCTAssertEqual(field(1).label, "Wort 2")
+        expect("zone", in: field(1))
+        expect("Wort 2", as: "label", in: field(1))
         app.typeText("zoo")
-        XCTAssertEqual(field(2).value as? String, "zoo", "Choosing a word moves on as well")
+        expect("zoo", in: field(2), "Choosing a word moves on as well")
         keepScreenshot(named: "Word fields while typing")
 
         // A field in the last row is not behind the keyboard while it has the cursor.
@@ -1130,8 +1125,7 @@ final class CardSafeUITests: XCTestCase {
     @MainActor
     func testOpenFormIsStillThereAfterTheAppLockedInTheBackground() {
         let app = launchUnlocked(arguments: ["--locks-at-once"])
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
         type("Reisekarte", into: app.textFields["card.name"])
         type("4242424242424242", into: app.textFields["card.number"])
 
@@ -1262,9 +1256,32 @@ final class CardSafeUITests: XCTestCase {
     }
 
     @MainActor
-    private func addNote(title: String, content: String, in app: XCUIApplication) {
+    private func openNewCard(in app: XCUIApplication) {
+        open("list.addCard", in: app, until: app.textFields["card.number"])
+    }
+
+    @MainActor
+    private func openNewNote(in app: XCUIApplication) {
+        open("list.addNote", in: app, until: app.textFields["note.title"])
+    }
+
+    /// On a busy simulator a tap on an entry of the menu is now and then dropped and the menu stays open.
+    /// So the tap is repeated while the menu stands and the form has not come.
+    @MainActor
+    private func open(_ item: String, in app: XCUIApplication, until form: XCUIElement) {
         app.buttons["list.add"].tap()
-        app.buttons["list.addNote"].tap()
+        let entry = app.buttons[item]
+        var taps = 0
+        while taps < 3, !form.exists, entry.waitForExistence(timeout: 5) {
+            entry.tap()
+            taps += 1
+            _ = form.waitForExistence(timeout: 3)
+        }
+    }
+
+    @MainActor
+    private func addNote(title: String, content: String, in app: XCUIApplication) {
+        openNewNote(in: app)
         type(title, into: app.textFields["note.title"])
         let editor = app.textViews["note.content"]
         editor.tap()
@@ -1361,6 +1378,17 @@ final class CardSafeUITests: XCTestCase {
         type(text, into: app.textFields["\(identifier).word.0"])
     }
 
+    /// The keys are sent faster than the app takes them, so what a field ends up showing is waited for.
+    @MainActor
+    private func expect(_ expected: String, as attribute: String = "value", in element: XCUIElement,
+                        _ message: String = "", line: UInt = #line) {
+        let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "%K == %@", attribute, expected), object: element)
+        if XCTWaiter.wait(for: [reached], timeout: 10) != .completed {
+            let shown = attribute == "label" ? element.label : element.value as? String
+            XCTAssertEqual(shown, expected, message, line: line)
+        }
+    }
+
     /// The keys are sent faster than the app takes them, so the count is waited for.
     @MainActor
     private func waitForWords(_ count: Int, in identifier: String, of app: XCUIApplication) {
@@ -1386,8 +1414,7 @@ final class CardSafeUITests: XCTestCase {
 
     @MainActor
     private func addCard(number: String, in app: XCUIApplication) {
-        app.buttons["list.add"].tap()
-        app.buttons["list.addCard"].tap()
+        openNewCard(in: app)
         type(number, into: app.textFields["card.number"])
         app.buttons["card.save"].tap()
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5))

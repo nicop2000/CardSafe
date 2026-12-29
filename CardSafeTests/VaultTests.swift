@@ -199,7 +199,11 @@ final class VaultTests {
         var locked = 0
 
         lock.start(at: .now + .milliseconds(50)) { locked += 1 }
-        try await Task.sleep(for: .milliseconds(300))
+        // Other tests keep the main actor busy, so the lock is waited for and not given a fixed time.
+        let limit = ContinuousClock.now + .seconds(30)
+        while locked == 0, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         #expect(locked == 1)
 
         lock.start(at: .now + .milliseconds(50)) { locked += 1 }
