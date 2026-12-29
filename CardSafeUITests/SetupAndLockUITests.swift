@@ -69,7 +69,9 @@ final class SetupAndLockUITests: UITestCase {
 
     @MainActor
     func testDeviceNameFromSetupIsShownInSettings() {
-        let app = launch(reset: true)
+        // Without animations the button that goes on cannot be tapped for seconds after the name was typed,
+        // and the name is not taken then.
+        let app = launch(reset: true, animated: true)
         createPassword(in: app)
         replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
         finishSetup(in: app)

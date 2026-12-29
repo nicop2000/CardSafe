@@ -109,9 +109,12 @@ class UITestCase: XCTestCase {
     @MainActor
     /// Unless a test is about the recovery sheet itself, the app takes it as kept: the setup does not end
     /// before 24 words were copied off the screen and three of them typed in again.
-    func launch(reset: Bool, arguments: [String] = [], sheetIsKept: Bool = true) -> XCUIApplication {
+    func launch(reset: Bool, arguments: [String] = [], sheetIsKept: Bool = true, animated: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "--no-animations"] + arguments
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments
+        if !animated {
+            app.launchArguments.append("--no-animations")
+        }
         if sheetIsKept {
             app.launchArguments.append("--recovery-sheet-kept")
         }

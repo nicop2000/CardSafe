@@ -75,7 +75,7 @@ final class VaultSecretUITests: UITestCase {
         XCTAssertLessThan(lastField.frame.maxY, newDevice.keyboards.firstMatch.frame.minY)
         XCTAssertTrue(lastField.isHittable)
         keepScreenshot(named: "All words typed")
-        newDevice.buttons["lock.secret.submit"].tap()
+        tap(newDevice.buttons["lock.secret.submit"], until: newDevice.staticTexts["lock.secret.error"])
         XCTAssertTrue(newDevice.staticTexts["lock.secret.error"].appears(within: 5))
         XCTAssertFalse(newDevice.secureTextFields["lock.password"].exists)
 

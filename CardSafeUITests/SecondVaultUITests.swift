@@ -22,7 +22,7 @@ final class SecondVaultUITests: UITestCase {
 
         typeWords(String(repeating: "aban ", count: 23) + "zoo", into: "join.secret", in: app)
         waitForWords(24, in: "join.secret", of: app)
-        app.buttons["join.secret.submit"].tap()
+        tap(app.buttons["join.secret.submit"], until: app.staticTexts["join.secret.error"])
         XCTAssertTrue(app.staticTexts["join.secret.error"].appears(within: 5))
         app.textFields["join.secret.word.23"].typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "art")
         app.buttons["join.secret.submit"].tap()
@@ -73,7 +73,7 @@ final class SecondVaultUITests: UITestCase {
         app.buttons["join.start"].tap()
         typeWords(String(repeating: "aban ", count: 23) + "art", into: "join.secret", in: app)
         waitForWords(24, in: "join.secret", of: app)
-        app.buttons["join.secret.submit"].tap()
+        tap(app.buttons["join.secret.submit"], until: app.secureTextFields["join.password"])
         type(otherPassword + "\n", into: app.secureTextFields["join.password"])
 
         XCTAssertTrue(app.buttons["join.done"].appears(within: 15))
@@ -141,7 +141,7 @@ final class SecondVaultUITests: UITestCase {
         XCTAssertFalse(app.secureTextFields["lock.password"].exists, "The other vault's key comes before its password")
         typeWords(String(repeating: "aban ", count: 23) + "art", into: "lock.secret", in: app)
         waitForWords(24, in: "lock.secret", of: app)
-        app.buttons["lock.secret.submit"].tap()
+        tap(app.buttons["lock.secret.submit"], until: app.staticTexts["lock.joinedElsewhereHint"])
 
         XCTAssertTrue(app.staticTexts["lock.joinedElsewhereHint"].appears(within: 5))
         unlock(app)
