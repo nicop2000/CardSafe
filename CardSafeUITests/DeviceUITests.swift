@@ -66,8 +66,7 @@ final class DeviceUITests: UITestCase {
         SimulatorBiometrics.enroll()
         app.buttons["lock.adoptVault"].tap()
         app.buttons["Ja, übernehmen"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
         XCTAssertTrue(app.staticTexts["lock.differentVaultHint"].disappears(within: 10))
         unlock(app)
@@ -138,8 +137,7 @@ final class DeviceUITests: UITestCase {
         replaceText(in: app.secureTextFields["setup.confirm"], with: "Lampe-5678")
         SimulatorBiometrics.enroll()
         app.secureTextFields["setup.confirm"].typeText("\n")
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
         XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
         app.buttons["exclude.done"].tap()
@@ -162,8 +160,7 @@ final class DeviceUITests: UITestCase {
     private func tapAndConfirmWithFaceID(_ element: XCUIElement) {
         SimulatorBiometrics.enroll()
         element.tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
     }
 }

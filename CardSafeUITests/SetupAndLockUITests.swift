@@ -144,8 +144,7 @@ final class SetupAndLockUITests: UITestCase {
 
         app.buttons["lock.forgotPassword"].tap()
         app.buttons["Ja, Passwort zurücksetzen"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
 
         XCTAssertTrue(app.buttons["setup.new"].appears(within: 10))
@@ -163,8 +162,7 @@ final class SetupAndLockUITests: UITestCase {
 
         app.buttons["lock.forgotPassword"].tap()
         app.buttons["Ja, Passwort zurücksetzen"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         app.terminate()
         SimulatorBiometrics.unenroll()
 
@@ -181,12 +179,12 @@ final class SetupAndLockUITests: UITestCase {
         app.buttons["list.lock"].tap()
 
         app.buttons["faceid"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
+        // The face is shown later than the five seconds the app waits before it locks while away.
+        sleep(3)
         SimulatorBiometrics.matchFace()
 
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 10))
-        // The face was shown later than the app waits before it locks while away.
         XCTAssertFalse(app.secureTextFields["lock.password"].appears(within: 5), "The time under the prompt is no time away")
     }
 
@@ -197,8 +195,7 @@ final class SetupAndLockUITests: UITestCase {
         app.buttons["list.lock"].tap()
 
         app.buttons["faceid"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.rejectFace()
         sleep(3)
 

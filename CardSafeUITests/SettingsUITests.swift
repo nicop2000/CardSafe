@@ -62,8 +62,7 @@ final class SettingsUITests: UITestCase {
         scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()
         app.buttons["Alles löschen"].tap()
-        allowFaceIDIfAsked()
-        sleep(2)
+        awaitFaceIDPrompt()
         SimulatorBiometrics.matchFace()
 
         XCTAssertTrue(app.buttons["setup.new"].appears(within: 10))

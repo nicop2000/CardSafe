@@ -205,11 +205,14 @@ class UITestCase: XCTestCase {
         app.collectionViews.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "•••• " + lastFour)).firstMatch
     }
 
+    /// Returns once the Face ID prompt is up. Nothing a test can see tells that, so it goes by time: two seconds
+    /// after the permission was given, or the three seconds in which nobody asked for it.
     @MainActor
-    func allowFaceIDIfAsked() {
+    func awaitFaceIDPrompt() {
         let permissionAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         if permissionAlert.appears(within: 3) {
             permissionAlert.buttons.element(boundBy: permissionAlert.buttons.count - 1).tap()
+            sleep(2)
         }
     }
 
