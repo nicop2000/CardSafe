@@ -190,6 +190,18 @@ final class KeychainAccessorTests {
         #expect(accessor.storedVault == .absent)
     }
 
+    @Test("Many looks at once whether the keychain can be read all find that it can")
+    func readabilityIsFoundByManyAtOnce() async {
+        let answers = await withTaskGroup(of: Bool.self) { group in
+            for _ in 0..<200 {
+                group.addTask { KeychainAccessor.canStoreUnlockedItem() }
+            }
+            return await group.reduce(into: [Bool]()) { $0.append($1) }
+        }
+
+        #expect(!answers.contains(false))
+    }
+
     private func allCards() -> [Card] {
         accessor.getAllCards(keys: [keyID: key])
     }

@@ -68,9 +68,12 @@ class KeychainAccessor {
     /// An item of the class the vault's items have can only be stored while such items can be read.
     static func canStoreUnlockedItem() -> Bool {
         let probe = KeychainManager(serviceName: "CardSafe.probe", accessGroup: nil).genericItems
-        defer { try? probe.deleteItem(key: "probe", synchronize: false) }
+        // An item of its own for each call: two calls at once on one item take it away from each other,
+        // and the one that then fails would report a keychain that cannot be read.
+        let key = "probe." + UUID().uuidString
+        defer { try? probe.deleteItem(key: key, synchronize: false) }
         return (try? probe.saveItem(
-            item: true, key: "probe", accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false, updateWhenExists: true)) != nil
+            item: true, key: key, accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false, updateWhenExists: true)) != nil
     }
 
     private var items: GenericItemsManager { keychainManager.genericItems }
