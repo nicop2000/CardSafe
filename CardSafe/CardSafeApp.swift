@@ -52,6 +52,12 @@ struct CardSafeApp: App {
         }
         #endif
         #if DEBUG
+        // Spares a UI test that is not about the setup the way through it.
+        if let argument = ProcessInfo().arguments.firstIndex(of: "--vault-open"), ProcessInfo().arguments.count > argument + 1 {
+            vault.createPasswordAtLaunch(ProcessInfo().arguments[argument + 1])
+        }
+        #endif
+        #if DEBUG
         // Spares a UI test the wait before the app locks behind its back.
         if ProcessInfo().arguments.contains("--locks-at-once") {
             settingsAccessor.autoLockDelay = .immediately

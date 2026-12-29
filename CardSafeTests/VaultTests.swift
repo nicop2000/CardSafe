@@ -53,6 +53,32 @@ final class VaultTests {
         #expect(makeVault().state == .locked)
     }
 
+    @Test("A vault a UI test has made at launch is open, and locked it opens with the password")
+    func createPasswordAtLaunch() async throws {
+        let vault = makeVault()
+
+        vault.createPasswordAtLaunch("secret-12")
+
+        #expect(vault.state == .unlocked)
+        #expect(AppStage(launchingInto: vault.state) == .open)
+        try vault.save(Card.visa)
+        vault.lock()
+        #expect(await vault.unlock(password: "wrong-one") == false)
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(vault.cards() == [Card.visa])
+    }
+
+    @Test("A vault that exists is not made anew at launch")
+    func createPasswordAtLaunchKeepsVault() async {
+        _ = await makeVault().createPassword("secret-12")
+        let relaunched = makeVault()
+
+        relaunched.createPasswordAtLaunch("other-34")
+
+        #expect(relaunched.state == .locked)
+        #expect(await relaunched.unlock(password: "secret-12"))
+    }
+
     @Test("Passwords below the minimum length are refused")
     func shortPasswordIsRefused() async {
         let vault = makeVault()

@@ -105,10 +105,11 @@ class UITestCase: XCTestCase {
         return app
     }
 
+    /// Starts at the entries of a new vault. The app sets it up by itself, as the setup would with the tests'
+    /// password. The tests of the setup go through its pages.
     @MainActor
     func launchUnlocked(arguments: [String] = []) -> XCUIApplication {
-        let app = launch(reset: true, arguments: arguments)
-        setUpPassword(in: app)
+        let app = launch(reset: true, arguments: arguments + ["--vault-open", password])
         XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
         return app
     }

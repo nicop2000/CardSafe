@@ -273,7 +273,10 @@ final class Vault: ObservableObject {
     func createPassword(_ password: String) async -> Bool {
         checkForExistingVault()
         guard state == .setupRequired, password.count >= Self.minimumPasswordLength else { return false }
-        let passwordKey = await stretch(password, iterations)
+        return createVault(wrappedWith: await stretch(password, iterations))
+    }
+
+    private func createVault(wrappedWith passwordKey: PasswordKey) -> Bool {
         // A vault can arrive while the password is stretched.
         checkForExistingVault()
         let secret = VaultSecret()
@@ -283,6 +286,14 @@ final class Vault: ObservableObject {
         open(with: created, secret: secret, refreshingBiometricCopy: true)
         return true
     }
+
+    #if DEBUG
+    /// Leaves what `createPassword` leaves, before the first screen is drawn, so that a UI test that is not
+    /// about the setup starts at the entries.
+    func createPasswordAtLaunch(_ password: String) {
+        _ = createVault(wrappedWith: VaultCrypto.stretch(password, iterations: iterations))
+    }
+    #endif
 
     func unlock(password: String) async -> Bool {
         refreshLockout()

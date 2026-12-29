@@ -14,7 +14,11 @@ enum AppStage: Equatable {
     case open
 
     init(launchingInto state: Vault.State) {
-        self = state == .setupRequired ? .setup(.welcome) : .lockScreen
+        self = switch state {
+            case .setupRequired: .setup(.welcome)
+            case .unlocked: .open
+            case .locked, .excluded: .lockScreen
+        }
     }
 
     func following(from old: Vault.State, to new: Vault.State) -> AppStage {
