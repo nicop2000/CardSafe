@@ -357,7 +357,7 @@ Schaltest du die Watch aus, löscht das iPhone ihren öffentlichen Schlüssel, d
 
 ## Wie getestet wurde
 
-Das Projekt hat 249 Unit-Tests und 57 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
+Das Projekt hat 251 Unit-Tests und 57 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
 
 31 der Unit-Tests befassen sich mit dem Tresorschlüssel. Sie prüfen unter anderem, dass ein zweites Gerät ohne ihn mit keinem Passwort etwas öffnet, dass Schlüsseldatensatz und richtiges Passwort ohne ihn keinen Datenschlüssel ergeben und dass die Wörter die von BIP-39 veröffentlichten Beispiele wiedergeben. Sie prüfen auch, dass ein Gerät den Tresorschlüssel eines früheren Tresors behält, wenn es einen zweiten bekommt, dass ein gefälschter Vermerk im synchronisierten Schlüsselbund die Pflicht zum Bogen eines neuen Tresors nicht aufhebt und dass Face ID nichts öffnet, solange der Tresorschlüssel auf dem Gerät fehlt.
 
@@ -380,6 +380,7 @@ Diese Lücken bleiben:
 - Das Scannen des QR-Codes mit der Kamera wurde nicht getestet. Der Simulator hat keine Kamera, die Tests tippen die Wörter ein.
 - Kein automatischer Test deckt VoiceOver, große Schrift oder reduzierte Bewegung ab.
 - Die Unit-Tests für den Tresor rechnen aus Zeitgründen mit 10 PBKDF2-Iterationen.
+- Die Tests der Oberfläche laufen aus Zeitgründen ohne Animationen. Die meisten gehen nicht durch die Einrichtung: Für sie legt die App den Tresor beim Start selbst an, auf demselben Weg wie die Einrichtung. Die Seiten der Einrichtung benutzen nur die Tests, die sie prüfen.
 
 ## Quellen
 
