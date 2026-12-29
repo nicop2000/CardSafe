@@ -140,7 +140,7 @@ class UITestCase: XCTestCase {
     /// Leaves the closing page of the setup. The recovery sheet is taken as kept, so nothing follows it.
     @MainActor
     func finishSetup(in app: XCUIApplication) {
-        app.buttons["setup.finish"].tap()
+        leave(by: app.buttons["setup.finish"])
     }
 
     @MainActor
