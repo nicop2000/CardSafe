@@ -81,9 +81,7 @@ enum OtherDeviceScenario {
                 guard vault.state == .unlocked else { return }
                 Self.hasPlayed = true
                 try? await Task.sleep(for: .seconds(6))
-                let other = Self.makeOtherVault()
-                other.wipe()
-                _ = await other.createPassword(password)
+                try? Self.plantReplacement(password: password)
             case .setsUpSeparately(let password, let remains):
                 guard vault.state == .unlocked else { return }
                 Self.hasPlayed = true
@@ -119,6 +117,20 @@ enum OtherDeviceScenario {
             record: VaultCrypto.makeRecord(id: keyID, password: password, secret: separateSecret, dataKey: key), sync: false)
         // The other device was made to keep its recovery sheet when it set up its vault.
         try storage.markSheetKept(secretID: separateSecret.id, sync: false)
+    }
+
+    /// The vault is deleted and the new one stored without a moment in between. A look for news in such a moment
+    /// finds no vault at all and leads to the setup, which is another case than a vault that was replaced.
+    private static func plantReplacement(password: String) throws {
+        let storage = KeychainAccessor(deviceKey: DeviceKeyStore(service: "OtherDeviceScenario.replacement.deviceKey"))
+        try storage.resetEverything()
+        let secret = VaultSecret()
+        try storage.secret.save(secret)
+        try storage.save(
+            record: VaultCrypto.makeRecord(id: UUID(), password: password, secret: secret, dataKey: SymmetricKey(size: .bits256)),
+            sync: false)
+        // The other device was made to keep its recovery sheet when it set up its vault.
+        try storage.markSheetKept(secretID: secret.id, sync: false)
     }
 
     @MainActor

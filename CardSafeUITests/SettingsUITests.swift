@@ -62,10 +62,7 @@ final class SettingsUITests: UITestCase {
         scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()
         app.buttons["Alles löschen"].tap()
-        awaitFaceIDPrompt()
-        SimulatorBiometrics.matchFace()
-
-        XCTAssertTrue(app.buttons["setup.new"].appears(within: 10))
+        XCTAssertTrue(matchFace(within: 15) { app.buttons["setup.new"].exists })
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.addFirst"].appears(within: 5))
     }

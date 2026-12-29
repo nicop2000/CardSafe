@@ -66,9 +66,7 @@ final class DeviceUITests: UITestCase {
         SimulatorBiometrics.enroll()
         app.buttons["lock.adoptVault"].tap()
         app.buttons["Ja, übernehmen"].tap()
-        awaitFaceIDPrompt()
-        SimulatorBiometrics.matchFace()
-        XCTAssertTrue(app.staticTexts["lock.differentVaultHint"].disappears(within: 10))
+        XCTAssertTrue(matchFace(within: 15) { !app.staticTexts["lock.differentVaultHint"].exists })
         unlock(app)
         XCTAssertTrue(app.buttons["list.addFirst"].appears(within: 5))
     }
@@ -137,9 +135,7 @@ final class DeviceUITests: UITestCase {
         replaceText(in: app.secureTextFields["setup.confirm"], with: "Lampe-5678")
         SimulatorBiometrics.enroll()
         app.secureTextFields["setup.confirm"].typeText("\n")
-        awaitFaceIDPrompt()
-        SimulatorBiometrics.matchFace()
-        XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
+        XCTAssertTrue(matchFace(within: 20) { app.buttons["exclude.done"].exists })
         leave(by: app.buttons["exclude.done"])
 
         XCTAssertTrue(app.buttons["home.unknownDevice"].disappears(within: 5))

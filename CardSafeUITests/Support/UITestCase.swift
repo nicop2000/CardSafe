@@ -236,6 +236,21 @@ class UITestCase: XCTestCase {
         }
     }
 
+    /// Shows the face until it has done its work. The question for the permission, and with it the prompt,
+    /// now and then comes later than `awaitFaceIDPrompt` waits, and a face shown before the prompt is lost.
+    @MainActor
+    func matchFace(within timeout: TimeInterval, until done: () -> Bool) -> Bool {
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        repeat {
+            awaitFaceIDPrompt()
+            SimulatorBiometrics.matchFace()
+            if poll(for: 3, until: done) {
+                return true
+            }
+        } while Date() < deadline
+        return false
+    }
+
     @MainActor
     func type(_ text: String, into field: XCUIElement) {
         XCTAssertTrue(field.appears(within: 5), "Missing field \(field)")

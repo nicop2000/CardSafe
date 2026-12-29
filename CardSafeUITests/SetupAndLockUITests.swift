@@ -146,10 +146,7 @@ final class SetupAndLockUITests: UITestCase {
 
         app.buttons["lock.forgotPassword"].tap()
         app.buttons["Ja, Passwort zurücksetzen"].tap()
-        awaitFaceIDPrompt()
-        SimulatorBiometrics.matchFace()
-
-        XCTAssertTrue(app.buttons["setup.new"].appears(within: 10))
+        XCTAssertTrue(matchFace(within: 15) { app.buttons["setup.new"].exists })
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
         XCTAssertFalse(cardRow(endingIn: "4242", in: app).exists)
