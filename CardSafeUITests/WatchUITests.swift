@@ -10,8 +10,10 @@ final class WatchUITests: UITestCase {
         scroll(to: toggle, in: app)
         XCTAssertEqual(toggle.value as? String, "0", "The watch is off until the user switches it on")
 
-        toggle.switches.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Was die freigegebenen Einträge schützt"].waitForExistence(timeout: 5))
+        // The switch only turns on with the password, so a second tap merely asks for the explanation again.
+        let explanation = app.staticTexts["Was die freigegebenen Einträge schützt"]
+        tap(toggle.switches.firstMatch, until: explanation)
+        XCTAssertTrue(explanation.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Die Watch speichert nichts"].exists)
         XCTAssertTrue(app.staticTexts["So schaltest du sie wieder aus"].exists)
         let field = app.secureTextFields["watch.password"]

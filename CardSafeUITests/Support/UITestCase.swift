@@ -59,17 +59,22 @@ class UITestCase: XCTestCase {
         open("list.addNote", in: app, until: app.textFields["note.title"])
     }
 
-    /// On a busy simulator a tap on an entry of the menu is now and then dropped and the menu stays open.
-    /// So the tap is repeated while the menu stands and the form has not come.
     @MainActor
     private func open(_ item: String, in app: XCUIApplication, until form: XCUIElement) {
         app.buttons["list.add"].tap()
-        let entry = app.buttons[item]
+        tap(app.buttons[item], until: form)
+    }
+
+    /// A tap now and then has no effect: on an entry of a menu on a busy simulator, right after the Face ID
+    /// overlay is gone, or while a list still coasts. So it is repeated as long as what it brings is missing.
+    /// Only for a tap that changes nothing when it arrives a second time.
+    @MainActor
+    func tap(_ element: XCUIElement, until expected: XCUIElement) {
         var taps = 0
-        while taps < 3, !form.exists, entry.waitForExistence(timeout: 5) {
-            entry.tap()
+        while taps < 3, !expected.exists, element.waitForExistence(timeout: 5) {
+            element.tap()
             taps += 1
-            _ = form.waitForExistence(timeout: 3)
+            _ = expected.waitForExistence(timeout: 3)
         }
     }
 
@@ -135,7 +140,7 @@ class UITestCase: XCTestCase {
 
     @MainActor
     func createPassword(in app: XCUIApplication) {
-        app.buttons["setup.new"].tap()
+        tap(app.buttons["setup.new"], until: app.secureTextFields["setup.password"])
         type(password, into: app.secureTextFields["setup.password"])
         type(password, into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
