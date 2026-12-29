@@ -94,7 +94,7 @@ class UITestCase: XCTestCase {
     /// before 24 words were copied off the screen and three of them typed in again.
     func launch(reset: Bool, arguments: [String] = [], sheetIsKept: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + arguments
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "--no-animations"] + arguments
         if sheetIsKept {
             app.launchArguments.append("--recovery-sheet-kept")
         }

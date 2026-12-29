@@ -52,6 +52,12 @@ struct CardSafeApp: App {
         }
         #endif
         #if DEBUG
+        // A UI test waits for every animation to end before its next step.
+        if ProcessInfo().arguments.contains("--no-animations") {
+            UIView.setAnimationsEnabled(false)
+        }
+        #endif
+        #if DEBUG
         // Spares a UI test that is not about the setup the way through it.
         if let argument = ProcessInfo().arguments.firstIndex(of: "--vault-open"), ProcessInfo().arguments.count > argument + 1 {
             vault.createPasswordAtLaunch(ProcessInfo().arguments[argument + 1])
