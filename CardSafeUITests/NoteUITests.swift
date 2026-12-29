@@ -9,12 +9,12 @@ final class NoteUITests: UITestCase {
         app.collectionViews.staticTexts["Wallet"].tap()
         XCTAssertFalse(app.staticTexts["apfel birne kirsche"].exists)
         app.buttons["Anzeigen"].tap()
-        XCTAssertTrue(app.staticTexts["apfel birne kirsche"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["apfel birne kirsche"].appears(within: 5))
 
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["list.lock"].tap()
         unlock(app)
-        XCTAssertTrue(app.collectionViews.staticTexts["Wallet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.collectionViews.staticTexts["Wallet"].appears(within: 5))
     }
 
     @MainActor
@@ -25,15 +25,15 @@ final class NoteUITests: UITestCase {
 
         app.buttons["note.edit"].tap()
         let title = app.textFields["note.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.appears(within: 5))
         title.tap()
         title.typeText(" 2")
         app.buttons["note.save"].tap()
-        XCTAssertTrue(app.navigationBars["Wallet 2"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Wallet 2"].appears(within: 5))
 
         app.buttons["note.delete"].tap()
         app.alerts.buttons["Löschen"].tap()
-        XCTAssertTrue(app.buttons["list.addFirst"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.addFirst"].appears(within: 5))
     }
 
     @MainActor

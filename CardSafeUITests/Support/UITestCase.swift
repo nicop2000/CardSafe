@@ -24,7 +24,7 @@ class UITestCase: XCTestCase {
     @MainActor
     func shownWords(in app: XCUIApplication) -> [String] {
         let shown = secretWords(in: app)
-        XCTAssertTrue(shown.waitForExistence(timeout: 5))
+        XCTAssertTrue(shown.appears(within: 5))
         return shown.label.split(separator: " ").map(String.init).filter { $0.allSatisfy(\.isLetter) }
     }
 
@@ -43,7 +43,7 @@ class UITestCase: XCTestCase {
     @MainActor
     func turnOnSync(in app: XCUIApplication) {
         let toggle = app.switches["settings.sync"]
-        if !toggle.waitForExistence(timeout: 3) {
+        if !toggle.appears(within: 3) {
             app.swipeUp()
         }
         toggle.switches.firstMatch.tap()
@@ -71,10 +71,10 @@ class UITestCase: XCTestCase {
     @MainActor
     func tap(_ element: XCUIElement, until expected: XCUIElement) {
         var taps = 0
-        while taps < 3, !expected.exists, element.waitForExistence(timeout: 5) {
+        while taps < 3, !expected.exists, element.appears(within: 5) {
             element.tap()
             taps += 1
-            _ = expected.waitForExistence(timeout: 3)
+            _ = expected.appears(within: 3)
         }
     }
 
@@ -86,7 +86,7 @@ class UITestCase: XCTestCase {
         editor.tap()
         editor.typeText(content)
         app.buttons["note.save"].tap()
-        XCTAssertTrue(app.collectionViews.staticTexts[title].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.collectionViews.staticTexts[title].appears(within: 5))
     }
 
     @MainActor
@@ -110,7 +110,7 @@ class UITestCase: XCTestCase {
     @MainActor
     func launchUnlocked(arguments: [String] = []) -> XCUIApplication {
         let app = launch(reset: true, arguments: arguments + ["--vault-open", password])
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
         return app
     }
 
@@ -129,12 +129,11 @@ class UITestCase: XCTestCase {
     @MainActor
     func confirmWithAppPassword(in app: XCUIApplication, password: String = "Tisch-4821") {
         let field = app.alerts.secureTextFields["confirm.password"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(within: 5))
         field.typeText(password)
         app.alerts.buttons["OK"].tap()
         // Above a keyboard the alert moves up once its field has the focus, and a tap during that move misses the button.
-        let stillFilled = NSPredicate { _, _ in field.exists && (field.value as? String)?.contains("•") == true }
-        if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: stillFilled, object: nil)], timeout: 2) == .completed {
+        if !field.disappears(within: 2), (field.value as? String)?.contains("•") == true {
             app.alerts.buttons["OK"].tap()
         }
     }
@@ -145,12 +144,12 @@ class UITestCase: XCTestCase {
         type(password, into: app.secureTextFields["setup.password"])
         type(password, into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
-        XCTAssertTrue(app.buttons["setup.finish"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["setup.finish"].appears(within: 5))
     }
 
     @MainActor
     func replaceText(in field: XCUIElement, with text: String) {
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
+        XCTAssertTrue(field.appears(within: 5), "Missing field \(field)")
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + text)
     }
@@ -166,10 +165,9 @@ class UITestCase: XCTestCase {
     @MainActor
     func expect(_ expected: String, as attribute: String = "value", in element: XCUIElement,
                         _ message: String = "", line: UInt = #line) {
-        let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "%K == %@", attribute, expected), object: element)
-        if XCTWaiter.wait(for: [reached], timeout: 10) != .completed {
-            let shown = attribute == "label" ? element.label : element.value as? String
-            XCTAssertEqual(shown, expected, message, line: line)
+        let shown = { attribute == "label" ? element.label : element.value as? String }
+        if !poll(for: 10, until: { element.exists && shown() == expected }) {
+            XCTAssertEqual(shown(), expected, message, line: line)
         }
     }
 
@@ -177,9 +175,7 @@ class UITestCase: XCTestCase {
     @MainActor
     func waitForWords(_ count: Int, in identifier: String, of app: XCUIApplication) {
         let label = app.staticTexts["\(identifier).count"]
-        let reached = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", "\(count) von 24 Wörtern"), object: label)
-        XCTAssertEqual(XCTWaiter.wait(for: [reached], timeout: 15), .completed, "Got \(label.label)")
+        XCTAssertTrue(poll(for: 15) { label.exists && label.label == "\(count) von 24 Wörtern" }, "Got \(label.label)")
     }
 
     @MainActor
@@ -201,7 +197,7 @@ class UITestCase: XCTestCase {
         openNewCard(in: app)
         type(number, into: app.textFields["card.number"])
         app.buttons["card.save"].tap()
-        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 5))
     }
 
     @MainActor
@@ -212,15 +208,38 @@ class UITestCase: XCTestCase {
     @MainActor
     func allowFaceIDIfAsked() {
         let permissionAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-        if permissionAlert.waitForExistence(timeout: 3) {
+        if permissionAlert.appears(within: 3) {
             permissionAlert.buttons.element(boundBy: permissionAlert.buttons.count - 1).tap()
         }
     }
 
     @MainActor
     func type(_ text: String, into field: XCUIElement) {
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "Missing field \(field)")
+        XCTAssertTrue(field.appears(within: 5), "Missing field \(field)")
         field.tap()
         field.typeText(text)
+    }
+}
+
+/// XCTest's own waits look for the first time a second after they were asked, also at what is already there.
+@MainActor
+func poll(for timeout: TimeInterval, until condition: () -> Bool) -> Bool {
+    let deadline = Date(timeIntervalSinceNow: timeout)
+    while !condition() {
+        guard Date() < deadline else { return false }
+        Thread.sleep(forTimeInterval: 0.1)
+    }
+    return true
+}
+
+extension XCUIElement {
+    @MainActor
+    func appears(within timeout: TimeInterval) -> Bool {
+        poll(for: timeout) { exists }
+    }
+
+    @MainActor
+    func disappears(within timeout: TimeInterval) -> Bool {
+        poll(for: timeout) { !exists }
     }
 }

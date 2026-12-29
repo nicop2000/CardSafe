@@ -9,7 +9,7 @@ final class SetupAndLockUITests: UITestCase {
         type("Tisch-9999", into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
 
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
         app.alerts.buttons.firstMatch.tap()
         XCTAssertTrue(app.secureTextFields["setup.password"].exists)
         XCTAssertFalse(app.secureTextFields["lock.password"].exists)
@@ -23,7 +23,7 @@ final class SetupAndLockUITests: UITestCase {
         let strength = app.staticTexts["setup.strength"]
 
         type("12345678", into: field)
-        XCTAssertTrue(strength.waitForExistence(timeout: 5))
+        XCTAssertTrue(strength.appears(within: 5))
         XCTAssertEqual(strength.label, "Schwach")
 
         field.typeText("-Tisch")
@@ -41,18 +41,18 @@ final class SetupAndLockUITests: UITestCase {
         app.buttons["setup.acceptWeak"].tap()
         app.buttons["setup.save"].tap()
 
-        XCTAssertTrue(app.buttons["setup.finish"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["setup.finish"].appears(within: 5))
     }
 
     @MainActor
     func testWelcomeLeadsToBothWaysOfSettingUp() {
         let app = launch(reset: true)
         app.buttons["setup.otherDevice"].tap()
-        XCTAssertTrue(app.staticTexts["guide.searching"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["guide.searching"].appears(within: 5))
         app.navigationBars.buttons.firstMatch.tap()
 
         app.buttons["setup.new"].tap()
-        XCTAssertTrue(app.secureTextFields["setup.password"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.secureTextFields["setup.password"].appears(within: 5))
     }
 
     @MainActor
@@ -60,11 +60,11 @@ final class SetupAndLockUITests: UITestCase {
         let app = launch(reset: true, arguments: ["--other-device-creates-vault", password])
         app.buttons["setup.otherDevice"].tap()
 
-        XCTAssertTrue(app.buttons["setup.foundContinue"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["setup.foundContinue"].appears(within: 20))
         app.buttons["setup.foundContinue"].tap()
-        XCTAssertTrue(app.staticTexts["lock.firstUnlockHint"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["lock.firstUnlockHint"].appears(within: 5))
         unlock(app)
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
     }
 
     @MainActor
@@ -75,7 +75,7 @@ final class SetupAndLockUITests: UITestCase {
         finishSetup(in: app)
 
         app.buttons["list.settings"].tap()
-        XCTAssertTrue(app.buttons["devices.this"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["devices.this"].appears(within: 5))
         XCTAssertTrue(app.buttons["devices.this"].label.contains("Mein Testgerät"))
     }
 
@@ -87,7 +87,7 @@ final class SetupAndLockUITests: UITestCase {
         type("1234567", into: app.secureTextFields["setup.confirm"])
         app.buttons["setup.save"].tap()
 
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
         app.alerts.buttons.firstMatch.tap()
         XCTAssertTrue(app.secureTextFields["setup.password"].exists)
         XCTAssertFalse(app.buttons["list.add"].exists)
@@ -97,17 +97,17 @@ final class SetupAndLockUITests: UITestCase {
     func testSetupUnlocksAndWrongPasswordKeepsAppLocked() {
         let app = launch(reset: true)
         setUpPassword(in: app)
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
         app.buttons["list.lock"].tap()
 
         type("wrong", into: app.secureTextFields["lock.password"])
         app.buttons["lock.unlock"].tap()
 
-        XCTAssertTrue(app.staticTexts["lock.error"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["lock.error"].appears(within: 5))
         XCTAssertFalse(app.buttons["list.add"].exists)
 
         unlock(app)
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
     }
 
     @MainActor
@@ -115,7 +115,7 @@ final class SetupAndLockUITests: UITestCase {
         let app = launchUnlocked()
         app.buttons["list.lock"].tap()
 
-        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.secureTextFields["lock.password"].appears(within: 5))
         XCTAssertFalse(app.buttons["list.add"].exists)
     }
 
@@ -126,12 +126,12 @@ final class SetupAndLockUITests: UITestCase {
         XCUIDevice.shared.press(.home)
         sleep(1)
         app.activate()
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5), "A short absence must not lock the app")
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5), "A short absence must not lock the app")
 
         XCUIDevice.shared.press(.home)
         sleep(8)
         app.activate()
-        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 5), "The app must be locked after the grace period")
+        XCTAssertTrue(app.secureTextFields["lock.password"].appears(within: 5), "The app must be locked after the grace period")
         XCTAssertFalse(app.buttons["list.add"].exists)
     }
 
@@ -148,9 +148,9 @@ final class SetupAndLockUITests: UITestCase {
         sleep(2)
         SimulatorBiometrics.matchFace()
 
-        XCTAssertTrue(app.buttons["setup.new"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["setup.new"].appears(within: 10))
         setUpPassword(in: app)
-        XCTAssertTrue(app.buttons["list.add"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
         XCTAssertFalse(cardRow(endingIn: "4242", in: app).exists)
     }
 
@@ -170,7 +170,7 @@ final class SetupAndLockUITests: UITestCase {
 
         let relaunched = launch(reset: false)
         unlock(relaunched)
-        XCTAssertTrue(cardRow(endingIn: "4242", in: relaunched).waitForExistence(timeout: 5))
+        XCTAssertTrue(cardRow(endingIn: "4242", in: relaunched).appears(within: 5))
     }
 
     @MainActor
@@ -185,9 +185,9 @@ final class SetupAndLockUITests: UITestCase {
         sleep(2)
         SimulatorBiometrics.matchFace()
 
-        XCTAssertTrue(cardRow(endingIn: "4242", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 10))
         // The face was shown later than the app waits before it locks while away.
-        XCTAssertFalse(app.secureTextFields["lock.password"].waitForExistence(timeout: 5), "The time under the prompt is no time away")
+        XCTAssertFalse(app.secureTextFields["lock.password"].appears(within: 5), "The time under the prompt is no time away")
     }
 
     @MainActor
@@ -210,7 +210,7 @@ final class SetupAndLockUITests: UITestCase {
         let app = launchUnlocked()
         app.buttons["list.lock"].tap()
 
-        XCTAssertTrue(app.secureTextFields["lock.password"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.secureTextFields["lock.password"].appears(within: 5))
         XCTAssertFalse(app.buttons["faceid"].exists)
     }
 }
