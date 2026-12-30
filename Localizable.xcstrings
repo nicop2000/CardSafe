@@ -4673,6 +4673,22 @@
         }
       }
     },
+    "Lege den Finger auf Touch ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place your finger on Touch ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon el dedo en Touch ID"
+          }
+        }
+      }
+    },
     "Leicht zu erraten. Nutze mehr Zeichen und mische Buchstaben, Ziffern und Sonderzeichen." : {
       "localizations" : {
         "en" : {
@@ -6333,6 +6349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Título"
+          }
+        }
+      }
+    },
+    "Touch ID erneut versuchen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Touch ID again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentar Touch ID"
           }
         }
       }

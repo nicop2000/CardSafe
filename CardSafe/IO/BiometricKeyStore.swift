@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import KeychainManager
+import LocalAuthentication
 
 /// Keeps a copy of the data key this device writes with behind Face ID or Touch ID.
 /// Enrolling a new face or finger invalidates the copy, so the app password is needed again.
@@ -21,9 +22,9 @@ struct BiometricKeyStore {
         items.hasItem(key: itemKey)
     }
 
-    /// Returns once the system has asked for Face ID or Touch ID.
-    func load(reason: String) async -> DataKey? {
-        guard let stored: [UUID: Data] = try? await items.fetchItem(key: itemKey, reason: reason),
+    /// Returns once the system has asked for Face ID or Touch ID, in the given context.
+    func load(reason: String, context: LAContext = LAContext()) async -> DataKey? {
+        guard let stored: [UUID: Data] = try? await items.fetchItem(key: itemKey, reason: reason, context: context),
               stored.count == 1, let (id, key) = stored.first else {
             return nil
         }
