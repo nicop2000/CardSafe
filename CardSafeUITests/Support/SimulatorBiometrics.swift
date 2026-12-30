@@ -1,10 +1,17 @@
-import Foundation
+import LocalAuthentication
 import notify
+import XCTest
 
 /// Drives the simulator's Face ID from a UI test, the same way the Simulator's Features menu does.
 enum SimulatorBiometrics {
+    /// Returns once the system knows about it. A prompt that comes up before asks for the device passcode,
+    /// and a face shown to that one has no effect.
+    @MainActor
     static func enroll() {
         setEnrolled(true)
+        XCTAssertTrue(poll(for: 15) {
+            LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        }, "The simulator did not take the face")
     }
 
     static func unenroll() {

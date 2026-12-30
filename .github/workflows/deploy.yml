@@ -49,8 +49,9 @@ jobs:
           xcode-version: latest-stable
       - name: Run UI tests
         run: .github/scripts/run-tests.sh UITests
+      # Also of a green run: a test that passed only when repeated shows here what went wrong first.
       - name: Upload test results
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-results
