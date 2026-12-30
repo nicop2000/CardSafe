@@ -218,6 +218,9 @@ struct LockScreen: View {
             } else if vault.missingSecret != nil {
                 // No password was tried: the secret it would be tried with is not here. The screen asks for that now.
                 attempt = .none
+            } else if vault.foundDifferentVault {
+                // The password was right for the vault that lies here. The screen asks whether to take that one over.
+                attempt = .none
             } else {
                 attempt = .rejected
                 withAnimation(.linear(duration: 0.45)) {

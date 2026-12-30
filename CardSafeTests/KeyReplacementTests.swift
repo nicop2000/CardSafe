@@ -357,6 +357,10 @@ final class KeyReplacementTests {
         #expect(phone.foundDifferentVault)
         #expect(phone.passwordChangedElsewhere == false)
         #expect(throws: VaultError.self) { try phone.save(Card.amex) }
+        #expect(phone.attemptsBeforeWait == FailedAttempts.freeAttempts, "The password fits the vault found here, so it is not a wrong one")
+        #expect(await phone.unlock(password: "secret-99") == false)
+        #expect(phone.foundDifferentVault == false, "The last password fits nothing here, so it is a wrong one")
+        #expect(phone.attemptsBeforeWait == FailedAttempts.freeAttempts - 1)
         let relaunched = makeVault("Phone", defaults: defaults)
         #expect(await relaunched.unlock(password: "secret-12") == false)
 
