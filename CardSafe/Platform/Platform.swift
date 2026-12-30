@@ -38,6 +38,17 @@ extension Color {
     }
 }
 
+extension Bundle {
+    /// On the Mac the title names the window, so it tells the development app from the App Store app.
+    static var appTitle: Text {
+        #if os(macOS)
+        Text(verbatim: main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "CardSafe")
+        #else
+        Text("CardSafe")
+        #endif
+    }
+}
+
 extension ToolbarItemPlacement {
     #if os(macOS)
     static let listLock = ToolbarItemPlacement.automatic
