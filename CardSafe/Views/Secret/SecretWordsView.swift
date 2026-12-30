@@ -80,4 +80,25 @@ enum QRCode {
         guard let output = filter.outputImage else { return nil }
         return CIContext().createCGImage(output, from: output.extent)
     }
+
+    /// The dark squares as shapes, with the first row at the top of a frame whose origin is at the top left.
+    /// A PDF viewer smooths a small image when it enlarges it, however it was drawn.
+    static func squares(of image: CGImage, in frame: CGRect) -> CGPath {
+        let path = CGMutablePath()
+        let width = image.width, height = image.height
+        guard let bitmap = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return path }
+        bitmap.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let pixels = bitmap.data?.assumingMemoryBound(to: UInt8.self) else { return path }
+        let side = CGSize(width: frame.width / CGFloat(width), height: frame.height / CGFloat(height))
+        for row in 0..<height {
+            for column in 0..<width where pixels[row * width + column] < 128 {
+                path.addRect(CGRect(
+                    x: frame.minX + CGFloat(column) * side.width, y: frame.minY + CGFloat(row) * side.height,
+                    width: side.width, height: side.height))
+            }
+        }
+        return path
+    }
 }
