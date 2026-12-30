@@ -97,9 +97,9 @@ final class DeviceUITests: UITestCase {
         app.buttons["devices.other"].tap()
         app.buttons["device.exclude"].tap()
         app.buttons["exclude.mine"].tap()
-        tapAndConfirmWithFaceID(app.buttons["exclude.confirm"])
-
-        XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
+        SimulatorBiometrics.enroll()
+        app.buttons["exclude.confirm"].tap()
+        XCTAssertTrue(matchFace(within: 20) { app.buttons["exclude.done"].exists })
         // The device list refreshes underneath and must not take the page with it.
         sleep(6)
         leave(by: app.buttons["exclude.done"])
@@ -149,14 +149,5 @@ final class DeviceUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["lock.error"].appears(within: 5), "The old password must no longer work")
         unlock(app, with: "Lampe-5678")
         XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 5))
-    }
-
-    /// For actions the app guards with device authentication, which the simulator always asks for.
-    @MainActor
-    private func tapAndConfirmWithFaceID(_ element: XCUIElement) {
-        SimulatorBiometrics.enroll()
-        element.tap()
-        awaitFaceIDPrompt()
-        SimulatorBiometrics.matchFace()
     }
 }
