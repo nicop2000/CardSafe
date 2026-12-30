@@ -13,7 +13,8 @@ final class KeychainAccessorTests {
 
     init() {
         try? manager.wipeKeychain()
-        accessor = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeychainAccessorTests.biometric"))
+        accessor = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "KeychainAccessorTests.biometric"),
+                                   deviceKey: DeviceKeyStore(service: "KeychainAccessorTests.deviceKey"))
     }
 
     deinit {
@@ -60,7 +61,7 @@ final class KeychainAccessorTests {
 
     @Test("Key records and unreadable entries are not listed as cards")
     func onlyCardsAreListed() throws {
-        try accessor.save(record: try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10), sync: false)
+        try accessor.save(record: try VaultCrypto.makeRecord(password: "secret", secret: VaultSecret(), dataKey: key, iterations: 10), sync: false)
         try manager.genericItems.saveItem(item: Data("not json".utf8), key: "bad", synchronize: false)
 
         #expect(allCards().isEmpty)
@@ -80,7 +81,7 @@ final class KeychainAccessorTests {
 
     @Test("Device records and revocations are not listed as cards or notes")
     func devicesAreNotCards() throws {
-        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, publicKey: Data(), addedAt: .distantPast, lastSeenAt: .distantPast)
         try accessor.save(device: device, sync: false, keyID: keyID, key: key)
         try accessor.revoke(deviceID: UUID(), at: .distantPast, sync: false)
 
@@ -92,7 +93,7 @@ final class KeychainAccessorTests {
 
     @Test("A device record moved to another device's slot is rejected")
     func swappedDeviceRecordIsRejected() throws {
-        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, addedAt: .distantPast, lastSeenAt: .distantPast)
+        let device = DeviceRecord(id: UUID(), name: "Phone", kind: .phone, publicKey: Data(), addedAt: .distantPast, lastSeenAt: .distantPast)
         try accessor.save(device: device, sync: false, keyID: keyID, key: key)
         let stored: Data = try manager.genericItems.fetchItem(key: VaultItemKind.device.key(for: device.id))
         try manager.genericItems.saveItem(item: stored, key: VaultItemKind.device.key(for: UUID()), synchronize: false)
@@ -107,7 +108,7 @@ final class KeychainAccessorTests {
 
         try accessor.revoke(deviceID: id, at: Date(timeIntervalSince1970: 5), sync: false)
 
-        #expect(accessor.isRevoked(deviceID: id))
+        #expect(accessor.isRevoked(deviceID: id) == true)
         let stored: Data = try manager.genericItems.fetchItem(key: "revoked." + id.uuidString)
         #expect(try JSONDecoder().decode(DeviceRevocation.self, from: stored).deviceID == id)
     }
@@ -134,6 +135,21 @@ final class KeychainAccessorTests {
         #expect(copy(of: Card.visa.id, synced: false) != nil)
     }
 
+    @Test("An exclusion can be read while the device is locked, also one that was stored otherwise before, and stays so when sync changes")
+    func exclusionIsReadableWhileLocked() throws {
+        let id = UUID()
+        let itemKey = VaultItemKind.revocation.key(for: id)
+        try manager.genericItems.saveItem(item: Data(), key: itemKey, accessLevel: .whenUnlocked, synchronize: false)
+
+        try accessor.revoke(deviceID: id, at: .distantPast, sync: false)
+        #expect(manager.genericItems.accessLevelFor(key: itemKey) == .afterFirstUnlock)
+
+        accessor.setSync(true)
+        #expect(manager.genericItems.accessLevelFor(key: itemKey) == .afterFirstUnlock)
+        #expect(accessor.isRevoked(deviceID: id) == true)
+        #expect(manager.genericItems.allKeys() == [itemKey])
+    }
+
     @Test("setSync merges leftover duplicates and keeps the iCloud version")
     func setSyncResolvesDuplicates() throws {
         let stale = Data("stale".utf8)
@@ -149,7 +165,7 @@ final class KeychainAccessorTests {
 
     @Test("setSync moves key records along with the cards")
     func setSyncMovesEverything() throws {
-        let record = try VaultCrypto.makeRecord(password: "secret", dataKey: key, iterations: 10)
+        let record = try VaultCrypto.makeRecord(password: "secret", secret: VaultSecret(), dataKey: key, iterations: 10)
         try accessor.save(record: record, sync: false)
         try accessor.save(card: Card.visa, sync: false, keyID: keyID, key: key)
 
@@ -171,7 +187,19 @@ final class KeychainAccessorTests {
         try accessor.resetEverything()
 
         #expect(manager.genericItems.allKeys().isEmpty)
-        #expect(!accessor.hasPassword)
+        #expect(accessor.storedVault == .absent)
+    }
+
+    @Test("Many looks at once whether the keychain can be read all find that it can")
+    func readabilityIsFoundByManyAtOnce() async {
+        let answers = await withTaskGroup(of: Bool.self) { group in
+            for _ in 0..<200 {
+                group.addTask { KeychainAccessor.canStoreUnlockedItem() }
+            }
+            return await group.reduce(into: [Bool]()) { $0.append($1) }
+        }
+
+        #expect(!answers.contains(false))
     }
 
     private func allCards() -> [Card] {

@@ -8,8 +8,11 @@ enum VaultItemKind: CaseIterable {
     case note
     case keyRecord
     case retiredKey
+    case joinHandover
     case device
     case revocation
+    case envelope
+    case keptSheet
 
     init(key: String) {
         self = Self.allCases.first { kind in kind.prefix.map(key.hasPrefix) ?? false } ?? .card
@@ -21,30 +24,56 @@ enum VaultItemKind: CaseIterable {
             case .note: SecureNote.idPrefix
             case .keyRecord: "vaultKey."
             case .retiredKey: "retiredKey."
+            case .joinHandover: "joinedKey."
             case .device: "device."
             case .revocation: "revoked."
+            case .envelope: "envelope."
+            case .keptSheet: "sheetKept."
         }
     }
 
-    /// The keychain key of the key record, retired key, device record or revocation that belongs to `id`.
+    /// The keychain key of the key record, retired key, join handover, device record, revocation or envelope
+    /// that belongs to `id`.
     func key(for id: UUID) -> String {
         (prefix ?? "") + id.uuidString
     }
 }
 
-/// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes
-/// and device records and revocations.
+/// Reads and writes the vault's keychain items: key records, retired keys, encrypted cards, notes,
+/// device records, revocations and the envelopes that carry a new secret to a device.
 class KeychainAccessor {
     private let keychainManager: KeychainManager
     let biometricKeys: BiometricKeyStore
     let failedAttempts: FailedAttemptStore
+    let secret: VaultSecretStore
+    let deviceKey: DeviceKeyStore
+    /// Whether the keychain hands out items that need an unlocked device. A listing leaves them out while
+    /// the device is locked, so an empty one means nothing then.
+    private let isReadable: () -> Bool
 
     init(keychainManager: KeychainManager = KeychainManager(serviceName: "CardSafe", accessGroup: nil),
          biometricKeys: BiometricKeyStore = BiometricKeyStore(service: "CardSafe.biometric"),
-         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts")) {
+         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts"),
+         secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret"),
+         deviceKey: DeviceKeyStore = DeviceKeyStore(service: "CardSafe.deviceKey"),
+         isReadable: @escaping () -> Bool = KeychainAccessor.canStoreUnlockedItem) {
+        self.isReadable = isReadable
         self.keychainManager = keychainManager
         self.biometricKeys = biometricKeys
         self.failedAttempts = failedAttempts
+        self.secret = secret
+        self.deviceKey = deviceKey
+    }
+
+    /// An item of the class the vault's items have can only be stored while such items can be read.
+    static func canStoreUnlockedItem() -> Bool {
+        let probe = KeychainManager(serviceName: "CardSafe.probe", accessGroup: nil).genericItems
+        // An item of its own for each call: two calls at once on one item take it away from each other,
+        // and the one that then fails would report a keychain that cannot be read.
+        let key = "probe." + UUID().uuidString
+        defer { try? probe.deleteItem(key: key, synchronize: false) }
+        return (try? probe.saveItem(
+            item: true, key: key, accessLevel: .whenUnlockedThisDeviceOnly, synchronize: false, updateWhenExists: true)) != nil
     }
 
     private var items: GenericItemsManager { keychainManager.genericItems }
@@ -92,12 +121,14 @@ class KeychainAccessor {
     enum StoredVault {
         case present
         case absent
-        /// Items with a key record's name are there and could not be read. They may well be a vault.
+        /// Items with a key record's name are there and could not be read, or the device is locked and
+        /// nothing can be said about what is there. It may well be a vault.
         case unreadable
     }
 
     var storedVault: StoredVault {
-        var unreadable = false
+        // Before the listing: a device that is unlocked in between has then not been taken for an empty one.
+        var unreadable = !isReadable()
         for key in itemKeys(of: .keyRecord) {
             do {
                 if record(from: try keyRecordData(itemKey: key), itemKey: key) != nil {
@@ -109,10 +140,6 @@ class KeychainAccessor {
             }
         }
         return unreadable ? .unreadable : .absent
-    }
-
-    var hasPassword: Bool {
-        storedVault != .absent
     }
 
     /// True when a key record lives in iCloud, which only happens while sync is turned on on some device.
@@ -177,21 +204,50 @@ class KeychainAccessor {
         return usable
     }
 
-    /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key.
+    /// Moves every card, note and device record that is sealed with one of the `retired` keys to the given key,
+    /// except the device records that are to be left behind.
     /// What cannot be read or written now stays as it is and is moved by a later call.
-    func reseal(from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool) {
+    func reseal(
+        from retired: [UUID: SymmetricKey], to keyID: UUID, key: SymmetricKey, sync: Bool,
+        leavingBehind isLeftBehind: (DeviceRecord) -> Bool = { _ in false }) {
         for itemID in items.allKeys() where [.card, .note, .device].contains(VaultItemKind(key: itemID)) {
             guard let data: Data = try? items.fetchItem(key: itemID),
                   let encrypted = try? JSONDecoder().decode(EncryptedCard.self, from: data),
-                  let oldKey = retired[encrypted.keyID],
-                  let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else {
+                  let oldKey = retired[encrypted.keyID] else {
                 continue
             }
+            if VaultItemKind(key: itemID) == .device,
+               let device: DeviceRecord = try? VaultCrypto.open(encrypted, id: itemID, key: oldKey), isLeftBehind(device) {
+                continue
+            }
+            guard let moved = try? VaultCrypto.reseal(encrypted, id: itemID, from: oldKey, to: keyID, key: key) else { continue }
             do {
                 try store(try JSONEncoder().encode(moved), key: itemID, sync: sync)
             } catch {
                 print("Could not move item \(itemID) to the new key: \(error)")
             }
+        }
+    }
+
+    // MARK: - Joined vaults
+
+    /// The handover that leads the devices of a joined vault to the vault that took it over, stored under
+    /// the key it leads away from. It has an item of its own because every device that joins the two vaults
+    /// writes the same one, while a key record is also written when its password changes: kept in the record,
+    /// the handover or the new password would be lost whenever two devices write at once.
+    func save(joinHandover: Handover, sync: Bool) throws {
+        try store(try JSONEncoder().encode(joinHandover), key: VaultItemKind.joinHandover.key(for: joinHandover.from), sync: sync)
+    }
+
+    /// Anyone who reaches the keychain can write one. Whether it holds is for its signature to say.
+    func joinHandovers() -> [Handover] {
+        itemKeys(of: .joinHandover).compactMap { key in
+            guard let data: Data = try? items.fetchItem(key: key),
+                  let handover = try? JSONDecoder().decode(Handover.self, from: data),
+                  handover.kind == .join, VaultItemKind.joinHandover.key(for: handover.from) == key else {
+                return nil
+            }
+            return handover
         }
     }
 
@@ -276,9 +332,74 @@ class KeychainAccessor {
         try store(try JSONEncoder().encode(revocation), key: VaultItemKind.revocation.key(for: deviceID), sync: sync)
     }
 
-    func isRevoked(deviceID: UUID) -> Bool {
-        let stored: Data? = try? items.fetchItem(key: VaultItemKind.revocation.key(for: deviceID))
-        return stored != nil
+    /// Nil when that could not be read. A note that an earlier version of the app stored is not readable
+    /// while the device is locked.
+    func isRevoked(deviceID: UUID) -> Bool? {
+        do {
+            let _: Data = try items.fetchItem(key: VaultItemKind.revocation.key(for: deviceID))
+            return true
+        } catch KeychainError.itemNotFound {
+            return false
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: - Envelopes
+
+    func save(envelope: SecretEnvelope, sync: Bool) throws {
+        try store(try JSONEncoder().encode(envelope), key: VaultItemKind.envelope.key(for: envelope.deviceID), sync: sync)
+    }
+
+    /// Nil as well when the item holds an envelope made out to another device.
+    func envelope(for deviceID: UUID) -> SecretEnvelope? {
+        guard let data: Data = try? items.fetchItem(key: VaultItemKind.envelope.key(for: deviceID)),
+              let envelope = try? JSONDecoder().decode(SecretEnvelope.self, from: data), envelope.deviceID == deviceID else {
+            return nil
+        }
+        return envelope
+    }
+
+    /// The keychain keys of the envelopes, whatever they hold.
+    func envelopeKeys() -> [String] {
+        itemKeys(of: .envelope)
+    }
+
+    /// The data key the envelope stored under the given keychain key says it belongs to.
+    func keyID(ofEnvelope key: String) -> UUID? {
+        guard let data: Data = try? items.fetchItem(key: key) else { return nil }
+        return (try? JSONDecoder().decode(SecretEnvelope.self, from: data))?.keyID
+    }
+
+    func deleteEnvelope(key: String) {
+        try? items.deleteItem(key: key)
+    }
+
+    // MARK: - Recovery sheet
+
+    private func keptSheetKey(secretID: Data) -> String {
+        "sheetKept." + secretID.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Tells the other devices that the recovery sheet of this secret exists. The item holds nothing but
+    /// the secret's id, which every key record shows as well. Anyone who reaches the keychain can write it,
+    /// so it is read for one thing only: whether to remind of a sheet for a secret that replaced another.
+    /// The sheet that a new vault requires on the device that made it is not lifted by it.
+    func markSheetKept(secretID: Data, sync: Bool) throws {
+        try store(secretID, key: keptSheetKey(secretID: secretID), sync: sync)
+    }
+
+    func isSheetKept(secretID: Data) -> Bool {
+        let stored: Data? = try? items.fetchItem(key: keptSheetKey(secretID: secretID))
+        return stored == secretID
+    }
+
+    /// Removes the marks of every other secret.
+    func forgetKeptSheets(except secretIDs: [Data]) {
+        let kept = secretIDs.map(keptSheetKey)
+        for key in itemKeys(of: .keptSheet) where !kept.contains(key) {
+            try? items.deleteItem(key: key)
+        }
     }
 
     // MARK: - Sync
@@ -303,7 +424,10 @@ class KeychainAccessor {
     }
 
     func store<T: Encodable>(_ item: T, key: String, sync: Bool) throws {
-        try items.saveItem(item: item, key: key, synchronize: sync, updateWhenExists: true)
+        // The watch is answered while the device is locked, and an exclusion has to be seen then.
+        // The note holds a device's id and a date, neither of which is secret.
+        let accessLevel: KeychainItemAccessLevel = VaultItemKind(key: key) == .revocation ? .afterFirstUnlock : .whenUnlocked
+        try items.saveItem(item: item, key: key, accessLevel: accessLevel, synchronize: sync, updateWhenExists: true)
         do {
             try items.deleteItem(key: key, synchronize: !sync)
         } catch KeychainError.itemNotFound {
@@ -315,6 +439,8 @@ class KeychainAccessor {
     func resetEverything() throws {
         biometricKeys.delete()
         failedAttempts.reset()
+        secret.delete()
+        deviceKey.delete()
         try keychainManager.wipeKeychain()
     }
 }

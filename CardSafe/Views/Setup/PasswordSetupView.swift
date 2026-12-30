@@ -28,7 +28,7 @@ struct PasswordSetupView: View {
             MainActionButton(title: "Passwort speichern", isBusy: isSaving, action: savePassword)
                 .disabled(!entry.isComplete)
                 .accessibilityIdentifier("setup.save")
-            Label("Merke dir das Passwort gut, denn es kann nicht wiederhergestellt werden.", systemImage: "exclamationmark.triangle")
+            Label("Merke dir das Passwort gut. Vergisst du es, kannst du es nur mit Face ID oder Touch ID und den 24 Wörtern vom Wiederherstellungsbogen ersetzen.", systemImage: "exclamationmark.triangle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

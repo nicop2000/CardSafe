@@ -16,7 +16,7 @@ struct DeviceGuideView: View {
         GuardianPage(spacing: 16) {
             header
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                GuideStepCard(number: index + 1, step: step, isDone: step.hasSyncToggle && isSyncOnHere)
+                GuideStepCard(number: index + 1, step: step, isDone: step.extra == .syncToggle && isSyncOnHere)
             }
             switch perspective {
                 case .newDevice:
@@ -60,7 +60,7 @@ struct DeviceGuideView: View {
             case .establishedDevice:
                 GuardianSpeech(
                     mood: isSyncOnHere ? .happy : .waving, size: 110,
-                    line: isSyncOnHere ? "Dieses Gerät ist bereit. Weiter geht es mit Schritt 2." : "In drei Schritten bin ich auch auf deinem anderen Gerät."
+                    line: isSyncOnHere ? "Dieses Gerät ist bereit. Weiter geht es mit Schritt 2." : "In vier Schritten bin ich auch auf deinem anderen Gerät."
                 )
         }
     }
@@ -71,16 +71,21 @@ struct DeviceGuideView: View {
                 GuideStep(scene: .syncSwitch, title: "Synchronisierung einschalten",
                           text: "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein."),
                 GuideStep(scene: .sameAccount, title: "Derselbe Apple-Account", text: Self.accountText),
+                GuideStep(scene: .secret, title: "Tresorschlüssel scannen",
+                          text: "Lass diese Seite geöffnet. Sobald deine Daten da sind, fragt CardSafe nach dem Tresorschlüssel. Dein anderes Gerät zeigt ihn in den Einstellungen unter „Weiteres Gerät hinzufügen“, und er steht auf deinem Wiederherstellungsbogen."),
                 GuideStep(scene: .password, title: "Bisheriges Passwort eingeben",
-                          text: "Lass diese Seite geöffnet. Sobald deine Daten da sind, gibst du das Passwort von deinem anderen Gerät ein.")
+                          text: "Zum Schluss gibst du das Passwort von deinem anderen Gerät ein.")
             ]
             case .establishedDevice: [
                 GuideStep(scene: .syncSwitch, title: "Synchronisierung einschalten",
                           text: "Deine Einträge wandern verschlüsselt über iCloud. Ohne dein Passwort kann sie niemand lesen.",
-                          hasSyncToggle: true),
+                          extra: .syncToggle),
                 GuideStep(scene: .sameAccount, title: "Derselbe Apple-Account", text: Self.accountText),
-                GuideStep(scene: .password, title: "CardSafe dort öffnen",
-                          text: "Installiere CardSafe auf dem anderen Gerät, wähle „Ich nutze CardSafe schon“ und gib dein Passwort von hier ein.")
+                GuideStep(scene: .secret, title: "Tresorschlüssel scannen",
+                          text: "Installiere CardSafe auf dem anderen Gerät und wähle „Ich nutze CardSafe schon“. Es fragt nach dem Tresorschlüssel: Zeig ihn hier an und scanne ihn mit dem anderen Gerät.",
+                          extra: .secret),
+                GuideStep(scene: .password, title: "Passwort eingeben",
+                          text: "Zum Schluss gibst du auf dem anderen Gerät dein Passwort von hier ein.")
             ]
         }
     }
@@ -122,17 +127,26 @@ private struct GuideStep {
     let scene: GuideScene
     let title: LocalizedStringKey
     let text: LocalizedStringKey
-    var hasSyncToggle = false
+    var extra = Extra.none
+
+    /// What a step offers to do right here.
+    enum Extra {
+        case none
+        case syncToggle
+        case secret
+    }
 }
 
 private struct GuideStepCard: View {
     let number: Int
     let step: GuideStep
     let isDone: Bool
+    @EnvironmentObject private var vault: Vault
+    @State private var shownSecret: VaultSecret?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            GuideIllustration(scene: step.scene, isSwitchOn: isDone || !step.hasSyncToggle)
+            GuideIllustration(scene: step.scene, isSwitchOn: isDone || step.extra != .syncToggle)
             HStack(spacing: 10) {
                 Image(systemName: isDone ? "checkmark.circle.fill" : "\(number).circle.fill")
                     .font(.title2)
@@ -146,13 +160,35 @@ private struct GuideStepCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if step.hasSyncToggle {
-                Divider()
-                SyncToggle()
-                    .accessibilityIdentifier("guide.sync")
+            switch step.extra {
+                case .none:
+                    EmptyView()
+                case .syncToggle:
+                    Divider()
+                    SyncToggle()
+                        .accessibilityIdentifier("guide.sync")
+                case .secret:
+                    Divider()
+                    if let shownSecret {
+                        SecretWordsView(secret: shownSecret)
+                    } else {
+                        Button("Tresorschlüssel anzeigen", systemImage: "qrcode", action: showSecret)
+                            .frame(maxWidth: .infinity)
+                            .tint(.accentInk)
+                            .accessibilityIdentifier("guide.showSecret")
+                    }
             }
         }
         .panel()
+        .onChange(of: vault.state) {
+            shownSecret = nil
+        }
+    }
+
+    private func showSecret() {
+        Task {
+            shownSecret = await vault.secretAfterConfirmation()
+        }
     }
 }
 

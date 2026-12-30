@@ -17,13 +17,17 @@ struct NavRoot: View {
     private enum Sheet: Identifiable {
         case settings
         case addDevice
-        case excludeUnknown(DeviceRecord)
+        case exclude(DeviceRecord, ExclusionChoice?)
+        case recoverySheet
+        case join(Vault.SeparateVault)
 
         var id: String {
             switch self {
                 case .settings: "settings"
                 case .addDevice: "addDevice"
-                case .excludeUnknown(let device): device.id.uuidString
+                case .exclude(let device, _): device.id.uuidString
+                case .recoverySheet: "recoverySheet"
+                case .join(let separate): separate.keyID.uuidString
             }
         }
     }
@@ -106,11 +110,21 @@ struct NavRoot: View {
                     if isEmpty {
                         reload()
                     }
-                    devices = vault.devices()
+                    if vault.state == .unlocked {
+                        showDevices()
+                    }
                     try? await Task.sleep(for: .seconds(5))
                 }
             }
             .onAppear(perform: reload)
+            .onChange(of: vault.state) {
+                // The lock screen leaves this view in place, so what it holds of the entries goes with the key.
+                if vault.state == .unlocked {
+                    reload()
+                } else {
+                    forgetEntries()
+                }
+            }
             .navigationTitle("CardSafe")
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
@@ -156,7 +170,9 @@ struct NavRoot: View {
                 switch sheet {
                     case .settings: SettingsView()
                     case .addDevice: AddDeviceSheet()
-                    case .excludeUnknown(let device): ExcludeDeviceView(device: device, choice: .unknown)
+                    case .exclude(let device, let choice): ExcludeDeviceView(device: device, choice: choice)
+                    case .recoverySheet: RecoverySheetView()
+                    case .join(let separate): JoinVaultView(separate: separate, onKeepSheet: openRecoverySheet)
                 }
             }
         } detail: {
@@ -202,14 +218,21 @@ struct NavRoot: View {
 
     @ViewBuilder
     private var overview: some View {
-        let status = HomeStatus(unacknowledged: vault.unacknowledgedDevices)
+        let status = HomeStatus(
+            unacknowledged: vault.unacknowledgedDevices, standing: vault.standing(of:), separateVaults: vault.separateVaults)
         if !isEmpty || status != .allQuiet {
-            HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device in
-                sheet = .excludeUnknown(device)
+            HomeStatusSection(status: status, entryCount: cards.count + notes.count, deviceCount: devices.count) { device, choice in
+                sheet = .exclude(device, choice)
+            } onJoin: { separate in
+                sheet = .join(separate)
             }
         }
         if isEmpty {
             EmptyHomeSection(showsGuardian: status == .allQuiet, onAddCard: addCard, onAddNote: addNote)
+        }
+        // Next to a second vault as well: joining voids one of the two sheets, so the one that is missing matters more, not less.
+        if !vault.recoverySheetIsKept, status == .allQuiet || isSeparateVault(status) {
+            RecoverySheetHint(isOutdated: vault.recoverySheet == .outdated, onOpen: openRecoverySheet)
         }
         if devices.count == 1, status == .allQuiet, !settingsAccessor.addDeviceHintDismissed {
             AddDeviceHint {
@@ -219,6 +242,19 @@ struct NavRoot: View {
                 withAnimation {
                     settingsAccessor.addDeviceHintDismissed = true
                 }
+            }
+        }
+    }
+
+    private func isSeparateVault(_ status: HomeStatus) -> Bool {
+        if case .separateVault = status { return true }
+        return false
+    }
+
+    private func openRecoverySheet() {
+        Task {
+            if await vault.secretAfterConfirmation() != nil {
+                sheet = .recoverySheet
             }
         }
     }
@@ -256,11 +292,35 @@ struct NavRoot: View {
         }
     }
 
+    private func forgetEntries() {
+        cards = []
+        notes = []
+        devices = []
+        toDelete = nil
+    }
+
+    /// Only what has changed is written. Writing what is already there draws the list anew as well, and with it
+    /// a menu that stands open, where a tap can then go lost. This runs every few seconds, mostly with nothing new.
     private func reload() {
+        guard vault.state == .unlocked else { return }
         vault.moveEntriesToWriteKey()
-        cards = vault.cards()
-        notes = vault.notes()
-        devices = vault.devices()
+        let foundCards = vault.cards()
+        if foundCards != cards {
+            cards = foundCards
+        }
+        let foundNotes = vault.notes()
+        if foundNotes != notes {
+            notes = foundNotes
+        }
+        showDevices()
+        vault.refreshWatchCopies()
+    }
+
+    private func showDevices() {
+        let found = vault.devices()
+        if found != devices {
+            devices = found
+        }
     }
 
     private func addCard() {
@@ -273,23 +333,12 @@ struct NavRoot: View {
         noteDraft = NoteDraft(note: SecureNote(), isNew: true)
     }
 
-    /// The edit form shows every secret in the clear, so it asks like revealing them does.
     private func edit(_ card: Card) {
-        Task {
-            guard await confirmEditing() else { return }
-            draft = CardDraft(card: card)
-        }
+        draft = CardDraft(card: card)
     }
 
     private func edit(_ note: SecureNote) {
-        Task {
-            guard await confirmEditing() else { return }
-            noteDraft = NoteDraft(note: note, isNew: false)
-        }
-    }
-
-    private func confirmEditing() async -> Bool {
-        await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, um den Eintrag zu bearbeiten"))
+        noteDraft = NoteDraft(note: note, isNew: false)
     }
 
     private func save(_ card: Card) -> Bool {

@@ -1,0 +1,631 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "Bring dein iPhone in die Nähe und achte darauf, dass Bluetooth eingeschaltet ist." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring dein iPhone in die Nähe und achte darauf, dass Bluetooth eingeschaltet ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring your iPhone close and make sure Bluetooth is turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca tu iPhone y comprueba que Bluetooth esté activado."
+          }
+        }
+      }
+    },
+    "CardSafe" : {
+      "shouldTranslate" : false
+    },
+    "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe only shows entries on a watch that is locked with a passcode. Without one, anyone who gets hold of the watch could read them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe solo muestra entradas en un reloj bloqueado con código. Sin código, cualquiera que tenga el reloj en sus manos podría leerlas."
+          }
+        }
+      }
+    },
+    "CardSafe zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe only shows here what you share with the watch on the iPhone. While that is turned off, nothing leaves your iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CardSafe solo muestra aquí lo que compartes con el reloj en el iPhone. Mientras esté desactivado, nada sale de tu iPhone."
+          }
+        }
+      }
+    },
+    "CVV" : {
+      "shouldTranslate" : false
+    },
+    "Das iPhone hat diesen Eintrag gerade nicht herausgegeben. Vielleicht ist es außer Reichweite, oder der Eintrag ist nicht mehr für die Watch freigegeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das iPhone hat diesen Eintrag gerade nicht herausgegeben. Vielleicht ist es außer Reichweite, oder der Eintrag ist nicht mehr für die Watch freigegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iPhone did not hand out this entry just now. It may be out of reach, or the entry is no longer shared with the watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone no ha entregado esta entrada ahora mismo. Puede que esté fuera de alcance o que la entrada ya no esté compartida con el reloj."
+          }
+        }
+      }
+    },
+    "Dein iPhone ist in Reichweite, darf die freigegebenen Einträge aber gerade nicht lesen. Nach einem Neustart ist das so, bis du es einmal entsperrt hast." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone ist in Reichweite, darf die freigegebenen Einträge aber gerade nicht lesen. Nach einem Neustart ist das so, bis du es einmal entsperrt hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone is in reach, but it isn’t allowed to read the shared entries right now. After a restart it stays that way until you have unlocked it once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone está al alcance, pero ahora mismo no puede leer las entradas compartidas. Tras un reinicio es así hasta que lo desbloquees una vez."
+          }
+        }
+      }
+    },
+    "Die Watch braucht einen Code" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch braucht einen Code"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch needs a passcode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj necesita un código"
+          }
+        }
+      }
+    },
+    "Die Watch ist ausgeschaltet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch ist ausgeschaltet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch is turned off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj está desactivado"
+          }
+        }
+      }
+    },
+    "Die Watch ist eingeschaltet, aber noch kein Eintrag ist für sie freigegeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch ist eingeschaltet, aber noch kein Eintrag ist für sie freigegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch is turned on, but no entry is shared with it yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj está activado, pero aún no hay ninguna entrada compartida con él."
+          }
+        }
+      }
+    },
+    "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch couldn’t start the connection to CardSafe on the iPhone. Without it there is nothing to show here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj no ha podido iniciar la conexión con CardSafe en el iPhone. Sin ella no hay nada que mostrar aquí."
+          }
+        }
+      }
+    },
+    "Die Watch speichert keine Einträge. Sie liest sie jedes Mal frisch vom iPhone, und das erreicht sie gerade nicht." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch speichert keine Einträge. Sie liest sie jedes Mal frisch vom iPhone, und das erreicht sie gerade nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch stores no entries. It reads them from the iPhone every time, and right now it cannot reach it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj no guarda entradas. Las lee del iPhone cada vez, y ahora mismo no llega a él."
+          }
+        }
+      }
+    },
+    "Einschalten: Öffne CardSafe auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten: Öffne CardSafe auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To turn it on: open CardSafe on the iPhone, go to Settings → Apple Watch and turn on “Show entries on the watch”. Keep this app open while you do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para activarlo: abre CardSafe en el iPhone, ve a Ajustes → Apple Watch y activa «Mostrar entradas en el reloj». Deja esta app abierta mientras tanto."
+          }
+        }
+      }
+    },
+    "Eintrag nicht lesbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag nicht lesbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry can’t be read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede leer la entrada"
+          }
+        }
+      }
+    },
+    "Entsperre dein iPhone einmal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein iPhone einmal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone once"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone una vez"
+          }
+        }
+      }
+    },
+    "Entsperre dein iPhone und versuche es dann hier erneut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein iPhone und versuche es dann hier erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone, then try again here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone e inténtalo de nuevo aquí."
+          }
+        }
+      }
+    },
+    "Erneut versuchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "Frisch vom iPhone gelesen. Auf der Watch wird nichts gespeichert." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frisch vom iPhone gelesen. Auf der Watch wird nichts gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just read from the iPhone. Nothing is stored on the watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recién leído del iPhone. En el reloj no se guarda nada."
+          }
+        }
+      }
+    },
+    "Gültig bis" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gültig bis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid thru"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válida hasta"
+          }
+        }
+      }
+    },
+    "Inhalt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhalt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido"
+          }
+        }
+      }
+    },
+    "iPhone nicht erreichbar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone not in reach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone fuera de alcance"
+          }
+        }
+      }
+    },
+    "Karteninhaber:in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karteninhaber:in"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardholder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titular"
+          }
+        }
+      }
+    },
+    "Kartennummer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartennummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card Number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de tarjeta"
+          }
+        }
+      }
+    },
+    "Keine Verbindung zum iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zum iPhone"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection to the iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin conexión con el iPhone"
+          }
+        }
+      }
+    },
+    "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a passcode in the watch’s settings under “Passcode” and leave wrist detection on. Then turn the watch on in CardSafe on the iPhone under Settings → Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define un código en los ajustes del reloj, en «Código», y deja activada la detección de muñeca. Después activa el reloj en CardSafe en el iPhone, en Ajustes → Apple Watch."
+          }
+        }
+      }
+    },
+    "Noch nichts freigegeben" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts freigegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing shared yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada compartido"
+          }
+        }
+      }
+    },
+    "Öffne auf dem iPhone eine Karte oder Notiz und schalte dort „Auf der Watch zeigen“ ein." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne auf dem iPhone eine Karte oder Notiz und schalte dort „Auf der Watch zeigen“ ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the iPhone, open a card or note and turn on “Show on the watch” there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el iPhone, abre una tarjeta o nota y activa allí «Mostrar en el reloj»."
+          }
+        }
+      }
+    },
+    "PIN" : {
+      "shouldTranslate" : false
+    },
+    "Tippen zum Anzeigen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen zum Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para mostrar"
+          }
+        }
+      }
+    },
+    "Versuche es erneut. Hilft das nicht, starte die Watch neu." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es erneut. Hilft das nicht, starte die Watch neu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again. If that doesn’t help, restart the watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inténtalo de nuevo. Si no funciona, reinicia el reloj."
+          }
+        }
+      }
+    },
+    "Von sich aus ist das aus, weil freigegebene Einträge dann nicht mehr dein App-Passwort schützt, sondern der Code deiner Watch. Das entscheidest du selbst." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von sich aus ist das aus, weil freigegebene Einträge dann nicht mehr dein App-Passwort schützt, sondern der Code deiner Watch. Das entscheidest du selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is off by default because shared entries are then no longer protected by your app password but by your watch’s passcode. That is your decision to make."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene desactivado porque entonces las entradas compartidas ya no las protege la contraseña de la app, sino el código de tu reloj. Eso lo decides tú."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

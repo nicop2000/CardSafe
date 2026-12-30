@@ -4,6 +4,8 @@ import SwiftUI
 struct LockScreen: View {
     /// Whether the app was opened while locked, as opposed to locked by hand just now.
     let wasOpened: Bool
+    /// Whether the page is open that replaces a forgotten password. Face ID must not open the app meanwhile.
+    @Binding var replacesPassword: Bool
     let authenticate: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,24 +33,10 @@ struct LockScreen: View {
                 PageTitle(title: title)
                 hint
             }
-            VStack(spacing: 12) {
-                SecureField("Passwort eingeben", text: $password)
-                    .textContentType(.password)
-                    .submitLabel(.go)
-                    .focused($passwordFocused)
-                    .disabled(vault.lockedOutUntil != nil)
-                    .onSubmit(unlock)
-                    .privacySensitive()
-                    .inputField()
-                    .accessibilityIdentifier("lock.password")
-                // Keeps its place while there is nothing to say, so the button does not move under the finger.
-                ZStack {
-                    Text(verbatim: " ").font(.footnote).accessibilityHidden(true)
-                    feedback
-                }
-                MainActionButton(title: "Entsperren", systemImage: "lock.open.fill", isBusy: attempt == .checking, action: unlock)
-                    .disabled(password.isEmpty || vault.lockedOutUntil != nil)
-                    .accessibilityIdentifier("lock.unlock")
+            if vault.missingSecret != nil {
+                SecretEntryView(identifier: "lock.secret") { vault.enterSecret(phrase: $0)?.message }
+            } else {
+                passwordEntry
             }
             if vault.canUnlockWithBiometrics {
                 Button(action: authenticate) {
@@ -83,11 +71,26 @@ struct LockScreen: View {
                 .tint(.accentInk)
                 .accessibilityIdentifier("lock.forgotPassword")
                 .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
+                    if vault.canReplaceForgottenPassword {
+                        Button("Neues Passwort festlegen") {
+                            passwordFocused = false
+                            replacesPassword = true
+                        }
+                    }
                     Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
                 } message: {
-                    Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                    if reason == .secretOfJoinedVault || reason == .joinedElsewhere {
+                        Text("Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe.")
+                    } else if vault.canReplaceForgottenPassword {
+                        Text("Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre CardSafe mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge.")
+                    } else {
+                        Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
+                    }
                 }
             }
+        }
+        .sheet(isPresented: $replacesPassword) {
+            ForgottenPasswordView()
         }
         .animation(.smooth(duration: 0.25), value: moment)
         .sensoryFeedback(.error, trigger: rejections)
@@ -95,16 +98,62 @@ struct LockScreen: View {
         .onAppear {
             passwordFocused = !vault.canUnlockWithBiometrics && vault.state != .excluded
         }
+        .onChange(of: vault.missingSecret) { _, missing in
+            passwordFocused = missing == nil
+        }
+    }
+
+    private var passwordEntry: some View {
+        VStack(spacing: 12) {
+            SecureField("Passwort eingeben", text: $password)
+                .textContentType(.password)
+                .submitLabel(.go)
+                .focused($passwordFocused)
+                .disabled(vault.lockedOutUntil != nil)
+                .onSubmit(unlock)
+                .privacySensitive()
+                .inputField()
+                .accessibilityIdentifier("lock.password")
+            // Keeps its place while there is nothing to say, so the button does not move under the finger.
+            ZStack {
+                Text(verbatim: " ").font(.footnote).accessibilityHidden(true)
+                feedback
+            }
+            MainActionButton(title: "Entsperren", systemImage: "lock.open.fill", isBusy: attempt == .checking, action: unlock)
+                .disabled(password.isEmpty || vault.lockedOutUntil != nil)
+                .accessibilityIdentifier("lock.unlock")
+        }
     }
 
     private var title: LocalizedStringKey {
         if vault.state == .unlocked { return "Entsperrt" }
-        return reason == .excluded ? "Dieses Gerät wurde ausgeschlossen" : "Gesperrt"
+        return switch reason {
+            case .secretMissing, .secretOfAnotherVault: "Tresorschlüssel fehlt"
+            case .secretReplaced: "Neuer Tresorschlüssel fehlt"
+            case .secretOfJoinedVault, .joinedElsewhere: "Zusammengeführt"
+            case .excluded: "Dieses Gerät wurde ausgeschlossen"
+            default: "Gesperrt"
+        }
     }
 
     @ViewBuilder
     private var hint: some View {
         switch reason {
+            case .secretMissing:
+                hintText("Dieses Gerät kennt den Tresorschlüssel deines CardSafe noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein.")
+                    .accessibilityIdentifier("lock.secretHint")
+            case .secretOfAnotherVault:
+                hintText("Hier liegt ein anderes CardSafe als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein.")
+                    .accessibilityIdentifier("lock.secretOfAnotherVaultHint")
+            case .secretReplaced:
+                hintText("Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
+                    .accessibilityIdentifier("lock.secretReplacedHint")
+            case .secretOfJoinedVault:
+                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen CardSafe ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                    .accessibilityIdentifier("lock.secretOfJoinedVaultHint")
+            case .joinedElsewhere:
+                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                    .accessibilityIdentifier("lock.joinedElsewhereHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:
@@ -117,7 +166,9 @@ struct LockScreen: View {
                 hintText("Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
                     .accessibilityIdentifier("lock.differentVaultHint")
             case .excluded:
-                hintText("Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue.")
+                hintText(vault.missingSecret == nil
+                    ? "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue."
+                    : "Ein anderes Gerät hat dieses hier aus CardSafe entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.excludedHint")
         }
     }
@@ -164,6 +215,9 @@ struct LockScreen: View {
         Task {
             if await vault.unlock(password: password) {
                 attempt = .none
+            } else if vault.missingSecret != nil {
+                // No password was tried: the secret it would be tried with is not here. The screen asks for that now.
+                attempt = .none
             } else {
                 attempt = .rejected
                 withAnimation(.linear(duration: 0.45)) {
@@ -178,7 +232,7 @@ struct LockScreen: View {
     private func adoptVault() {
         passwordFocused = false
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
+            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
             vault.acceptDifferentVault()
         }
     }
@@ -186,7 +240,7 @@ struct LockScreen: View {
     private func resetEverything() {
         passwordFocused = false
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
+            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
             vault.wipe()
         }
     }

@@ -147,10 +147,11 @@ struct ExcludeDeviceView: View {
                       message: "Jemand kennt dein App-Passwort und hat Zugriff auf deinen Apple-Account.")
             VStack(alignment: .leading, spacing: 14) {
                 consequence("key", "Du legst ein neues Passwort fest, und alle Einträge bekommen einen neuen Schlüssel. Was du ab dann speicherst oder änderst, kann dieses Gerät nicht mehr lesen.")
-                consequence("laptopcomputer.and.iphone", "Auf deinen anderen Geräten gibst du einmal das neue Passwort ein.")
+                consequence("doc.text", "Auch der Tresorschlüssel wird ersetzt. Dein bisheriger Wiederherstellungsbogen gilt danach nicht mehr.")
                 consequence("eye", "Was dort schon zu sehen war, kann ich nicht zurückholen.")
             }
             .panel()
+            remainingDevices
             NewPasswordFields(entry: $entry, focus: $focus, onSubmit: excludeUnknown)
             MainActionButton(title: "Ausschließen und Passwort ersetzen", role: .destructive, isBusy: isWorking, action: excludeUnknown)
                 .disabled(!entry.isComplete)
@@ -167,7 +168,12 @@ struct ExcludeDeviceView: View {
                     Text("Das solltest du jetzt noch tun")
                         .font(.headline)
                     consequence("person.crop.circle.badge.exclamationmark", "Sieh in den iOS-Einstellungen unter deinem Namen nach, welche Geräte bei deinem Apple-Account angemeldet sind. Entferne fremde und ändere dort das Passwort.")
+                    consequence("doc.text", "Sichere den Wiederherstellungsbogen neu. Der Tresorschlüssel wurde ersetzt, der alte Bogen gilt nicht mehr.")
                     consequence("laptopcomputer.and.iphone", "Gib auf deinen anderen Geräten das neue CardSafe-Passwort ein.")
+                    let needingWords = names(of: vault.remainingDevices(afterExcluding: device.id).needingWords)
+                    if !needingWords.isEmpty {
+                        consequence("list.number", "Auf diesen Geräten brauchst du außerdem die 24 Wörter des neuen Tresorschlüssels: \(needingWords). Du findest sie hier in den Einstellungen unter „Weiteres Gerät hinzufügen“.")
+                    }
                 }
                 .panel()
                 .accessibilityIdentifier("exclude.nextSteps")
@@ -179,15 +185,35 @@ struct ExcludeDeviceView: View {
         }
     }
 
-    private func consequence(_ systemImage: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: systemImage)
-                .foregroundStyle(.tint)
-                .frame(width: 26)
-            Text(text)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+    /// Which of the other devices are sent the new secret, and which have to be given its words.
+    @ViewBuilder
+    private var remainingDevices: some View {
+        let remaining = vault.remainingDevices(afterExcluding: device.id)
+        if !remaining.keepingAccess.isEmpty || !remaining.needingWords.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Deine anderen Geräte")
+                    .font(.headline)
+                if !remaining.keepingAccess.isEmpty {
+                    consequence("checkmark.circle", "Bleiben dabei, dort gibst du nur das neue Passwort ein: \(names(of: remaining.keepingAccess))")
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("exclude.keepingAccess")
+                }
+                if !remaining.needingWords.isEmpty {
+                    consequence("list.number", "Brauchen danach das neue Passwort und die 24 Wörter des neuen Tresorschlüssels, weil du sie auf diesem Gerät noch nicht als deine bestätigt hast: \(names(of: remaining.needingWords))")
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("exclude.needingWords")
+                }
+            }
+            .panel()
         }
+    }
+
+    private func names(of devices: [DeviceRecord]) -> String {
+        devices.map { String(localized: "„\($0.name)“") }.formatted(.list(type: .and))
+    }
+
+    private func consequence(_ systemImage: String, _ text: LocalizedStringKey) -> some View {
+        ExplainedPoint(systemImage: systemImage, text: text)
     }
 
     // MARK: - Actions
@@ -215,7 +241,7 @@ struct ExcludeDeviceView: View {
         isWorking = true
         Task {
             defer { isWorking = false }
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass das Gerät ausgeschlossen werden soll")) else { return }
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass das Gerät ausgeschlossen werden soll"), for: vault) else { return }
             switch await vault.exclude(deviceID: device.id, exclusion) {
                 case .excluded:
                     path = [.done(choice)]

@@ -14,7 +14,8 @@ struct DevicesSection: View {
         Section {
             ForEach(devices) { device in
                 NavigationLink(value: DeviceDestination.detail(device)) {
-                    DeviceRow(device: device, isThisDevice: device.id == vault.thisDeviceID)
+                    DeviceRow(device: device, isThisDevice: device.id == vault.thisDeviceID,
+                              isExcluded: vault.standing(of: device) == .excluded)
                 }
                 .accessibilityIdentifier(device.id == vault.thisDeviceID ? "devices.this" : "devices.other")
             }

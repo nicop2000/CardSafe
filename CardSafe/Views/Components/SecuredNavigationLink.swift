@@ -7,6 +7,7 @@ struct SecuredNavigationLink: View {
     @State private var showPasswordPrompt = false
     @State private var enteredPassword = ""
     @State private var showError = false
+    @State private var replacesPassword = false
     @EnvironmentObject private var vault: Vault
 
     var body: some View {
@@ -35,6 +36,19 @@ struct SecuredNavigationLink: View {
                                 .foregroundColor(.red)
                                 .font(.caption)
                         }
+
+                        if vault.canReplaceForgottenPassword {
+                            Button("Passwort vergessen?") {
+                                replacesPassword = true
+                            }
+                            .font(.footnote.weight(.medium))
+                            .tint(.accentInk)
+                            .accessibilityIdentifier("settings.forgotPassword")
+                        }
+                    }
+                    // Not on the button: that goes when Face ID turns out to be gone, and the page has to say so.
+                    .sheet(isPresented: $replacesPassword) {
+                        ForgottenPasswordView()
                     }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -61,7 +75,7 @@ struct SecuredNavigationLink: View {
     private func verifyPassword() {
         let entered = enteredPassword
         Task {
-            if await vault.verify(password: entered) {
+            if await vault.confirm(password: entered) {
                 showPasswordPrompt = false
                 enteredPassword = ""
                 showError = false
@@ -69,6 +83,9 @@ struct SecuredNavigationLink: View {
             } else {
                 showError = true
                 enteredPassword = ""
+                if vault.state != .unlocked {
+                    showPasswordPrompt = false
+                }
             }
         }
     }

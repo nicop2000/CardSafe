@@ -4,6 +4,7 @@ enum GuideScene {
     case syncSwitch
     case sameAccount
     case password
+    case secret
 }
 
 /// A small drawing of what a step of the guide is about.
@@ -65,6 +66,19 @@ struct GuideIllustration: View {
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
                     .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                }
+            case .secret:
+                HStack(spacing: 12) {
+                    Image(systemName: "qrcode")
+                        .font(.system(size: 44))
+                    link
+                    Image(systemName: "qrcode.viewfinder")
+                        .font(.system(size: 30))
+                        .padding(10)
+                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    link
+                    Image(systemName: "iphone")
+                        .font(.system(size: 50))
                 }
         }
     }

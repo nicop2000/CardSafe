@@ -15,13 +15,19 @@ final class DeviceTests {
     init() {
         try? manager.wipeKeychain()
         storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "DeviceTests.biometric"),
-                                  failedAttempts: FailedAttemptStore(service: "DeviceTests.attempts"))
+                                  failedAttempts: FailedAttemptStore(service: "DeviceTests.attempts"),
+                                  secret: VaultSecretStore(service: "DeviceTests.secret"),
+                                  deviceKey: DeviceKeyStore(service: "DeviceTests.deviceKey"))
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     private func makeDefaults() -> UserDefaults {
@@ -126,7 +132,7 @@ final class DeviceTests {
 
     @Test("A device kind from a newer version shows up as an unspecified device")
     func unknownKind() throws {
-        let json = Data(#"{"id":"7F0F5E0A-3B0B-4C55-9E4C-0C6B6E1D2A11","name":"Glasses","kind":"headset","addedAt":0,"lastSeenAt":0}"#.utf8)
+        let json = Data(#"{"id":"7F0F5E0A-3B0B-4C55-9E4C-0C6B6E1D2A11","name":"Glasses","kind":"headset","publicKey":"","addedAt":0,"lastSeenAt":0}"#.utf8)
 
         #expect(try JSONDecoder().decode(DeviceRecord.self, from: json).kind == .other)
     }
@@ -142,7 +148,7 @@ final class DeviceTests {
         #expect(phone.unacknowledgedDevices.map(\.name) == ["Tablet"])
         #expect(tablet.unacknowledgedDevices.isEmpty)
 
-        phone.acknowledge(tablet.thisDeviceID)
+        phone.acknowledge(phone.devices().first { $0.id == tablet.thisDeviceID }!)
         #expect(phone.unacknowledgedDevices.isEmpty)
         phone.lock()
         _ = await phone.unlock(password: "secret-12")
@@ -167,7 +173,7 @@ final class DeviceTests {
     func excludeNoLongerUsed() async throws {
         let (phone, tablet) = await makePair()
         try phone.save(Card.visa)
-        phone.acknowledge(tablet.thisDeviceID)
+        phone.acknowledge(phone.devices().first { $0.id == tablet.thisDeviceID }!)
         let excludedID = tablet.thisDeviceID
 
         #expect(await phone.exclude(deviceID: excludedID, .noLongerUsed) == .excluded)
@@ -253,7 +259,8 @@ final class DeviceTests {
         try phone.save(Card.visa)
         try phone.save(note)
         let record = try #require(storage.vaultRecords().first)
-        let oldKey = try #require(VaultCrypto.unwrap(record, password: "secret-12"))
+        let secret = try #require(storage.secret.all().first)
+        let oldKey = try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret))
 
         #expect(await phone.exclude(deviceID: tablet.thisDeviceID, .unknown(newPassword: "secret-34")) == .excluded)
 
@@ -312,13 +319,15 @@ final class DeviceTests {
 
     // MARK: - Compatibility
 
-    @Test("Key records and cards written by the previous version still open and take part in a rotation")
-    func previousVersionItems() async throws {
+    @Test("A key record that names no replaced keys and carries no handovers opens and takes part in a rotation")
+    func recordWithoutHistory() async throws {
         let keyID = UUID()
         let key = SymmetricKey(size: .bits256)
-        let record = try VaultCrypto.makeRecord(id: keyID, password: "secret-12", dataKey: key, iterations: 10)
+        let secret = VaultSecret()
+        try storage.secret.save(secret)
+        let record = try VaultCrypto.makeRecord(id: keyID, password: "secret-12", secret: secret, dataKey: key, iterations: 10)
         let fields = try #require(try JSONSerialization.jsonObject(with: try JSONEncoder().encode(record)) as? [String: Any])
-        #expect(Set(fields.keys) == ["id", "salt", "iterations", "wrappedKey"])
+        #expect(Set(fields.keys) == ["id", "secretID", "salt", "iterations", "wrappedKey"])
         try manager.genericItems.saveItem(
             item: try JSONSerialization.data(withJSONObject: fields), key: "vaultKey." + keyID.uuidString, synchronize: false)
         try storage.save(card: Card.visa, sync: false, keyID: keyID, key: key)

@@ -1,6 +1,10 @@
 // Production builds: the app as it ships through TestFlight and the App Store.
 
-PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
+#include "Version.xcconfig"
+
+// The watch app derives its own identifier from this one.
+APP_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
 INFOPLIST_KEY_CFBundleDisplayName = CardSafe
 
 // Signing: the distribution certificate and App Store profile that fastlane match stores.
@@ -11,3 +15,5 @@ CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY = Apple Distribution
 APPSTORE_PROFILE_NAME = match AppStore de.petersen.nico.cardsafe
 PROVISIONING_PROFILE_SPECIFIER = $(APPSTORE_PROFILE_NAME)
+// The watch app is signed with a profile of its own.
+WATCH_APPSTORE_PROFILE_NAME = match AppStore de.petersen.nico.cardsafe.watchkitapp

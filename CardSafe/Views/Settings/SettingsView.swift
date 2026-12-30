@@ -7,6 +7,7 @@ struct SettingsView: View {
     @StateObject private var navigationModel: NavigationModel = NavigationModel()
     @State private var showDeleteConfirmation = false
     @State private var devices: [DeviceRecord] = []
+    @State private var showsRecoverySheet = false
 
     var body: some View {
         NavigationStack(path: $navigationModel.path) {
@@ -26,12 +27,22 @@ struct SettingsView: View {
                             }
                     }
                     SecuredNavigationLink(path: $navigationModel.path, label: "Passwort ändern", destination: .setNewPassword)
+                    Button("Wiederherstellungsbogen") {
+                        Task {
+                            showsRecoverySheet = await vault.secretAfterConfirmation() != nil
+                        }
+                    }
+                    .accessibilityIdentifier("settings.recoverySheet")
+                    .sheet(isPresented: $showsRecoverySheet) {
+                        RecoverySheetView()
+                    }
                 } header: {
                     Label("Sicherheit", systemImage: "lock.fill")
                 } footer: {
                     Text("Die App sperrt sich, wenn sie länger als eingestellt im Hintergrund war.")
                 }
                 DevicesSection(devices: devices)
+                WatchSection()
                 Section {
                     Toggle("Synchronisierung für die ganze App", isOn: $accessor.globalSyncIndicator)
                         .accessibilityIdentifier("settings.sync")
@@ -48,7 +59,11 @@ struct SettingsView: View {
                     .confirmationDialog("Alle Daten löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
                         Button("Alles löschen", role: .destructive, action: deleteEverything)
                     } message: {
-                        Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte.")
+                        if vault.separateVaults.isEmpty {
+                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte.")
+                        } else {
+                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites CardSafe von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht.")
+                        }
                     }
                 } footer: {
                     Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
@@ -103,7 +118,7 @@ struct SettingsView: View {
 
     private func deleteEverything() {
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
+            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen"), for: vault) else { return }
             dismiss()
             vault.wipe()
         }

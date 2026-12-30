@@ -20,7 +20,7 @@ platform :ios do
   lane :certificates do
     sync_code_signing(
       type: "appstore",
-      app_identifier: ['de.petersen.nico.cardsafe'],
+      app_identifier: ['de.petersen.nico.cardsafe', 'de.petersen.nico.cardsafe.watchkitapp'],
       force_for_new_devices: true,
       readonly: true
     )
@@ -31,7 +31,7 @@ platform :ios do
     load_asc_api_key
     sync_code_signing(
       type: "appstore",
-      app_identifier: ['de.petersen.nico.cardsafe'],
+      app_identifier: ['de.petersen.nico.cardsafe', 'de.petersen.nico.cardsafe.watchkitapp'],
       readonly: false
     )
   end
@@ -74,20 +74,24 @@ platform :ios do
     output_name = "CardSafe-iOS" # specify the name of the .ipa file to generate
     export_method = "appstore" # specify the export method
   
-    match(type: "#{export_method}", readonly: true)
+    # The watch app is embedded in the iOS app and signed with a profile of its own.
+    watch_identifier = "#{app_identifier}.watchkitapp"
+    match(type: "#{export_method}", app_identifier: [app_identifier, watch_identifier], readonly: true)
     profile_name = ENV["sigh_#{app_identifier}_#{export_method}_profile-name"]
+    watch_profile_name = ENV["sigh_#{watch_identifier}_#{export_method}_profile-name"]
     
    # build the app
    gym(
      scheme: "CardSafe", # replace with name of your project’s scheme
      output_name: output_name,
      configuration: "Production",
-     xcargs: "APPSTORE_PROFILE_NAME='#{profile_name}'",
+     xcargs: "APPSTORE_PROFILE_NAME='#{profile_name}' WATCH_APPSTORE_PROFILE_NAME='#{watch_profile_name}'",
      clean: true,
      export_options: {
        method: export_method,
        provisioningProfiles: {
-         app_identifier => profile_name # here you can add any additional bundle identifiers and their associated provisioning profiles if you’re also building an app extension or other bundle identifier
+         app_identifier => profile_name,
+         watch_identifier => watch_profile_name
        }
      },
      buildlog_path: "./build/logs"

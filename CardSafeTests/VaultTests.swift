@@ -13,13 +13,19 @@ final class VaultTests {
     init() {
         try? manager.wipeKeychain()
         storage = KeychainAccessor(keychainManager: manager, biometricKeys: BiometricKeyStore(service: "VaultTests.biometric"),
-                                  failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"))
+                                  failedAttempts: FailedAttemptStore(service: "VaultTests.attempts"),
+                                  secret: VaultSecretStore(service: "VaultTests.secret"),
+                                  deviceKey: DeviceKeyStore(service: "VaultTests.deviceKey"))
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     deinit {
         try? manager.wipeKeychain()
         storage.failedAttempts.reset()
+        storage.secret.delete()
+        storage.deviceKey.delete()
     }
 
     private lazy var defaults = freshDefaults()
@@ -45,6 +51,32 @@ final class VaultTests {
 
         #expect(vault.state == .unlocked)
         #expect(makeVault().state == .locked)
+    }
+
+    @Test("A vault a UI test has made at launch is open, and locked it opens with the password")
+    func createPasswordAtLaunch() async throws {
+        let vault = makeVault()
+
+        vault.createPasswordAtLaunch("secret-12")
+
+        #expect(vault.state == .unlocked)
+        #expect(AppStage(launchingInto: vault.state) == .open)
+        try vault.save(Card.visa)
+        vault.lock()
+        #expect(await vault.unlock(password: "wrong-one") == false)
+        #expect(await vault.unlock(password: "secret-12"))
+        #expect(vault.cards() == [Card.visa])
+    }
+
+    @Test("A vault that exists is not made anew at launch")
+    func createPasswordAtLaunchKeepsVault() async {
+        _ = await makeVault().createPassword("secret-12")
+        let relaunched = makeVault()
+
+        relaunched.createPasswordAtLaunch("other-34")
+
+        #expect(relaunched.state == .locked)
+        #expect(await relaunched.unlock(password: "secret-12"))
     }
 
     @Test("Passwords below the minimum length are refused")
@@ -100,7 +132,8 @@ final class VaultTests {
         vault.lock()
 
         let foreignKey = SymmetricKey(size: .bits256)
-        let foreign = try VaultCrypto.makeRecord(password: "secret-12", dataKey: foreignKey, iterations: 10)
+        let foreign = try VaultCrypto.makeRecord(
+            password: "secret-12", secret: try #require(storage.secret.all().first), dataKey: foreignKey, iterations: 10)
         try storage.save(record: foreign, sync: false)
         try storage.save(card: Card.amex, sync: false, keyID: foreign.id, key: foreignKey)
 
@@ -139,6 +172,70 @@ final class VaultTests {
         uptime += 2
         #expect(await vault.unlock(password: "secret-12"))
         #expect(vault.lockedOutUntil == nil)
+    }
+
+    @Test("Wrong passwords inside the open app count like those on the lock screen and end with the vault locked")
+    func wrongPasswordsInsideTheApp() async {
+        var uptime: TimeInterval = 1000
+        let vault = Vault(storage: storage, iterations: 10, syncEnabled: { false }, uptime: { uptime })
+        _ = await vault.createPassword("secret-12")
+
+        for _ in 1...4 {
+            #expect(await vault.confirm(password: "wrong-one") == false)
+        }
+        #expect(vault.state == .unlocked)
+        #expect(await vault.confirm(password: "wrong-one") == false)
+        #expect(vault.state == .locked)
+        #expect(vault.lockedOutUntil != nil)
+        #expect(await vault.unlock(password: "secret-12") == false)
+
+        uptime += 61
+        #expect(await vault.unlock(password: "secret-12"))
+    }
+
+    @Test("The right password inside the open app forgets earlier wrong ones")
+    func rightPasswordInsideTheApp() async {
+        let vault = makeVault()
+        _ = await vault.createPassword("secret-12")
+
+        for _ in 1...4 {
+            #expect(await vault.confirm(password: "wrong-one") == false)
+        }
+        #expect(await vault.confirm(password: "secret-12"))
+        #expect(storage.failedAttempts.load().count == 0)
+        #expect(vault.state == .unlocked)
+    }
+
+    @Test("A key record that states a number of rounds out of range opens with no password and stalls nothing",
+          arguments: [Int.max, 10_000_001, 0, -1])
+    func roundsOutOfRange(iterations: Int) throws {
+        let key = SymmetricKey(size: .bits256)
+        let secret = VaultSecret()
+        let genuine = try VaultCrypto.makeRecord(password: "secret-12", secret: secret, dataKey: key, iterations: 10)
+        let planted = VaultKeyRecord(
+            id: genuine.id, secretID: genuine.secretID, salt: genuine.salt, iterations: iterations, wrappedKey: genuine.wrappedKey)
+
+        #expect(VaultCrypto.unwrap(planted, password: "secret-12", secret: secret) == nil)
+        #expect(VaultCrypto.unwrap(genuine, password: "secret-12", secret: secret) != nil)
+    }
+
+    @Test("Away from the screen the lock happens at the deadline, and not at all once the user is back")
+    func awayLock() async throws {
+        let lock = AwayLock()
+        var locked = 0
+
+        lock.start(at: .now + .milliseconds(50)) { locked += 1 }
+        // Other tests keep the main actor busy, so the lock is waited for and not given a fixed time.
+        let limit = ContinuousClock.now + .seconds(30)
+        while locked == 0, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(locked == 1)
+
+        lock.start(at: .now + .milliseconds(50)) { locked += 1 }
+        lock.cancel()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(locked == 1)
     }
 
     @Test("The wait grows with further wrong passwords and survives an app restart")

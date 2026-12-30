@@ -23,6 +23,8 @@ extension DeviceRecord {
 struct DeviceRow: View {
     let device: DeviceRecord
     let isThisDevice: Bool
+    /// The device was excluded and its record is in the list all the same.
+    let isExcluded: Bool
 
     var body: some View {
         HStack(spacing: 14) {
@@ -33,9 +35,15 @@ struct DeviceRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.name)
                     .font(.body.weight(.medium))
-                Text(isThisDevice ? String(localized: "Dieses Gerät") : device.activity)
-                    .font(.subheadline)
-                    .foregroundStyle(isThisDevice ? AnyShapeStyle(Color.accentInk) : AnyShapeStyle(.secondary))
+                if isExcluded {
+                    Text("Ausgeschlossen, aber wieder in der Liste")
+                        .font(.subheadline)
+                        .foregroundStyle(.red)
+                } else {
+                    Text(isThisDevice ? String(localized: "Dieses Gerät") : device.activity)
+                        .font(.subheadline)
+                        .foregroundStyle(isThisDevice ? AnyShapeStyle(Color.accentInk) : AnyShapeStyle(.secondary))
+                }
             }
         }
     }

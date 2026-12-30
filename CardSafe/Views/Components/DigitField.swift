@@ -21,7 +21,7 @@ struct DigitField: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
-        if field.text != text {
+        if context.coordinator.typed.isFromOutside(text), field.text != text {
             field.text = text
         }
         field.placeholder = format.prompt
@@ -36,6 +36,7 @@ struct DigitField: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextFieldDelegate {
         var parent: DigitField
+        var typed = TypedTexts()
 
         init(parent: DigitField) {
             self.parent = parent
@@ -47,8 +48,31 @@ struct DigitField: UIViewRepresentable {
             if let caret = field.position(from: field.beginningOfDocument, offset: edit.caret) {
                 field.selectedTextRange = field.textRange(from: caret, to: caret)
             }
+            typed.add(edit.text)
             parent.text = edit.text
             return false
         }
+    }
+}
+
+/// The texts a field has passed on since the last one came back to it.
+///
+/// When digits are typed faster than SwiftUI draws, it hands the field a text that is several digits old.
+/// Written into the field, that text would take the digits typed since with it.
+struct TypedTexts {
+    private var passedOn: [String] = []
+
+    mutating func add(_ text: String) {
+        passedOn.append(text)
+    }
+
+    /// Whether a text handed to the field was set elsewhere, and so belongs into the field.
+    mutating func isFromOutside(_ text: String) -> Bool {
+        guard let index = passedOn.lastIndex(of: text) else {
+            passedOn = [text]
+            return true
+        }
+        passedOn.removeSubrange(..<index)
+        return false
     }
 }
