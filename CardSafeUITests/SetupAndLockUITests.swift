@@ -76,8 +76,9 @@ final class SetupAndLockUITests: UITestCase {
         replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
         finishSetup(in: app)
 
-        app.buttons["list.settings"].tap()
-        XCTAssertTrue(app.buttons["devices.this"].appears(within: 5))
+        // iOS may offer to save the new password just now, and the first tap then only closes that offer.
+        tap(app.buttons["list.settings"], until: app.buttons["devices.this"])
+        XCTAssertTrue(app.buttons["devices.this"].exists)
         XCTAssertTrue(app.buttons["devices.this"].label.contains("Mein Testgerät"))
     }
 
