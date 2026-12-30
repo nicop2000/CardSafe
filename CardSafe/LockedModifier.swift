@@ -2,7 +2,12 @@ import SwiftUI
 
 /// Decides which screen stands between the user and the entries.
 struct LockedModifier: ViewModifier {
+    #if os(macOS)
+    @StateObject private var presence = MacPresence()
+    private var scenePhase: ScenePhase { presence.phase }
+    #else
     @Environment(\.scenePhase) private var scenePhase
+    #endif
     @EnvironmentObject private var settingsAccessor: SettingsAccessor
     @ObservedObject var vault: Vault
     @State private var stage: AppStage

@@ -32,11 +32,12 @@ struct ForgottenPasswordView: View {
         }
         // Twenty-four typed words are not to be lost to a swipe.
         .interactiveDismissDisabled()
+        .sheetSize()
         .sensoryFeedback(.success, trigger: path) { _, new in new.last == .done }
     }
 
     private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .trailingClose) {
             Button("Schließen", systemImage: "xmark") {
                 dismiss()
             }
@@ -55,7 +56,7 @@ struct ForgottenPasswordView: View {
                 message: "Gib die 24 Wörter von deinem Bogen ein. Danach legst du ein neues Passwort fest und bestätigst es mit Face ID oder Touch ID. Deine Einträge bleiben erhalten.")
             SecretEntryView(identifier: "forgotten.secret", take: takeSecret)
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private var passwordEntry: some View {
@@ -78,7 +79,7 @@ struct ForgottenPasswordView: View {
                 .accessibilityIdentifier("forgotten.replace")
         }
         .newPasswordAlert($problem)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .navigationBarBackButtonHidden(isWorking)
     }
 

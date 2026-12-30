@@ -31,7 +31,7 @@ struct DeviceGuideView: View {
         }
         .animation(.smooth, value: isSyncOnHere)
         .navigationTitle(perspective == .newDevice ? "" : "Gerät hinzufügen")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     /// While this device is still empty, the switch that matters is the one on the other device.
@@ -207,5 +207,6 @@ struct AddDeviceSheet: View {
                     }
                 }
         }
+        .sheetSize()
     }
 }

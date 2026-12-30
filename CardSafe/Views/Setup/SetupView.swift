@@ -99,10 +99,11 @@ struct SetupFinishedView: View {
                 Text("Wie heißt dieses Gerät?")
                     .font(.headline)
                 TextField("Name des Geräts", text: $name)
-                    .textInputAutocapitalization(.words)
+                    .textFieldStyle(.plain)
+                    .capitalizesWords()
                     .submitLabel(.done)
                     .padding(12)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color.fieldFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityIdentifier("setup.deviceName")
                 Text("Daran erkennst du es später in deiner Geräteliste.")
                     .font(.footnote)
@@ -194,6 +195,7 @@ struct SyncToggle: View {
 
     var body: some View {
         Toggle("Über iCloud synchronisieren", isOn: $settingsAccessor.globalSyncIndicator)
+            .toggleStyle(.switch)
             .tint(.green)
     }
 }

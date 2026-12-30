@@ -14,7 +14,7 @@ struct CardDetailView: View {
     }
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 CardFace(card: card)
                     .frame(maxWidth: .infinity)
@@ -71,7 +71,7 @@ struct CardDetailView: View {
             }
         }
         .navigationTitle(card.name.isEmpty ? card.cardType.display : card.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Bearbeiten", action: onEdit)

@@ -786,7 +786,7 @@ final class Vault: ObservableObject {
         canUnlockWithBiometrics = storage.biometricKeys.save(writeKey)
     }
 
-    static var deviceHasBiometrics: Bool {
+    nonisolated static var deviceHasBiometrics: Bool {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
     }
 

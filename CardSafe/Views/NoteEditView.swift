@@ -32,7 +32,7 @@ struct NoteEditView: View {
                     TextEditor(text: $note.content)
                         .font(.body.monospaced())
                         .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
+                        .neverCapitalizes()
                         .privacySensitive()
                         .frame(minHeight: 140)
                         .accessibilityIdentifier("note.content")
@@ -44,7 +44,7 @@ struct NoteEditView: View {
                 }
             }
             .navigationTitle(isNew ? "Neue Notiz" : "Notiz bearbeiten")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") {
@@ -70,6 +70,8 @@ struct NoteEditView: View {
                 Button("OK", role: .cancel) { }
             }
         }
+        .formStyle(.grouped)
+        .sheetSize()
         .interactiveDismissDisabled(note != original)
     }
 }

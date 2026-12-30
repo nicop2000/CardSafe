@@ -2,15 +2,11 @@ import SwiftUI
 
 extension Color {
     /// The accent colour, dark enough in light mode to carry or to be text.
-    static let accentInk = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(displayP3Red: 1, green: 0.573, blue: 0.918, alpha: 1)
-            : UIColor(displayP3Red: 0.77, green: 0.13, blue: 0.6, alpha: 1)
-    })
+    static let accentInk = adaptive(
+        light: PlatformColor(displayP3Red: 0.77, green: 0.13, blue: 0.6, alpha: 1),
+        dark: PlatformColor(displayP3Red: 1, green: 0.573, blue: 0.918, alpha: 1))
     /// Text on top of `accentInk`.
-    static let onAccentInk = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(displayP3Red: 0.24, green: 0.04, blue: 0.2, alpha: 1) : .white
-    })
+    static let onAccentInk = adaptive(light: .white, dark: PlatformColor(displayP3Red: 0.24, green: 0.04, blue: 0.2, alpha: 1))
 }
 
 struct GuardianBackdrop: View {
@@ -23,7 +19,7 @@ struct GuardianBackdrop: View {
             ],
             startPoint: .top, endPoint: .bottom
         )
-        .background(Color(.systemGroupedBackground))
+        .background(Color.pageBackground)
         .ignoresSafeArea()
     }
 }
@@ -71,7 +67,7 @@ struct GuardianSpeech: View {
                 .contentTransition(.opacity)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(Color(.secondarySystemGroupedBackground), in: SpeechBubble())
+                .background(Color.raisedBackground, in: SpeechBubble())
                 .accessibilityLabel(Text(spokenLine ?? line))
                 .accessibilityIdentifier("guardian.line")
         }
@@ -134,7 +130,7 @@ struct ChoiceLabel: View {
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color(.tertiaryLabel))
+                .foregroundStyle(Color.faintLabel)
         }
         .panel()
         .contentShape(Rectangle())
@@ -198,12 +194,13 @@ extension View {
     func panel() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.raisedBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     func inputField() -> some View {
-        padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(.separator).opacity(0.6)))
+        textFieldStyle(.plain)
+            .padding(14)
+            .background(Color.raisedBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.hairline.opacity(0.6)))
     }
 }

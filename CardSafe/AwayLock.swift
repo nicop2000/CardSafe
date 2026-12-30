@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 
 /// Locks while the app is off screen. iOS suspends an app shortly after it leaves the screen, and a lock
@@ -27,3 +28,4 @@ final class AwayLock {
         waiting = nil
     }
 }
+#endif

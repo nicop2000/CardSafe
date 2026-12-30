@@ -36,12 +36,13 @@ struct JoinVaultView: View {
                     }
                 }
         }
+        .sheetSize()
         .interactiveDismissDisabled(isWorking)
         .sensoryFeedback(.success, trigger: path) { _, new in new.last == .done }
     }
 
     private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .trailingClose) {
             Button("Schließen", systemImage: "xmark") {
                 dismiss()
             }
@@ -130,7 +131,7 @@ struct JoinVaultView: View {
                     : "Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen, den du dort gesichert hast. Der Tresorschlüssel von diesem Gerät ist nicht gemeint.")
             SecretEntryView(identifier: "join.secret", take: takeSecret)
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private var passwordEntry: some View {
@@ -166,7 +167,7 @@ struct JoinVaultView: View {
                 .disabled(password.isEmpty)
                 .accessibilityIdentifier("join.confirm")
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .onAppear {
             passwordFocused = true
         }

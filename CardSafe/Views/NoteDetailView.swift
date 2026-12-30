@@ -7,7 +7,7 @@ struct NoteDetailView: View {
     @State private var isRevealed = false
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 SecretRow(label: "Inhalt", value: note.content, hidden: "••••••••••••", isRevealed: $isRevealed)
                     .accessibilityIdentifier("note.secret")
@@ -32,7 +32,7 @@ struct NoteDetailView: View {
             }
         }
         .navigationTitle(note.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Bearbeiten", action: onEdit)

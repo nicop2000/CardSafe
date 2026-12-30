@@ -2897,6 +2897,22 @@
         }
       }
     },
+    "Einstellungen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración…"
+          }
+        }
+      }
+    },
     "Einträge auf der Watch zeigen" : {
       "localizations" : {
         "en" : {

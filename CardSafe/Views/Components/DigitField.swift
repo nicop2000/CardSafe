@@ -1,4 +1,5 @@
 import SwiftUI
+#if os(iOS)
 import UIKit
 
 /// A text field that formats digits while they are typed.
@@ -54,6 +55,7 @@ struct DigitField: UIViewRepresentable {
         }
     }
 }
+#endif
 
 /// The texts a field has passed on since the last one came back to it.
 ///

@@ -75,6 +75,7 @@ struct RecoverySheetView: View {
                 }
             }
         }
+        .sheetSize()
         .interactiveDismissDisabled(isConfirmed)
         .sensoryFeedback(.success, trigger: isConfirmed) { _, new in new }
         .onAppear {
@@ -103,19 +104,34 @@ struct RecoverySheetView: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
-        ShareLink(
-            item: RecoverySheet(pdf: RecoverySheet.pdf(secret: secret, date: date)),
-            preview: SharePreview("Wiederherstellungsbogen")
-        ) {
-            Label("Drucken oder als PDF sichern", systemImage: "printer")
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.onAccentInk)
-                .frame(maxWidth: .infinity)
+        Group {
+            #if os(macOS)
+            // The share menu of the Mac neither prints nor saves. Its print panel does both.
+            Button {
+                SheetPrinter.print(RecoverySheet.pdf(secret: secret, date: date))
+            } label: {
+                printLabel
+            }
+            #else
+            ShareLink(
+                item: RecoverySheet(pdf: RecoverySheet.pdf(secret: secret, date: date)),
+                preview: SharePreview("Wiederherstellungsbogen")
+            ) {
+                printLabel
+            }
+            #endif
         }
         .buttonStyle(.glassProminent)
         .controlSize(.large)
         .tint(.accentInk)
         .accessibilityIdentifier("recovery.share")
+    }
+
+    private var printLabel: some View {
+        Label("Drucken oder als PDF sichern", systemImage: "printer")
+            .fontWeight(.semibold)
+            .foregroundStyle(Color.onAccentInk)
+            .frame(maxWidth: .infinity)
     }
 
     private var hidden: some View {
@@ -178,16 +194,15 @@ struct RecoverySheet: Transferable {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 56
         let width = page.width - 2 * margin
-        return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
-            context.beginPage()
+        return PDFPage.draw(page) { context in
             var top = margin
 
-            func draw(_ text: String, font: UIFont, alignment: NSTextAlignment = .natural, spacingAfter: CGFloat) {
+            func draw(_ text: String, font: PlatformFont, alignment: NSTextAlignment = .natural, spacingAfter: CGFloat) {
                 let style = NSMutableParagraphStyle()
                 style.alignment = alignment
                 style.lineSpacing = 3
                 let attributed = NSAttributedString(
-                    string: text, attributes: [.font: font, .foregroundColor: UIColor.black, .paragraphStyle: style])
+                    string: text, attributes: [.font: font, .foregroundColor: PlatformColor.black, .paragraphStyle: style])
                 let height = ceil(attributed.boundingRect(
                     with: CGSize(width: width, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil).height)
                 attributed.draw(with: CGRect(x: margin, y: top, width: width, height: height), options: .usesLineFragmentOrigin, context: nil)
@@ -198,16 +213,16 @@ struct RecoverySheet: Transferable {
             draw(String(localized: "Erstellt am \(date.formatted(date: .long, time: .omitted))"),
                  font: .systemFont(ofSize: 11), spacingAfter: 22)
             draw(String(localized: purpose), font: .systemFont(ofSize: 13), spacingAfter: 28)
-            if let code = QRCode.image(for: secret.phrase)?.cgImage {
+            if let code = QRCode.image(for: secret.phrase) {
                 let side: CGFloat = 200
                 let frame = CGRect(x: page.midX - side / 2, y: top, width: side, height: side)
-                context.cgContext.saveGState()
-                context.cgContext.interpolationQuality = .none
+                context.saveGState()
+                context.interpolationQuality = .none
                 // Core Graphics draws images bottom up.
-                context.cgContext.translateBy(x: 0, y: frame.maxY + frame.minY)
-                context.cgContext.scaleBy(x: 1, y: -1)
-                context.cgContext.draw(code, in: frame)
-                context.cgContext.restoreGState()
+                context.translateBy(x: 0, y: frame.maxY + frame.minY)
+                context.scaleBy(x: 1, y: -1)
+                context.draw(code, in: frame)
+                context.restoreGState()
                 top += side + 24
             }
             // Every cell is equally wide, so that the centred rows line up in columns.

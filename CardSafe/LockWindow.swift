@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -90,3 +91,4 @@ final class LockWindowAnchor<Screen: View>: UIView {
     }
 
 }
+#endif

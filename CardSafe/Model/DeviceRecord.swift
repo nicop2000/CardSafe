@@ -1,4 +1,9 @@
+#if os(macOS)
+import Foundation
+import SystemConfiguration
+#else
 import UIKit
+#endif
 
 enum DeviceKind: String, Codable {
     case phone
@@ -37,6 +42,10 @@ struct DeviceDescription: Equatable {
 
     @MainActor
     static var current: DeviceDescription {
+        #if os(macOS)
+        let name = SCDynamicStoreCopyComputerName(nil, nil) as String?
+        return DeviceDescription(name: name ?? "Mac", kind: .mac)
+        #else
         let kind: DeviceKind = if ProcessInfo.processInfo.isiOSAppOnMac {
             .mac
         } else {
@@ -48,5 +57,6 @@ struct DeviceDescription: Equatable {
             }
         }
         return DeviceDescription(name: UIDevice.current.name, kind: kind)
+        #endif
     }
 }

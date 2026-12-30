@@ -1,4 +1,5 @@
 import LocalAuthentication
+#if os(iOS)
 import UIKit
 import UniformTypeIdentifiers
 
@@ -11,6 +12,7 @@ enum Clipboard {
         )
     }
 }
+#endif
 
 @MainActor
 enum DeviceAuthentication {
@@ -46,7 +48,7 @@ enum DeviceAuthentication {
     private static func confirmWithPassword(of vault: Vault, reason: String) async -> Bool {
         var message = reason
         while vault.state == .unlocked {
-            guard let entered = await askForPassword(message: message) else { return false }
+            guard let entered = await PasswordQuestion.ask(message: message) else { return false }
             if await vault.confirm(password: entered) {
                 return true
             }
@@ -54,9 +56,13 @@ enum DeviceAuthentication {
         }
         return false
     }
+}
 
+#if os(iOS)
+@MainActor
+enum PasswordQuestion {
     /// An alert, because it has to appear above whatever sheet the question comes from.
-    private static func askForPassword(message: String) async -> String? {
+    static func ask(message: String) async -> String? {
         let windows = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
@@ -86,3 +92,4 @@ enum DeviceAuthentication {
         }
     }
 }
+#endif

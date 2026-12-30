@@ -9,13 +9,15 @@ struct SecretWordsView: View {
     var body: some View {
         VStack(spacing: 14) {
             if let image = QRCode.image(for: secret.phrase) {
-                Image(uiImage: image)
+                Image(decorative: image, scale: 1)
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 220)
                     .padding(10)
                     .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isImage)
                     .accessibilityLabel("QR-Code mit dem Tresorschlüssel")
             }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
@@ -71,14 +73,11 @@ extension Vault {
 
 enum QRCode {
     /// One pixel per module. Whoever draws it scales it up without smoothing.
-    static func image(for text: String) -> UIImage? {
+    static func image(for text: String) -> CGImage? {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)
         filter.correctionLevel = "M"
-        guard let output = filter.outputImage,
-              let rendered = CIContext().createCGImage(output, from: output.extent) else {
-            return nil
-        }
-        return UIImage(cgImage: rendered)
+        guard let output = filter.outputImage else { return nil }
+        return CIContext().createCGImage(output, from: output.extent)
     }
 }

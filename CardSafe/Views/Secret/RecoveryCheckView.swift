@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Asks for a few words of the recovery sheet. Whoever can name them has the sheet, on paper or as a file,
 /// and has not just tapped past it.
@@ -48,12 +47,12 @@ struct RecoveryCheckView: View {
                 .disabled(answers.contains { $0.isEmpty })
                 .accessibilityIdentifier("recovery.check.submit")
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private func submit() {
         // The verdict appears below the fields, where the keyboard would cover it.
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        Keyboard.dismiss()
         if vault.confirmRecoverySheet(check, answers: answers) {
             onPassed()
         } else {
@@ -62,6 +61,7 @@ struct RecoveryCheckView: View {
     }
 }
 
+#if os(iOS)
 /// A text field that takes typed letters only. What is pasted or dropped into it is refused, so the words
 /// cannot be carried over from the place where the app itself shows them.
 private struct UnpastableField: UIViewRepresentable {
@@ -125,3 +125,4 @@ private struct UnpastableField: UIViewRepresentable {
         }
     }
 }
+#endif

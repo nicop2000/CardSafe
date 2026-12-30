@@ -102,7 +102,12 @@ struct NavRoot: View {
                     ContentUnavailableView.search(text: searchText)
                 }
             }
+            #if os(macOS)
+            .searchable(text: $searchText, placement: .sidebar, prompt: "Durchsuchen")
+            .navigationSplitViewColumnWidth(min: 240, ideal: 290)
+            #else
             .searchable(text: $searchText, prompt: "Durchsuchen")
+            #endif
             .refreshable(action: reload)
             .task(id: vault.unacknowledgedDevices) {
                 while !Task.isCancelled {
@@ -127,7 +132,7 @@ struct NavRoot: View {
             }
             .navigationTitle("CardSafe")
             .toolbar {
-                ToolbarItem(placement: .bottomBar) {
+                ToolbarItem(placement: .listAdd) {
                     Menu {
                         Button(action: addCard) {
                             Label("Karte", systemImage: "creditcard")
@@ -145,7 +150,7 @@ struct NavRoot: View {
                     .accessibilityIdentifier("list.add")
                     .popoverTip(tip, arrowEdge: .top)
                 }
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .listLock) {
                     Button {
                         withAnimation {
                             vault.lock()
@@ -156,12 +161,14 @@ struct NavRoot: View {
                     .accessibilityLabel("Sperren")
                     .accessibilityIdentifier("list.lock")
                 }
+                #if os(iOS)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Einstellungen", systemImage: "gearshape.fill") {
                         sheet = .settings
                     }
                     .accessibilityIdentifier("list.settings")
                 }
+                #endif
             }
             .sheet(item: $sheet, onDismiss: reload) { sheet in
                 switch sheet {
@@ -195,6 +202,10 @@ struct NavRoot: View {
                 )
             }
         }
+        #if os(macOS)
+        .focusedSceneValue(\.vaultActions, VaultActions(
+            addCard: addCard, addNote: addNote, lock: { vault.lock() }, openSettings: { sheet = .settings }))
+        #endif
         .sheet(item: $draft) { draft in
             CardEditView(draft: draft, onSave: save)
         }

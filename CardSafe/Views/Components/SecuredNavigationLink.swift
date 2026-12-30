@@ -66,6 +66,9 @@ struct SecuredNavigationLink: View {
                     }
                 }
                 .padding()
+                #if os(macOS)
+                .frame(width: 380, height: 240)
+                #endif
                 .presentationDetents([.medium])
 
             }

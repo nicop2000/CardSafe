@@ -11,7 +11,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack(path: $navigationModel.path) {
-            List {
+            GroupedList {
                 Section {
                     Picker("Automatisch sperren", selection: $accessor.autoLockDelay) {
                         ForEach(AutoLockDelay.allCases) { delay in
@@ -97,7 +97,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Schließen", systemImage: "xmark") {
@@ -107,6 +107,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .sheetSize()
     }
 
     private func leaveDetailIfGone(_ device: DeviceRecord) {

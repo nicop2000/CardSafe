@@ -66,13 +66,14 @@ struct ExcludeDeviceView: View {
                 Text("Es hat sich nichts geändert. Versuche es bitte noch einmal.")
             }
         }
+        .sheetSize()
         .sensoryFeedback(.success, trigger: path) { _, new in
             if case .done = new.last { true } else { false }
         }
     }
 
     private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .trailingClose) {
             Button("Schließen", systemImage: "xmark") {
                 dismiss()
             }

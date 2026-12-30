@@ -67,7 +67,7 @@ struct DeviceDetailView: View {
     }
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 VStack(spacing: 10) {
                     Image(systemName: device.kind.systemImage)
@@ -90,7 +90,7 @@ struct DeviceDetailView: View {
             if isThisDevice {
                 Section {
                     TextField("Name des Geräts", text: $name)
-                        .textInputAutocapitalization(.words)
+                        .capitalizesWords()
                         .submitLabel(.done)
                         .onSubmit(rename)
                         .accessibilityIdentifier("device.name")
@@ -128,7 +128,7 @@ struct DeviceDetailView: View {
             }
         }
         .navigationTitle(isThisDevice ? "" : "Gerät")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .onDisappear(perform: rename)
         .sheet(isPresented: $isExcluding, onDismiss: onChange) {
             ExcludeDeviceView(device: device)
