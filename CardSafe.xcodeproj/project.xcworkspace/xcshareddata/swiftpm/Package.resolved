@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nicop2000/KeychainManager.git",
       "state" : {
-        "revision" : "1d7570ab17babc21247733f2cfe64cdeef8984d0",
-        "version" : "3.4.0"
+        "revision" : "34bd3a9a227432c85a4764a45203aaf7b35260ef",
+        "version" : "4.0.0"
       }
     }
   ],
