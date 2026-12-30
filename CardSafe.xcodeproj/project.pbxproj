@@ -836,8 +836,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nicop2000/KeychainManager.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.0.0;
+				kind = revision;
+				revision = 01aaffdab8dec9e50e03b8eb422e1c6b9eb6741b;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
