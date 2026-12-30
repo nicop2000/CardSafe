@@ -15,7 +15,7 @@ struct ScratchStorage {
     }
 
     init(name: String) {
-        let service = "CardSafe.scratch." + name
+        let service = StorageName.app("scratch." + name)
         keychain = KeychainAccessor(
             keychainManager: KeychainManager(serviceName: service, accessGroup: nil),
             biometricKeys: BiometricKeyStore(service: service + ".biometric"),
