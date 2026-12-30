@@ -35,7 +35,9 @@ struct NoteDetailView: View {
         .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Bearbeiten", action: onEdit)
+                Button(action: onEdit) {
+                    Text("Bearbeiten").toolbarTextPadding()
+                }
                     .accessibilityIdentifier("note.edit")
             }
         }

@@ -15,12 +15,21 @@ struct CardDetailView: View {
 
     var body: some View {
         GroupedList {
+            #if os(macOS)
+            // A form on the Mac puts every row on a panel. Its headers stand free.
+            Section {} header: {
+                CardFace(card: card)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            #else
             Section {
                 CardFace(card: card)
                     .frame(maxWidth: .infinity)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
+            #endif
             Section("Zahlungsdaten") {
                 if !card.paymentInfo.cardNumber.isEmpty {
                     SecretRow(
@@ -74,7 +83,9 @@ struct CardDetailView: View {
         .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Bearbeiten", action: onEdit)
+                Button(action: onEdit) {
+                    Text("Bearbeiten").toolbarTextPadding()
+                }
                     .accessibilityIdentifier("card.edit")
             }
         }

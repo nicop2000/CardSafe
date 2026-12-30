@@ -43,8 +43,9 @@ struct CardFace: View {
         }
         .foregroundStyle(.white)
         .padding(20)
-        .frame(maxWidth: 420)
+        // The width is limited outside the shape. Inside, only the width would stop and the height go on growing.
         .aspectRatio(1.586, contentMode: .fit)
+        .frame(maxWidth: 420)
         .background(
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)

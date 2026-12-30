@@ -70,6 +70,15 @@ extension View {
         #endif
     }
 
+    /// A button with a word in the toolbar of the Mac ends right at the first and the last letter.
+    func toolbarTextPadding() -> some View {
+        #if os(macOS)
+        padding(.horizontal, 8)
+        #else
+        self
+        #endif
+    }
+
     func capitalizesWords() -> some View {
         #if os(macOS)
         self
