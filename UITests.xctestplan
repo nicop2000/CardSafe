@@ -1,0 +1,29 @@
+{
+  "configurations" : [
+    {
+      "id" : "82924558-1B07-4400-BED6-080E5791EAF5",
+      "name" : "Test Scheme Action",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:CardSafe.xcodeproj",
+      "identifier" : "DA3A18BB2DF76FF200C5590F",
+      "name" : "CardSafe"
+    },
+    "testRepetitionMode" : "retryOnFailure"
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:CardSafe.xcodeproj",
+        "identifier" : "DA3A18D32DF76FF400C5590F",
+        "name" : "CardSafeUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

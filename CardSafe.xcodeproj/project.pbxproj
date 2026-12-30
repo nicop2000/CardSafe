@@ -63,6 +63,8 @@
 		DAC0F1A42F3B000100C0F1A1 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		DAC0F1A22F3B000100C0F1A1 /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
 		DAD931952F2A953500377318 /* CardSafe.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = CardSafe.xctestplan; sourceTree = "<group>"; };
+		DAD931962F2A953500377318 /* UnitTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UnitTests.xctestplan; sourceTree = "<group>"; };
+		DAD931972F2A953500377318 /* UITests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UITests.xctestplan; sourceTree = "<group>"; };
 		DA57A7C42F50000100000002 /* CardSafeWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CardSafeWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -145,6 +147,8 @@
 			isa = PBXGroup;
 			children = (
 				DAD931952F2A953500377318 /* CardSafe.xctestplan */,
+				DAD931962F2A953500377318 /* UnitTests.xctestplan */,
+				DAD931972F2A953500377318 /* UITests.xctestplan */,
 				DAC0F1A32F3B000100C0F1A1 /* Config */,
 				DA90159F2E85D7D200504662 /* Localizable.xcstrings */,
 				DA3A18BE2DF76FF200C5590F /* CardSafe */,

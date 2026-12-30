@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  unit-tests:
+    name: Unit tests
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,39 +28,37 @@ jobs:
         with:
           xcode-version: latest-stable
       - name: Run unit tests
-        run: |
-          set -o pipefail
-          xcodebuild -version
-          # The first iPhone simulator the scheme can run on with this Xcode.
-          # A fresh runner sometimes lists no simulators on the first call, so it is asked up to three times.
-          for ATTEMPT in 1 2 3; do
-            DESTINATIONS=$(xcodebuild -project CardSafe.xcodeproj -scheme CardSafe -showdestinations 2>&1 || true)
-            SIMULATOR=$(awk '/platform:iOS Simulator/ && /name:iPhone/ && !/error:/ && !found { if (match($0, /id:[0-9A-F-]+/)) { print substr($0, RSTART + 3, RLENGTH - 3); found = 1 } }' <<< "$DESTINATIONS")
-            if [ -n "$SIMULATOR" ]; then break; fi
-            echo "Attempt $ATTEMPT found no iPhone simulator for the scheme:"
-            echo "$DESTINATIONS"
-            sleep 20
-          done
-          if [ -z "$SIMULATOR" ]; then
-            echo "No iPhone simulator fits the scheme. Installed runtimes:"
-            xcrun simctl list runtimes
-            exit 1
-          fi
-          xcodebuild test \
-            -project CardSafe.xcodeproj \
-            -scheme CardSafe \
-            -destination "platform=iOS Simulator,id=$SIMULATOR" \
-            -only-testing:CardSafeTests \
-            -resultBundlePath build/TestResults.xcresult
+        run: .github/scripts/run-tests.sh UnitTests
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          path: build/TestResults.xcresult
+          name: unit-test-results
+          path: build/UnitTests.xcresult
+
+  ui-tests:
+    name: UI tests
+    runs-on: macos-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Run UI tests
+        run: .github/scripts/run-tests.sh UITests
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: build/UITests.xcresult
 
   build-ios:
-    needs: test
+    # The UI tests run beside this and do not hold back an upload.
+    needs: unit-tests
     if: github.event_name != 'pull_request'
     runs-on: macos-latest
     steps:
