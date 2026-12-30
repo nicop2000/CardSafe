@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(WatchConnectivity)
 import WatchConnectivity
+#endif
 
 /// What the iPhone tells the watch about itself without being asked, so the watch knows where it stands
 /// while the iPhone is out of reach.
@@ -59,6 +61,7 @@ enum WatchWire {
         (message[field] as? Data).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
+    #if canImport(WatchConnectivity)
     /// Nil when the other side did not answer, or not with a `Reply`.
     static func ask<Request: Encodable, Reply: Decodable>(
         _ request: Request, expecting reply: Reply.Type, over session: WCSession) async -> Reply? {
@@ -70,4 +73,5 @@ enum WatchWire {
             }
         }
     }
+    #endif
 }

@@ -35,7 +35,7 @@ struct PasswordSetupView: View {
         }
         .newPasswordAlert($problem)
         .navigationTitle(purpose == .firstPassword ? "" : "Passwort ändern")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private func savePassword() {

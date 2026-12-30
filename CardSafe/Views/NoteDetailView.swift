@@ -7,7 +7,7 @@ struct NoteDetailView: View {
     @State private var isRevealed = false
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 SecretRow(label: "Inhalt", value: note.content, hidden: "••••••••••••", isRevealed: $isRevealed)
                     .accessibilityIdentifier("note.secret")
@@ -25,17 +25,15 @@ struct NoteDetailView: View {
                     .foregroundStyle(.secondary)
             }
             WatchShareSection(entryID: note.id, footer: "Die Watch kann diese Notiz lesen, solange dein iPhone in Reichweite ist.")
-            Section {
-                Button("Notiz löschen", role: .destructive, action: onDelete)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("note.delete")
-            }
+            DeleteSection(title: "Notiz löschen", identifier: "note.delete", action: onDelete)
         }
         .navigationTitle(note.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Bearbeiten", action: onEdit)
+                Button(action: onEdit) {
+                    Text("Bearbeiten").toolbarTextPadding()
+                }
                     .accessibilityIdentifier("note.edit")
             }
         }

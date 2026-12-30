@@ -1,6 +1,8 @@
 import AVFoundation
 import SwiftUI
+#if os(iOS)
 import VisionKit
+#endif
 
 /// Where a secret is entered: it is scanned from another device or the recovery sheet, or its words are typed in.
 /// It stands on the lock screen in place of the password field while this device lacks the vault's secret,
@@ -49,6 +51,10 @@ struct SecretEntryView: View {
                 }
             }
             .privacySensitive()
+            #if os(macOS)
+            SuggestionBar(keyboard: keyboard)
+                .frame(height: 40)
+            #endif
             Text("\(entry.enteredCount) von \(VaultSecret.wordCount) Wörtern")
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
@@ -130,10 +136,10 @@ struct SecretEntryView: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 38)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Color.raisedBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(isMarked ? AnyShapeStyle(.red) : AnyShapeStyle(Color(.separator).opacity(0.6)), lineWidth: isMarked ? 1.5 : 1)
+                .strokeBorder(isMarked ? AnyShapeStyle(.red) : AnyShapeStyle(Color.hairline.opacity(0.6)), lineWidth: isMarked ? 1.5 : 1)
         )
     }
 
@@ -147,6 +153,7 @@ struct SecretEntryView: View {
     }
 }
 
+#if os(iOS)
 /// One word of the secret. A UIKit field, because the delete key in an empty field and what is pasted
 /// both have to be seen before the field takes them, and SwiftUI's field tells of neither.
 private struct WordField: UIViewRepresentable {
@@ -254,6 +261,8 @@ private struct WordField: UIViewRepresentable {
     }
 }
 
+#endif
+
 /// What the word fields share: the words as they are typed, the keyboard, which is handed from field to
 /// field before the next key arrives, and the bar above it with the words the typed beginning can become
 /// and the number of words that are in. The bar is above the keyboard because anything below the fields is
@@ -264,20 +273,23 @@ private struct WordField: UIViewRepresentable {
 /// For the same reason a word that the entry changes is written into its field here and not by the next
 /// render, which could put an older word over letters the field has taken since.
 @MainActor
-private final class WordKeyboard: ObservableObject {
+final class WordKeyboard: ObservableObject {
     private final class Slot {
-        weak var field: UITextField?
+        weak var field: WordTextField?
     }
 
     private(set) var entry = PhraseEntry()
     let suggestionIdentifier: String
+    #if os(iOS)
     private lazy var host = UIHostingController(rootView: SuggestionBar(keyboard: self))
+    #endif
     private var slots: [Int: Slot] = [:]
 
     init(suggestionIdentifier: String) {
         self.suggestionIdentifier = suggestionIdentifier
     }
 
+    #if os(iOS)
     var bar: UIView {
         if !host.isViewLoaded {
             host.view.backgroundColor = .clear
@@ -286,8 +298,9 @@ private final class WordKeyboard: ObservableObject {
         }
         return host.view
     }
+    #endif
 
-    func register(_ field: UITextField, at index: Int) {
+    func register(_ field: WordTextField, at index: Int) {
         let slot = Slot()
         slot.field = field
         slots[index] = slot
@@ -313,10 +326,9 @@ private final class WordKeyboard: ObservableObject {
     func moveToFocus() {
         if let focus = entry.focus {
             guard let field = slots[focus]?.field, !field.isFirstResponder else { return }
-            field.becomeFirstResponder()
-            reveal(field)
+            field.takeKeyboard()
         } else {
-            slots.values.compactMap(\.field).first(where: \.isFirstResponder)?.resignFirstResponder()
+            slots.values.compactMap(\.field).first(where: \.isFirstResponder)?.giveUpKeyboard()
         }
     }
 
@@ -324,16 +336,6 @@ private final class WordKeyboard: ObservableObject {
     func takeWhatIsTyped() {
         guard let focus = entry.focus, let field = slots[focus]?.field, field.isFirstResponder else { return }
         change { $0.edit(focus, to: field.text ?? "") }
-    }
-
-    /// The page follows a tap into a field by itself, but not the cursor that is handed on here.
-    private func reveal(_ field: UITextField) {
-        var above = field.superview
-        while let view = above, !(view is UIScrollView) {
-            above = view.superview
-        }
-        guard let page = above as? UIScrollView else { return }
-        page.scrollRectToVisible(field.convert(field.bounds, to: page).insetBy(dx: 0, dy: -24), animated: true)
     }
 
     func pick(_ word: String) {
@@ -419,7 +421,7 @@ private struct CodeScannerSheet: View {
                 }
             }
             .navigationTitle("QR-Code scannen")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Schließen", systemImage: "xmark") {
@@ -430,9 +432,10 @@ private struct CodeScannerSheet: View {
             .task {
                 // The scanner reports itself unavailable until the user has been asked for the camera.
                 let granted = await AVCaptureDevice.requestAccess(for: .video)
-                cameraAllowed = granted && DataScannerViewController.isAvailable
+                cameraAllowed = granted && CodeScanner.isAvailable
             }
         }
+        .sheetSize()
     }
 
     private func take(_ scanned: String) {
@@ -443,10 +446,12 @@ private struct CodeScannerSheet: View {
     }
 }
 
+#if os(iOS)
 /// The camera, looking for QR codes and handing on what each one says.
 private struct CodeScanner: UIViewControllerRepresentable {
     /// False where there is no camera to scan with, as in the simulator. Only typing is left then.
     static var isSupported: Bool { DataScannerViewController.isSupported }
+    static var isAvailable: Bool { DataScannerViewController.isAvailable }
 
     let onCode: (String) -> Void
 
@@ -487,3 +492,4 @@ private struct CodeScanner: UIViewControllerRepresentable {
         }
     }
 }
+#endif

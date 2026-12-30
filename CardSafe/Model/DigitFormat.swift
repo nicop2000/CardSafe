@@ -25,6 +25,16 @@ enum DigitFormat {
         }
     }
 
+    /// The same for a field that tells of an edit only once it is made: `typed` is what `text` has become,
+    /// with the insertion point at `caret`.
+    func following(_ text: String, typed: String, caret: Int) -> Edit {
+        let old = Array(text.utf16), new = Array(typed.utf16)
+        let end = max(0, old.count - (new.count - caret))
+        let start = zip(old.prefix(end), new.prefix(caret)).prefix { $0 == $1 }.count
+        let inserted = (typed as NSString).substring(with: NSRange(location: start, length: caret - start))
+        return replacing(NSRange(location: start, length: end - start), of: text, with: inserted)
+    }
+
     /// Replaces a part of `text` and keeps the insertion point behind the digit it was behind.
     func replacing(_ range: NSRange, of text: String, with replacement: String) -> Edit {
         let text = text as NSString

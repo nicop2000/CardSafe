@@ -1,5 +1,8 @@
 import Testing
+import Foundation
+#if os(iOS)
 import UIKit
+#endif
 @testable import CardSafe
 
 @Suite("Screens around the vault")
@@ -229,6 +232,7 @@ struct NewPasswordTests {
     }
 }
 
+#if os(iOS)
 @Suite("Cover for the app switcher")
 @MainActor
 struct PrivacyCurtainTests {
@@ -251,3 +255,4 @@ struct PrivacyCurtainTests {
         }
     }
 }
+#endif

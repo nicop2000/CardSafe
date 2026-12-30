@@ -2,7 +2,15 @@ import SwiftUI
 
 /// Decides which screen stands between the user and the entries.
 struct LockedModifier: ViewModifier {
+    #if os(macOS)
+    @StateObject private var presence = MacPresence()
+    private var scenePhase: ScenePhase { presence.phase }
+    /// The lock screen of the Mac waits for a finger without a dialog.
+    private static let promptsOnReturn = false
+    #else
     @Environment(\.scenePhase) private var scenePhase
+    private static let promptsOnReturn = true
+    #endif
     @EnvironmentObject private var settingsAccessor: SettingsAccessor
     @ObservedObject var vault: Vault
     @State private var stage: AppStage
@@ -74,7 +82,8 @@ struct LockedModifier: ViewModifier {
         .animation(.smooth(duration: 0.35), value: mounted)
         .background {
             LockWindow(isLocked: screen == .lock) {
-                LockScreen(wasOpened: wasOpened, replacesPassword: $replacesPassword, authenticate: authenticate)
+                LockScreen(wasOpened: wasOpened, replacesPassword: $replacesPassword,
+                           isAttended: scenePhase == .active, authenticate: authenticate)
                     .environmentObject(vault)
                     .environmentObject(settingsAccessor)
             }
@@ -125,7 +134,7 @@ struct LockedModifier: ViewModifier {
                     vault.lock()
                 }
                 wasOpened = vault.state == .locked
-                if vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed && !replacesPassword && !wasPrompted {
+                if Self.promptsOnReturn && vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed && !replacesPassword && !wasPrompted {
                     authenticate()
                 }
             } else if newPhase == .background {

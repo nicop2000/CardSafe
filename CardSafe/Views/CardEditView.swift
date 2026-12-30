@@ -21,14 +21,14 @@ struct CardEditView: View {
             Form {
                 Section("Karte") {
                     FieldRow(label: "Name der Karte", text: $draft.name)
-                        .textInputAutocapitalization(.words)
+                        .capitalizesWords()
                         .accessibilityIdentifier("card.name")
                     FieldRow(label: "Bank", text: $draft.bank)
                         .textContentType(.organizationName)
-                        .textInputAutocapitalization(.words)
+                        .capitalizesWords()
                     FieldRow(label: "Karteninhaber:in", text: $draft.cardHolderName)
                         .textContentType(.name)
-                        .textInputAutocapitalization(.words)
+                        .capitalizesWords()
                         .accessibilityIdentifier("card.holder")
                     Picker("Kartentyp", selection: $draft.cardType) {
                         ForEach(CardType.allCases, id: \.self) { type in
@@ -57,7 +57,7 @@ struct CardEditView: View {
                     FieldRow(label: "CVV", text: $draft.cvv, isSecret: true, digits: .cvv)
                         .accessibilityIdentifier("card.cvv")
                     FieldRow(label: "PIN", text: $draft.pin, isSecret: true)
-                        .keyboardType(.numberPad)
+                        .digitKeyboard()
                 } header: {
                     Text("Zahlungsdaten")
                 } footer: {
@@ -79,7 +79,7 @@ struct CardEditView: View {
                 }
             }
             .navigationTitle(draft.isNew ? "Neue Karte" : "Karte bearbeiten")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Abbrechen") {
@@ -103,6 +103,8 @@ struct CardEditView: View {
                 Button("OK", role: .cancel) { }
             }
         }
+        .formStyle(.grouped)
+        .sheetSize()
         .interactiveDismissDisabled(draft != original)
     }
 
@@ -176,6 +178,10 @@ private struct FieldRow: View {
                     .accessibilityLabel(isRevealed ? "Verbergen" : "Anzeigen")
                 }
             }
+            // A form on the Mac would put the value to the right, away from its label.
+            .labelsHidden()
+            .textFieldStyle(.plain)
+            .multilineTextAlignment(.leading)
         }
     }
 }

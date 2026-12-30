@@ -1,3 +1,4 @@
+#if os(iOS)
 import Foundation
 import WatchConnectivity
 
@@ -75,3 +76,4 @@ extension WatchSessionLink: WCSessionDelegate {
         }
     }
 }
+#endif

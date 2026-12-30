@@ -150,7 +150,7 @@ final class Vault: ObservableObject {
     @Published private(set) var joinedElsewhere: Bool
     /// The vaults that lie next to the open one and that this device cannot read. Empty while the vault is shut.
     @Published private(set) var separateVaults: [SeparateVault] = []
-    /// Set when the password opened a vault that is not the one this device used last and did not grow out of it.
+    /// Set when the last password opened a vault that is not the one this device used last and did not grow out of it.
     /// Nothing but the user can tell a vault that was set up anew from one that somebody else put there.
     @Published private(set) var foundDifferentVault = false
     /// Devices that joined since this one last looked and that nobody here has confirmed yet.
@@ -333,8 +333,12 @@ final class Vault: ObservableObject {
             refreshMissingSecret()
             return false
         }
+        foundDifferentVault = false
         guard !opened.isEmpty, let admitted = admit(opened, records: records) else {
-            countFailedAttempt()
+            // A password that fits a different vault is not a wrong one: the user has to accept that vault first.
+            if !foundDifferentVault {
+                countFailedAttempt()
+            }
             return false
         }
         // The password opened the record with one of these secrets, so the secret it names is among them.
@@ -388,10 +392,11 @@ final class Vault: ObservableObject {
         refreshLockout()
     }
 
-    func unlockWithBiometrics(reason: String) async -> Bool {
+    /// Asks with a dialog of the system, unless `ask` does it in another way.
+    func unlockWithBiometrics(reason: String, ask: ((BiometricKeyStore, String) async -> DataKey?)? = nil) async -> Bool {
         checkAccess()
         let biometricKeys = storage.biometricKeys
-        guard state == .locked, let copy = await promptForBiometricKey(biometricKeys, reason) else {
+        guard state == .locked, let copy = await (ask ?? promptForBiometricKey)(biometricKeys, reason) else {
             canUnlockWithBiometrics = biometricKeys.hasKeys
             return false
         }
@@ -786,7 +791,7 @@ final class Vault: ObservableObject {
         canUnlockWithBiometrics = storage.biometricKeys.save(writeKey)
     }
 
-    static var deviceHasBiometrics: Bool {
+    nonisolated static var deviceHasBiometrics: Bool {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
     }
 

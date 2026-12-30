@@ -9,7 +9,7 @@ struct WatchKeyStore: WatchKeyStoring {
         let status: OSStatus
     }
 
-    private static let service = "CardSafe.watchKey"
+    private static let service = StorageName.app("watchKey")
     private static let keyAccount = "watchKey"
     private static let probeAccount = "passcodeProbe"
 

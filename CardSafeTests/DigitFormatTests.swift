@@ -37,6 +37,25 @@ struct DigitFormatTests {
         #expect(edit(before, replacement) == expected)
     }
 
+    @Test("A field that tells of an edit afterwards gets the same text and insertion point", arguments: [
+        ("4242|", "42429|", "4242 9|"),
+        ("4242 |4242", "4242 9|4242", "4242 9|424 2"),
+        ("4242 42|42", "4242 4|42", "4242 4|42"),
+        ("4242 4242|", "|", "|"),
+        ("|", "4539148803436467|", "4539 1488 0343 6467|"),
+        ("4444|", "4444|", "4444|"),
+    ])
+    func following(before: String, typed: String, expected: String) {
+        func split(_ marked: String) -> (text: String, caret: Int) {
+            let parts = marked.split(separator: "|", omittingEmptySubsequences: false)
+            return (parts.joined(), parts[0].utf16.count)
+        }
+        let after = split(typed)
+        let edit = DigitFormat.cardNumber.following(split(before).text, typed: after.text, caret: after.caret)
+        let wanted = split(expected)
+        #expect(edit == DigitFormat.Edit(text: wanted.text, caret: wanted.caret))
+    }
+
     @Test("A pasted number is cleaned up and grouped", arguments: [
         ("|", "4539 1488 0343 6467", "4539 1488 0343 6467|"),
         ("|", " 3714-4963-5398-431\n", "3714 496353 98431|"),

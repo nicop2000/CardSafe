@@ -11,7 +11,7 @@
 		DA2234342E09811A00C37435 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DA2234332E09811A00C37435 /* AppIcon.icon */; };
 		DA3A195F2DF77AB100C5590F /* KeychainManager in Frameworks */ = {isa = PBXBuildFile; productRef = DA3A195E2DF77AB100C5590F /* KeychainManager */; };
 		DA9015A02E85D7D200504662 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA90159F2E85D7D200504662 /* Localizable.xcstrings */; };
-		DA57A7C42F5000010000000A /* CardSafeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DA57A7C42F50000100000002 /* CardSafeWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DA57A7C42F5000010000000A /* CardSafeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DA57A7C42F50000100000002 /* CardSafeWatch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DA57A7C42F5000010000000B /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DA2234332E09811A00C37435 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
@@ -411,6 +411,7 @@
 		};
 		DA57A7C42F5000010000000D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = DA57A7C42F50000100000001 /* CardSafeWatch */;
 			targetProxy = DA57A7C42F5000010000000C /* PBXContainerItemProxy */;
 		};
@@ -555,9 +556,12 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
+				ENABLE_RESOURCE_ACCESS_PRINTING = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your CardSafe to this device";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID can be used to unlock sensitive data like the PIN or CVV";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -573,11 +577,11 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -599,9 +603,12 @@
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
+				ENABLE_RESOURCE_ACCESS_PRINTING = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your CardSafe to this device";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID can be used to unlock sensitive data like the PIN or CVV";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -617,11 +624,11 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -640,7 +647,7 @@
 				DEVELOPMENT_TEAM = 9F7J54XJAJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.CardSafeTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -664,7 +671,7 @@
 				DEVELOPMENT_TEAM = 9F7J54XJAJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.CardSafeTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -687,12 +694,12 @@
 				DEVELOPMENT_TEAM = 9F7J54XJAJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.CardSafeUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
@@ -710,12 +717,12 @@
 				DEVELOPMENT_TEAM = 9F7J54XJAJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
-				MACOSX_DEPLOYMENT_TARGET = 15.3;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.petersen.nico.CardSafeUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
@@ -829,8 +836,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nicop2000/KeychainManager.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.4.0;
+				kind = revision;
+				revision = 01aaffdab8dec9e50e03b8eb422e1c6b9eb6741b;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

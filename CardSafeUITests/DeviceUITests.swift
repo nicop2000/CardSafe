@@ -61,6 +61,7 @@ final class DeviceUITests: UITestCase {
         XCTAssertTrue(app.secureTextFields["lock.password"].appears(within: 30))
         unlock(app)
         XCTAssertTrue(app.staticTexts["lock.differentVaultHint"].appears(within: 10))
+        XCTAssertFalse(app.staticTexts["lock.error"].exists)
         XCTAssertFalse(app.buttons["list.add"].exists)
 
         SimulatorBiometrics.enroll()

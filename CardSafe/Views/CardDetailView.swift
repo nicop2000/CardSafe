@@ -14,13 +14,22 @@ struct CardDetailView: View {
     }
 
     var body: some View {
-        List {
+        GroupedList {
+            #if os(macOS)
+            // A form on the Mac puts every row on a panel. Its headers stand free.
+            Section {} header: {
+                CardFace(card: card)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            #else
             Section {
                 CardFace(card: card)
                     .frame(maxWidth: .infinity)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
+            #endif
             Section("Zahlungsdaten") {
                 if !card.paymentInfo.cardNumber.isEmpty {
                     SecretRow(
@@ -64,17 +73,15 @@ struct CardDetailView: View {
             WatchShareSection(
                 entryID: card.id,
                 footer: "Die Watch kann diese Karte lesen, solange dein iPhone in Reichweite ist: Nummer, Ablaufdatum, CVV und PIN. Dort genügt dafür ein Antippen.")
-            Section {
-                Button("Karte löschen", role: .destructive, action: onDelete)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("detail.delete")
-            }
+            DeleteSection(title: "Karte löschen", identifier: "detail.delete", action: onDelete)
         }
         .navigationTitle(card.name.isEmpty ? card.cardType.display : card.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Bearbeiten", action: onEdit)
+                Button(action: onEdit) {
+                    Text("Bearbeiten").toolbarTextPadding()
+                }
                     .accessibilityIdentifier("card.edit")
             }
         }

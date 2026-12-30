@@ -7,10 +7,19 @@ struct CardSafeApp: App {
     @StateObject private var navigationModel = NavigationModel()
     @StateObject private var settingsAccessor: SettingsAccessor
     @StateObject private var vault: Vault
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor private var appDelegate: MacAppDelegate
+    #else
     private let privacyCurtain = PrivacyCurtain()
+    #endif
 
     init() {
+        #if DEBUG
+        let scratch = ScratchStorage.launched
+        let settingsAccessor = SettingsAccessor(defaults: scratch?.defaults ?? .standard)
+        #else
         let settingsAccessor = SettingsAccessor()
+        #endif
         #if DEBUG
         // UI tests on a real device or a Mac cannot answer Face ID or Touch ID.
         if ProcessInfo().arguments.contains("--no-biometrics") {
@@ -18,7 +27,13 @@ struct CardSafeApp: App {
         }
         #endif
         _settingsAccessor = StateObject(wrappedValue: settingsAccessor)
+        #if DEBUG
+        let storage = scratch?.keychain ?? KeychainAccessor()
+        let defaults = scratch?.defaults ?? .standard
+        #else
         let storage = KeychainAccessor()
+        let defaults = UserDefaults.standard
+        #endif
         #if DEBUG
         // Stands for a device that got the vault through iCloud and was not shown its secret yet.
         if ProcessInfo().arguments.contains("--device-lacks-secret") {
@@ -33,17 +48,24 @@ struct CardSafeApp: App {
         #endif
         #if DEBUG
         // A simulator cannot pair a watch, so a UI test gets one that lives in this process.
-        let watchLink: WatchLink = ProcessInfo().arguments.contains(LoopbackWatch.launchArgument) ? LoopbackWatch() : WatchSessionLink()
+        let testWatch = ProcessInfo().arguments.contains(LoopbackWatch.launchArgument) ? LoopbackWatch() : nil
         #else
-        let watchLink: WatchLink = WatchSessionLink()
+        let testWatch: WatchLink? = nil
+        #endif
+        #if os(macOS)
+        // Only an iPhone pairs a watch.
+        let watchLink: WatchLink? = testWatch
+        #else
+        let watchLink: WatchLink? = testWatch ?? WatchSessionLink()
         #endif
         let vault = Vault(
             storage: storage,
             syncEnabled: { settingsAccessor.globalSyncIndicator },
             adoptSync: { settingsAccessor.globalSyncIndicator = true },
             biometricsEnabled: { settingsAccessor.biometricUnlockEnabled },
+            defaults: defaults,
             assumesRecoverySheet: assumesRecoverySheet,
-            watch: WatchShare(link: watchLink)
+            watch: watchLink.map { WatchShare(link: $0) }
         )
         #if DEBUG
         if ProcessInfo().arguments.contains("--reset") {
@@ -51,7 +73,7 @@ struct CardSafeApp: App {
             vault.wipe()
         }
         #endif
-        #if DEBUG
+        #if DEBUG && os(iOS)
         // A UI test waits for every animation to end before its next step.
         if ProcessInfo().arguments.contains("--no-animations") {
             UIView.setAnimationsEnabled(false)
@@ -73,15 +95,29 @@ struct CardSafeApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
-            NavRoot()
-                .environmentObject(navigationModel)
-                .locked(by: vault)
-                #if DEBUG
-                .task(id: vault.state) { await OtherDeviceScenario.launched?.play(against: vault) }
-                #endif
-                .environmentObject(settingsAccessor)
-                .environmentObject(vault)
+        #if os(macOS)
+        // One window: a vault has one lock, and closing the window quits the app and drops the key.
+        Window(Bundle.appTitle, id: "main") {
+            root
+                .frame(minWidth: 640, minHeight: 480)
         }
+        .defaultSize(width: 900, height: 680)
+        .commands { VaultMenuCommands() }
+        #else
+        WindowGroup {
+            root
+        }
+        #endif
+    }
+
+    private var root: some View {
+        NavRoot()
+            .environmentObject(navigationModel)
+            .locked(by: vault)
+            #if DEBUG
+            .task(id: vault.state) { await OtherDeviceScenario.launched?.play(against: vault) }
+            #endif
+            .environmentObject(settingsAccessor)
+            .environmentObject(vault)
     }
 }

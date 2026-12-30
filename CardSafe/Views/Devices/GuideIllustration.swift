@@ -31,7 +31,7 @@ struct GuideIllustration: View {
                     Image(systemName: "arrow.triangle.2.circlepath.icloud.fill")
                         .font(.system(size: 34))
                     Capsule()
-                        .fill(isSwitchOn ? AnyShapeStyle(.green) : AnyShapeStyle(Color(.systemGray3)))
+                        .fill(isSwitchOn ? AnyShapeStyle(.green) : AnyShapeStyle(Color.drawnSwitchOff))
                         .frame(width: 58, height: 32)
                         .overlay(alignment: isSwitchOn ? .trailing : .leading) {
                             Circle().fill(.white).padding(3)
@@ -39,7 +39,7 @@ struct GuideIllustration: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                .background(Color.raisedBackground, in: Capsule())
             case .sameAccount:
                 HStack(spacing: 12) {
                     Image(systemName: "iphone")
@@ -65,7 +65,7 @@ struct GuideIllustration: View {
                     }
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                    .background(Color.raisedBackground, in: Capsule())
                 }
             case .secret:
                 HStack(spacing: 12) {
@@ -75,7 +75,7 @@ struct GuideIllustration: View {
                     Image(systemName: "qrcode.viewfinder")
                         .font(.system(size: 30))
                         .padding(10)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(Color.raisedBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     link
                     Image(systemName: "iphone")
                         .font(.system(size: 50))

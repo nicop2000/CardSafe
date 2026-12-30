@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -53,3 +54,4 @@ final class PrivacyCurtain {
         covers.removeValue(forKey: ObjectIdentifier(scene))?.isHidden = true
     }
 }
+#endif

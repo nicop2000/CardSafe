@@ -649,7 +649,9 @@ final class SecretTests {
         #expect(phone.state == .unlocked)
     }
 
-    @Test("Without biometric unlocking the way back from a forgotten password is not offered")
+    // A simulator has no face enrolled. A Mac may well have a finger.
+    @Test("Without biometric unlocking the way back from a forgotten password is not offered",
+          .enabled(if: !Vault.deviceHasBiometrics))
     func forgottenPasswordNeedsBiometrics() async throws {
         let (phone, _, _) = try await makeForgetfulPhone()
 

@@ -11,7 +11,7 @@ struct WatchShareStore {
     private static let keyChangedItem = "keyChanged"
     private let keychainManager: KeychainManager
 
-    init(service: String = "CardSafe.watch") {
+    init(service: String = StorageName.app("watch")) {
         keychainManager = KeychainManager(serviceName: service, accessGroup: nil)
     }
 
