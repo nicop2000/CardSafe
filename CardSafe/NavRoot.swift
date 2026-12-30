@@ -156,10 +156,7 @@ struct NavRoot: View {
                     .accessibilityLabel("Sperren")
                     .accessibilityIdentifier("list.lock")
                 }
-                if #available(iOS 26.0, *) {
-                    ToolbarSpacer(.flexible, placement: .topBarLeading)
-                }
-                ToolbarItem(placement: .navigation) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Einstellungen", systemImage: "gearshape.fill") {
                         sheet = .settings
                     }
