@@ -6,6 +6,8 @@ struct LockScreen: View {
     let wasOpened: Bool
     /// Whether the page is open that replaces a forgotten password. Face ID must not open the app meanwhile.
     @Binding var replacesPassword: Bool
+    /// Whether the user is at the app. Only then does the Mac wait for a finger.
+    let isAttended: Bool
     let authenticate: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,6 +41,9 @@ struct LockScreen: View {
                 passwordEntry
             }
             if vault.canUnlockWithBiometrics {
+                #if os(macOS)
+                TouchIDWaiter(isWaiting: isAttended && !replacesPassword && vault.state == .locked)
+                #else
                 Button(action: authenticate) {
                     Image(systemName: Self.biometrySymbol)
                         .font(.title)
@@ -47,6 +52,7 @@ struct LockScreen: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .accessibilityIdentifier("faceid")
+                #endif
             }
             if reason == .differentVault {
                 Button("Neues CardSafe übernehmen") {

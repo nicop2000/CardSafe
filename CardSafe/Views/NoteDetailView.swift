@@ -25,11 +25,7 @@ struct NoteDetailView: View {
                     .foregroundStyle(.secondary)
             }
             WatchShareSection(entryID: note.id, footer: "Die Watch kann diese Notiz lesen, solange dein iPhone in Reichweite ist.")
-            Section {
-                Button("Notiz löschen", role: .destructive, action: onDelete)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("note.delete")
-            }
+            DeleteSection(title: "Notiz löschen", identifier: "note.delete", action: onDelete)
         }
         .navigationTitle(note.title)
         .inlineNavigationTitle()

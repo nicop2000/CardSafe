@@ -392,10 +392,11 @@ final class Vault: ObservableObject {
         refreshLockout()
     }
 
-    func unlockWithBiometrics(reason: String) async -> Bool {
+    /// Asks with a dialog of the system, unless `ask` does it in another way.
+    func unlockWithBiometrics(reason: String, ask: ((BiometricKeyStore, String) async -> DataKey?)? = nil) async -> Bool {
         checkAccess()
         let biometricKeys = storage.biometricKeys
-        guard state == .locked, let copy = await promptForBiometricKey(biometricKeys, reason) else {
+        guard state == .locked, let copy = await (ask ?? promptForBiometricKey)(biometricKeys, reason) else {
             canUnlockWithBiometrics = biometricKeys.hasKeys
             return false
         }
