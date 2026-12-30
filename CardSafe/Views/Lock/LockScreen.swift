@@ -232,7 +232,7 @@ struct LockScreen: View {
     private func adoptVault() {
         passwordFocused = false
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll"), orPasswordOf: nil) else { return }
+            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
             vault.acceptDifferentVault()
         }
     }
@@ -240,7 +240,7 @@ struct LockScreen: View {
     private func resetEverything() {
         passwordFocused = false
         Task {
-            guard await DeviceAuthentication.confirm(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen"), orPasswordOf: nil) else { return }
+            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass alle gespeicherten Karten gelöscht werden sollen")) else { return }
             vault.wipe()
         }
     }

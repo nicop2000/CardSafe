@@ -17,15 +17,20 @@ enum DeviceAuthentication {
     /// True while the system prompt covers the app. The app is inactive then without the user having left it.
     private(set) static var isPrompting = false
 
-    /// Asks for Face ID, Touch ID or the device passcode. A device without a passcode has none of them,
-    /// so the password of `vault` is asked for instead. Without a vault to ask, as on the lock screen
-    /// of somebody who forgot the password, there is nothing left to ask.
-    static func confirm(reason: String, orPasswordOf vault: Vault?) async -> Bool {
-        let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil), !pretendsToHaveNoPasscode else {
-            guard let vault else { return true }
-            return await confirmWithPassword(of: vault, reason: reason)
+    /// Asks for Face ID or Touch ID, and for the password of `vault` when there is no match. The device passcode
+    /// is never enough: it is easily watched, and whoever knows it can add a face of their own.
+    static func confirm(reason: String, for vault: Vault) async -> Bool {
+        if vault.canUnlockWithBiometrics, await prompting({ await vault.confirmWithBiometrics(reason: reason) }) {
+            return true
         }
+        return await confirmWithPassword(of: vault, reason: reason)
+    }
+
+    /// For the lock screen of somebody who has no password that could be asked for, because it is forgotten or
+    /// belongs to a vault that is gone. It takes the device passcode, so it must not lead to any entry.
+    static func confirmWithoutPassword(reason: String) async -> Bool {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return true }
         return await prompting {
             (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
         }
@@ -36,15 +41,6 @@ enum DeviceAuthentication {
         isPrompting = true
         defer { isPrompting = false }
         return await ask()
-    }
-
-    /// A simulator always reports a passcode, so a UI test has to ask for a device without one.
-    private static var pretendsToHaveNoPasscode: Bool {
-        #if DEBUG
-        ProcessInfo().arguments.contains("--device-has-no-passcode")
-        #else
-        false
-        #endif
     }
 
     private static func confirmWithPassword(of vault: Vault, reason: String) async -> Bool {

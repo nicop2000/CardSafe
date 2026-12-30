@@ -2,8 +2,9 @@ import XCTest
 
 final class VaultSecretUITests: UITestCase {
     @MainActor
-    func testDeviceWithoutPasscodeAsksForTheAppPassword() {
-        let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
+    func testSecretIsConfirmedWithTheAppPasswordAndNotWithAFaceAddedLater() {
+        let app = launchUnlocked()
+        SimulatorBiometrics.enroll()
         app.buttons["list.settings"].tap()
 
         app.buttons["settings.recoverySheet"].tap()
@@ -21,7 +22,7 @@ final class VaultSecretUITests: UITestCase {
 
     @MainActor
     func testDeviceWithoutTheSecretAsksForItsWordsBeforeThePassword() {
-        let app = launch(reset: true, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        let app = launch(reset: true, sheetIsKept: false)
         createPassword(in: app)
         app.buttons["setup.finish"].tap()
         XCTAssertTrue(app.buttons["setup.recovery.show"].appears(within: 5))
@@ -93,13 +94,13 @@ final class VaultSecretUITests: UITestCase {
 
     @MainActor
     func testQuittingBeforeTheSheetIsKeptLeadsBackToIt() {
-        let app = launch(reset: true, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        let app = launch(reset: true, sheetIsKept: false)
         createPassword(in: app)
         app.buttons["setup.finish"].tap()
         XCTAssertTrue(app.buttons["setup.recovery.show"].appears(within: 5))
         app.terminate()
 
-        let relaunched = launch(reset: false, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        let relaunched = launch(reset: false, sheetIsKept: false)
         unlock(relaunched)
         XCTAssertTrue(relaunched.buttons["setup.recovery.show"].appears(within: 5))
         XCTAssertFalse(relaunched.buttons["list.add"].exists, "The entries stay out of reach until the sheet is kept")
@@ -111,14 +112,14 @@ final class VaultSecretUITests: UITestCase {
         XCTAssertTrue(relaunched.buttons["list.add"].appears(within: 5))
         relaunched.terminate()
 
-        let afterwards = launch(reset: false, arguments: ["--device-has-no-passcode"], sheetIsKept: false)
+        let afterwards = launch(reset: false, sheetIsKept: false)
         unlock(afterwards)
         XCTAssertTrue(afterwards.buttons["list.add"].appears(within: 5))
     }
 
     @MainActor
     func testSecretIsShownInGuideAndSettingsOnlyAfterConfirmation() {
-        let app = launchUnlocked(arguments: ["--device-has-no-passcode"])
+        let app = launchUnlocked()
         XCTAssertFalse(app.buttons["home.recoverySheet"].exists, "A sheet that is kept needs no reminder")
         app.buttons["list.settings"].tap()
         app.buttons["settings.recoverySheet"].tap()
@@ -141,7 +142,7 @@ final class VaultSecretUITests: UITestCase {
 
     @MainActor
     func testExcludingAnUnknownDeviceNamesTheDevicesThatStayAndAsksForANewSheet() {
-        let app = launchUnlocked(arguments: ["--two-other-devices-join", password, "--device-has-no-passcode"])
+        let app = launchUnlocked(arguments: ["--two-other-devices-join", password])
         XCTAssertTrue(app.buttons["home.acknowledge"].appears(within: 20))
         let confirmed = app.descendants(matching: .any).matching(identifier: "home.newDevice").firstMatch.label.contains("Mac von Kim") ? "Mac von Kim" : "iPad von Kim"
         app.buttons["home.acknowledge"].tap()

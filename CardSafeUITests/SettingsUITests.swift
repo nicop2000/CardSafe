@@ -55,9 +55,9 @@ final class SettingsUITests: UITestCase {
 
     @MainActor
     func testDeleteAllDataReturnsToSetup() {
+        SimulatorBiometrics.enroll()
         let app = launchUnlocked()
         addCard(number: "4242424242424242", in: app)
-        SimulatorBiometrics.enroll()
         app.buttons["list.settings"].tap()
         scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()

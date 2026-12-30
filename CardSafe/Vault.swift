@@ -597,6 +597,18 @@ final class Vault: ObservableObject {
         return true
     }
 
+    /// A match counts only if it gives out the copy of the key the vault is open with. The system drops that copy
+    /// when a face or finger is added, so nobody confirms anything with one they have just enrolled.
+    func confirmWithBiometrics(reason: String) async -> Bool {
+        guard state == .unlocked else { return false }
+        let biometricKeys = storage.biometricKeys
+        guard let copy = await promptForBiometricKey(biometricKeys, reason) else {
+            canUnlockWithBiometrics = biometricKeys.hasKeys
+            return false
+        }
+        return state == .unlocked && copy.id == writeKey?.id
+    }
+
     func changePassword(to newPassword: String) async -> Bool {
         guard newPassword.count >= Self.minimumPasswordLength else { return false }
         checkAccess()

@@ -142,15 +142,17 @@ enum OtherDeviceScenario {
         // Its own key pair, as on a real device: two devices with one key are one device to whoever excludes one of them.
         let deviceKey = DeviceKeyStore(service: suite + ".deviceKey")
         deviceKey.delete()
+        // Its Face ID is off, and with the store of this device it would delete the copy kept here.
+        let biometricKeys = BiometricKeyStore(service: suite + ".biometric")
         let storage: KeychainAccessor
         if let ownSecret {
             // A device with a vault of its own holds that vault's secret and has never been shown this one's.
             let secrets = VaultSecretStore(service: suite + ".secret")
             secrets.delete()
             try? secrets.save(ownSecret)
-            storage = KeychainAccessor(secret: secrets, deviceKey: deviceKey)
+            storage = KeychainAccessor(biometricKeys: biometricKeys, secret: secrets, deviceKey: deviceKey)
         } else {
-            storage = KeychainAccessor(deviceKey: deviceKey)
+            storage = KeychainAccessor(biometricKeys: biometricKeys, deviceKey: deviceKey)
         }
         // A device that sets up a vault is not let past its recovery sheet. The other device has been through that.
         return Vault(storage: storage, syncEnabled: { false }, biometricsEnabled: { false }, defaults: defaults,

@@ -28,7 +28,7 @@ final class OpenSheetUITests: UITestCase {
 
     @MainActor
     func testRecoveryCheckKeepsItsWordsAndWhatWasTypedWhileTheAppIsLeft() {
-        let app = launch(reset: true, arguments: ["--device-has-no-passcode", "--locks-at-once"], sheetIsKept: false)
+        let app = launch(reset: true, arguments: ["--locks-at-once"], sheetIsKept: false)
         createPassword(in: app)
         app.buttons["setup.finish"].tap()
         app.buttons["setup.recovery.show"].tap()

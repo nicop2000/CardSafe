@@ -65,6 +65,9 @@ final class DeviceUITests: UITestCase {
 
         SimulatorBiometrics.enroll()
         app.buttons["lock.adoptVault"].tap()
+        // The dialog moves while the keyboard leaves, and a tap during that misses the button and closes the dialog.
+        XCTAssertTrue(app.buttons["Ja, übernehmen"].appears(within: 5))
+        sleep(1)
         app.buttons["Ja, übernehmen"].tap()
         XCTAssertTrue(matchFace(within: 15) { !app.staticTexts["lock.differentVaultHint"].exists })
         unlock(app)
@@ -85,6 +88,7 @@ final class DeviceUITests: UITestCase {
 
     @MainActor
     func testRetiredDeviceIsExcludedInSettings() {
+        SimulatorBiometrics.enroll()
         let app = launchUnlocked(arguments: ["--other-device-joins", password])
         XCTAssertTrue(app.buttons["home.acknowledge"].appears(within: 20))
         app.buttons["home.acknowledge"].tap()
@@ -97,7 +101,6 @@ final class DeviceUITests: UITestCase {
         app.buttons["devices.other"].tap()
         app.buttons["device.exclude"].tap()
         app.buttons["exclude.mine"].tap()
-        SimulatorBiometrics.enroll()
         app.buttons["exclude.confirm"].tap()
         XCTAssertTrue(matchFace(within: 20) { app.buttons["exclude.done"].exists })
         // The device list refreshes underneath and must not take the page with it.
@@ -133,9 +136,9 @@ final class DeviceUITests: UITestCase {
 
         replaceText(in: app.secureTextFields["setup.password"], with: "Lampe-5678")
         replaceText(in: app.secureTextFields["setup.confirm"], with: "Lampe-5678")
-        SimulatorBiometrics.enroll()
         app.secureTextFields["setup.confirm"].typeText("\n")
-        XCTAssertTrue(matchFace(within: 20) { app.buttons["exclude.done"].exists })
+        confirmWithAppPassword(in: app)
+        XCTAssertTrue(app.buttons["exclude.done"].appears(within: 15))
         leave(by: app.buttons["exclude.done"])
 
         XCTAssertTrue(app.buttons["home.unknownDevice"].disappears(within: 5))

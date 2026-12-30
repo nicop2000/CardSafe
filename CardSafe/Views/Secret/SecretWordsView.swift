@@ -64,7 +64,7 @@ extension Vault {
     /// The secret for showing, once whoever holds the device has proven to be its owner.
     func secretAfterConfirmation() async -> VaultSecret? {
         let reason = String(localized: "Bestätige, um den Tresorschlüssel zu sehen")
-        guard await DeviceAuthentication.confirm(reason: reason, orPasswordOf: self) else { return nil }
+        guard await DeviceAuthentication.confirm(reason: reason, for: self) else { return nil }
         return secretToShow
     }
 }

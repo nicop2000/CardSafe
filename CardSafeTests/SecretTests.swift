@@ -632,6 +632,23 @@ final class SecretTests {
         #expect(await reinstalled.unlock(password: "secret-12"))
     }
 
+    @Test("Face ID confirms inside the open app when it gives out the key the vault is open with")
+    func biometricMatchConfirms() async throws {
+        let (phone, _, _) = try await makeForgetfulPhone()
+        #expect(await phone.confirmWithBiometrics(reason: "") == false, "A locked vault confirms nothing")
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(await phone.confirmWithBiometrics(reason: ""))
+    }
+
+    @Test("Without a match, or with the copy of another key, Face ID confirms nothing", arguments: [true, false])
+    func missingOrForeignBiometricKeyConfirmsNothing(recognised: Bool) async throws {
+        let (phone, _, _) = try await makeForgetfulPhone(
+            recognised: recognised, key: DataKey(id: UUID(), key: SymmetricKey(size: .bits256)))
+        #expect(await phone.unlock(password: "secret-12"))
+        #expect(await phone.confirmWithBiometrics(reason: "") == false)
+        #expect(phone.state == .unlocked)
+    }
+
     @Test("Without biometric unlocking the way back from a forgotten password is not offered")
     func forgottenPasswordNeedsBiometrics() async throws {
         let (phone, _, _) = try await makeForgetfulPhone()
