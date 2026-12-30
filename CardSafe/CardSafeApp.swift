@@ -97,7 +97,7 @@ struct CardSafeApp: App {
     var body: some Scene {
         #if os(macOS)
         // One window: a vault has one lock, and closing the window quits the app and drops the key.
-        Window("CardSafe", id: "main") {
+        Window(Bundle.appTitle, id: "main") {
             root
                 .frame(minWidth: 640, minHeight: 480)
         }

@@ -51,11 +51,11 @@ class KeychainAccessor {
     /// the device is locked, so an empty one means nothing then.
     private let isReadable: () -> Bool
 
-    init(keychainManager: KeychainManager = KeychainManager(serviceName: "CardSafe", accessGroup: nil),
-         biometricKeys: BiometricKeyStore = BiometricKeyStore(service: "CardSafe.biometric"),
-         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: "CardSafe.attempts"),
-         secret: VaultSecretStore = VaultSecretStore(service: "CardSafe.secret"),
-         deviceKey: DeviceKeyStore = DeviceKeyStore(service: "CardSafe.deviceKey"),
+    init(keychainManager: KeychainManager = KeychainManager(serviceName: StorageName.app.base, accessGroup: nil),
+         biometricKeys: BiometricKeyStore = BiometricKeyStore(service: StorageName.app("biometric")),
+         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: StorageName.app("attempts")),
+         secret: VaultSecretStore = VaultSecretStore(service: StorageName.app("secret")),
+         deviceKey: DeviceKeyStore = DeviceKeyStore(service: StorageName.app("deviceKey")),
          isReadable: @escaping () -> Bool = KeychainAccessor.canStoreUnlockedItem) {
         self.isReadable = isReadable
         self.keychainManager = keychainManager
@@ -67,7 +67,7 @@ class KeychainAccessor {
 
     /// An item of the class the vault's items have can only be stored while such items can be read.
     static func canStoreUnlockedItem() -> Bool {
-        let probe = KeychainManager(serviceName: "CardSafe.probe", accessGroup: nil).genericItems
+        let probe = KeychainManager(serviceName: StorageName.app("probe"), accessGroup: nil).genericItems
         // An item of its own for each call: two calls at once on one item take it away from each other,
         // and the one that then fails would report a keychain that cannot be read.
         let key = "probe." + UUID().uuidString

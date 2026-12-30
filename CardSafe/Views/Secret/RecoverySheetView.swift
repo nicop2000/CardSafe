@@ -216,13 +216,9 @@ struct RecoverySheet: Transferable {
             if let code = QRCode.image(for: secret.phrase) {
                 let side: CGFloat = 200
                 let frame = CGRect(x: page.midX - side / 2, y: top, width: side, height: side)
-                context.saveGState()
-                context.interpolationQuality = .none
-                // Core Graphics draws images bottom up.
-                context.translateBy(x: 0, y: frame.maxY + frame.minY)
-                context.scaleBy(x: 1, y: -1)
-                context.draw(code, in: frame)
-                context.restoreGState()
+                context.setFillColor(gray: 0, alpha: 1)
+                context.addPath(QRCode.squares(of: code, in: frame))
+                context.fillPath()
                 top += side + 24
             }
             // Every cell is equally wide, so that the centred rows line up in columns.

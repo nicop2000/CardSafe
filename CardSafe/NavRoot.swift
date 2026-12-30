@@ -130,7 +130,7 @@ struct NavRoot: View {
                     forgetEntries()
                 }
             }
-            .navigationTitle("CardSafe")
+            .navigationTitle(Bundle.appTitle)
             .toolbar {
                 ToolbarItem(placement: .listAdd) {
                     Menu {
