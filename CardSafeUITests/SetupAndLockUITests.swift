@@ -76,7 +76,6 @@ final class SetupAndLockUITests: UITestCase {
         replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
         finishSetup(in: app)
 
-        // iOS may offer to save the new password just now, and the first tap then only closes that offer.
         tap(app.buttons["list.settings"], until: app.buttons["devices.this"])
         XCTAssertTrue(app.buttons["devices.this"].exists)
         XCTAssertTrue(app.buttons["devices.this"].label.contains("Mein Testgerät"))
@@ -151,6 +150,57 @@ final class SetupAndLockUITests: UITestCase {
         setUpPassword(in: app)
         XCTAssertTrue(app.buttons["list.add"].appears(within: 5))
         XCTAssertFalse(cardRow(endingIn: "4242", in: app).exists)
+    }
+
+    @MainActor
+    func testForgottenPasswordIsReplacedWithTheSheetAndFaceID() {
+        SimulatorBiometrics.enroll()
+        let app = launchUnlocked()
+        addCard(number: "4242424242424242", in: app)
+        app.buttons["list.settings"].tap()
+        app.buttons["settings.recoverySheet"].tap()
+        XCTAssertTrue(matchFace(within: 20) { secretWords(in: app).exists })
+        let words = shownWords(in: app)
+        XCTAssertEqual(words.count, 24)
+        app.buttons["recovery.close"].tap()
+
+        // Whoever is in through Face ID and is asked for the old password finds the way too.
+        tap(app.buttons["settings.changePassword"], until: app.buttons["settings.forgotPassword"])
+        tap(app.buttons["settings.forgotPassword"], until: app.buttons["forgotten.close"])
+        XCTAssertTrue(app.textFields["forgotten.secret.word.0"].exists)
+        app.buttons["forgotten.close"].tap()
+        XCTAssertTrue(app.buttons["forgotten.close"].disappears(within: 5))
+        app.buttons["Abbrechen"].firstMatch.tap()
+        app.buttons["settings.close"].tap()
+
+        tap(app.buttons["list.lock"], until: app.buttons["lock.forgotPassword"])
+        app.buttons["lock.forgotPassword"].tap()
+        app.buttons["Neues Passwort festlegen"].tap()
+        typeWords(words.joined(separator: " "), into: "forgotten.secret", in: app)
+        waitForWords(24, in: "forgotten.secret", of: app)
+
+        // To look at the sheet the app is left. Coming back, no face may open the app and take the words away.
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        app.activate()
+        sleep(2)
+        SimulatorBiometrics.matchFace()
+        waitForWords(24, in: "forgotten.secret", of: app)
+        scroll(to: app.buttons["forgotten.secret.submit"], in: app)
+        tap(app.buttons["forgotten.secret.submit"], until: app.secureTextFields["setup.password"])
+
+        type("Lampe-5678", into: app.secureTextFields["setup.password"])
+        type("Lampe-5678", into: app.secureTextFields["setup.confirm"])
+        scroll(to: app.buttons["forgotten.replace"], in: app)
+        app.buttons["forgotten.replace"].tap()
+        XCTAssertTrue(matchFace(within: 20) { app.buttons["forgotten.done"].exists })
+        leave(by: app.buttons["forgotten.done"])
+        declineToSavePassword(in: app)
+
+        unlock(app)
+        XCTAssertTrue(app.staticTexts["lock.error"].appears(within: 5), "The forgotten password no longer opens anything")
+        unlock(app, with: "Lampe-5678")
+        XCTAssertTrue(cardRow(endingIn: "4242", in: app).appears(within: 5))
     }
 
     @MainActor

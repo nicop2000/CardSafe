@@ -4,6 +4,8 @@ import SwiftUI
 struct LockScreen: View {
     /// Whether the app was opened while locked, as opposed to locked by hand just now.
     let wasOpened: Bool
+    /// Whether the page is open that replaces a forgotten password. Face ID must not open the app meanwhile.
+    @Binding var replacesPassword: Bool
     let authenticate: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -69,15 +71,26 @@ struct LockScreen: View {
                 .tint(.accentInk)
                 .accessibilityIdentifier("lock.forgotPassword")
                 .confirmationDialog("Passwort vergessen?", isPresented: $showPasswordForgotten, titleVisibility: .visible) {
+                    if vault.canReplaceForgottenPassword {
+                        Button("Neues Passwort festlegen") {
+                            passwordFocused = false
+                            replacesPassword = true
+                        }
+                    }
                     Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
                 } message: {
                     if reason == .secretOfJoinedVault || reason == .joinedElsewhere {
                         Text("Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe.")
+                    } else if vault.canReplaceForgottenPassword {
+                        Text("Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre CardSafe mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge.")
                     } else {
                         Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
                     }
                 }
             }
+        }
+        .sheet(isPresented: $replacesPassword) {
+            ForgottenPasswordView()
         }
         .animation(.smooth(duration: 0.25), value: moment)
         .sensoryFeedback(.error, trigger: rejections)

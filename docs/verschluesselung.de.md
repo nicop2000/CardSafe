@@ -70,6 +70,10 @@ nichts Getipptes fehlt, bei einer Karte in Bearbeitung also auch deren Nummer, P
 Tresorschlüssel behält keine Seite über eine Sperre hinweg. Wurde inzwischen das Gerät ausgeschlossen, der Schlüssel
 ersetzt oder der Tresor zusammengeführt oder gelöscht, verwirft die App auch das Formular.
 
+Hast du das Passwort vergessen, schreibt `Vault.replaceForgottenPassword` den Schlüsseldatensatz unter einem neuen
+Passwort. Der Datenschlüssel kommt dabei aus der Kopie für Face ID, der Tresorschlüssel aus den 24 Wörtern vom Bogen.
+Der Gerätecode genügt nicht, und Datenschlüssel, Tresorschlüssel und Bogen bleiben gültig.
+
 In der entsperrten App brauchst du keine weitere Bestätigung, um Einträge zu sehen, zu kopieren, zu bearbeiten oder
 für die Watch freizugeben. Eine weitere Bestätigung steht nur noch vor dem Anzeigen des Tresorschlüssels, vor dem
 Ausschließen eines Geräts, vor dem Löschen von allem, vor dem Ändern des Passworts, vor dem Einschalten der Watch und

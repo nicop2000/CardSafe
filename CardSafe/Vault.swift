@@ -98,8 +98,17 @@ final class Vault: ObservableObject {
         case excluded
     }
 
+    enum ForgottenPasswordResult {
+        case replaced
+        /// Neither Face ID nor Touch ID recognised the user.
+        case notConfirmed
+        /// The vault here is no longer the one the words belong to, or another device has replaced its key.
+        case vaultChanged
+        case notStored
+    }
+
     /// Why words were not taken for the vault's secret.
-    enum SecretRejection: Equatable {
+    enum SecretRejection: Error, Equatable {
         /// Not the words of a secret: one is unknown, their number is wrong or the checksum fails.
         case unreadable
         /// A secret, but none of the key records here was wrapped with it.
@@ -602,6 +611,56 @@ final class Vault: ObservableObject {
             return false
         }
         return save(record)
+    }
+
+    /// Whether a forgotten password can be replaced here without losing the entries. It takes the copy of the
+    /// data key that Face ID or Touch ID gives out, and the lock screen must have no other question open.
+    var canReplaceForgottenPassword: Bool {
+        canUnlockWithBiometrics && isOnlyShutOrOpen
+    }
+
+    /// Whether nothing but the password stands between the user and the vault this device knows. A device that
+    /// has no pin knows none yet: it has to be shown the password once, and could not tell whose words it is given.
+    private var isOnlyShutOrOpen: Bool {
+        guard state == .locked || state == .unlocked else { return false }
+        return pin != nil && missingSecret == nil && !passwordChangedElsewhere && !foundDifferentVault && !joinedElsewhere
+    }
+
+    /// The secret in the words of the recovery sheet, if it is the one this device's vault is wrapped with.
+    func secretOfThisVault(phrase: String) -> Result<VaultSecret, SecretRejection> {
+        guard let secret = VaultSecret(phrase: phrase) else { return .failure(.unreadable) }
+        let secretID = storage.vaultRecords().first { $0.id == pin?.key.id }?.secretID
+        return secretID == secret.id ? .success(secret) : .failure(.ofAnotherVault)
+    }
+
+    /// Replaces a password nobody knows any more. The secret comes from the recovery sheet and the data key from
+    /// the biometric copy, which the system gives out for a face or a finger and never for the device passcode.
+    /// It is asked for last, so the key is in memory only while the record is written. The data key and the secret
+    /// stay, so entries, other devices and the sheet are untouched. The vault is left as it was, locked or open.
+    func replaceForgottenPassword(
+        with newPassword: String, secret: VaultSecret, reason: String) async -> ForgottenPasswordResult {
+        guard newPassword.count >= Self.minimumPasswordLength, isOnlyShutOrOpen else { return .vaultChanged }
+        let passwordKey = await stretch(newPassword, iterations)
+        let biometricKeys = storage.biometricKeys
+        guard let copy = await promptForBiometricKey(biometricKeys, reason) else {
+            canUnlockWithBiometrics = biometricKeys.hasKeys
+            return .notConfirmed
+        }
+        // Another device can have excluded this one or replaced the key in the meantime.
+        checkAccess()
+        let records = storage.vaultRecords()
+        guard isOnlyShutOrOpen, settle(standing(of: copy, in: records)),
+              records.first(where: { $0.id == copy.id })?.secretID == secret.id else {
+            return .vaultChanged
+        }
+        guard let record = try? makeRecord(
+            of: copy, wrappedWith: passwordKey, secret: secret, handovers: storedHandovers(of: copy)) else {
+            return .notStored
+        }
+        // Saving can fail after the record is stored, while its unsynced or synced twin is removed.
+        guard save(record) || storage.vaultRecords().contains(record) else { return .notStored }
+        clearFailedAttempts()
+        return .replaced
     }
 
     func wipe() {

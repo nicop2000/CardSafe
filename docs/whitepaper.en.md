@@ -22,7 +22,7 @@ The section [Limits and open risks](#limits-and-open-risks) has the full list.
 
 CardSafe stores data you want to look up, such as card numbers, CVVs, PINs, identity numbers and recovery keys. It does not make payments or fill in forms. The app's code contains no network requests of its own. Data leaves the device only through Apple's services, that is iCloud Keychain, the iCloud key-value store for the sync setting, and device backups. If you turn on [Apple Watch](#apple-watch), the entries you share with it also go to the paired watch.
 
-There is no recovery path for a forgotten password. **Forgot password?** deletes the vault. If sync is on, it deletes the vault on all devices. The recovery sheet does not replace the password. It only replaces a device that still has the vault key.
+A forgotten password cannot be recovered. You can [replace it with a new one](#replacing-a-forgotten-password), though, if Face ID or Touch ID still lets you in on one of your devices and you have the recovery sheet. The sheet alone does not replace the password. Otherwise **Forgot password?** leaves only the reset. It deletes the vault, on all devices if sync is on.
 
 In this paper, "vault" means the data key together with all entries sealed with it. "Sealed" means encrypted and protected against undetected changes.
 
@@ -35,7 +35,7 @@ CardSafe does not defend against a compromised operating system, a modified copy
 | Situation | Outcome |
 | --- | --- |
 | A stranger opens CardSafe on your unlocked phone | They see the lock screen. After five wrong passwords, they have to wait. |
-| A stranger also knows your device passcode | They can delete the whole vault through **Forgot password?**, but cannot read it without the app password or a biometric match. |
+| A stranger also knows your device passcode | They can delete the whole vault through **Forgot password?**, but cannot read it without the app password or a biometric match, unless you saved the app password in Apple's Passwords app (item 13). |
 | Someone copies the synced items but does not have the vault key | They cannot try any password, not even the right one. They would also have to guess 256 random bits. |
 | Someone copies the items and has the vault key, for example from the recovery sheet | They can guess the app password offline, at 600,000 PBKDF2 iterations per guess. |
 | Your Apple Account password is stolen | Apple states that iCloud Keychain contents stay protected in this case [19]. If the attacker still gets a device into the sync group, that device lacks the vault key, and the app there does not even ask for the password. |
@@ -105,7 +105,7 @@ A device that received the vault key through the QR code or the words does not a
 
 When an exclusion replaces the vault key, the old sheet stops working. The overview then says so on each of your devices until you have saved the new sheet and named the three words on one of them. The app stays usable in the meantime. A note in the synced keychain records that the sheet is kept. It contains only the identifier of the vault key, and the app reads it for this reminder only.
 
-Whoever finds the sheet also needs the synced items and your app password.
+Whoever finds the sheet also needs the synced items and your app password, or one of your devices and your face or finger.
 
 ### Password
 
@@ -127,13 +127,21 @@ If biometric unlock is on, CardSafe keeps a second copy of the data key in the k
 
 Apple gives the chance that a random person passes as less than 1 in 1,000,000 for Face ID and less than 1 in 50,000 for Touch ID. The chance is higher for twins, for siblings who look alike and for children under 13 [16]. You can turn biometric unlock off in the settings.
 
+### Replacing a forgotten password
+
+On the lock screen and in the settings, **Forgot password?** leads to a new password without losing entries. You enter the 24 words from the sheet, set the new password and confirm it with Face ID or Touch ID. The words supply the vault key, and the biometric match releases the copy of the data key. With both, the app writes the key record anew. The device passcode is not enough. The app asks for the match at the very end, so that the data key is not in memory while you look for the sheet.
+
+The data key, the vault key and the sheet stay as they are. With sync on, the new password then applies on your other devices too, and Face ID goes on opening them. This way is open only while biometric unlock is on and the copy is still valid. If you enrolled Face ID again and have not entered the password since, the copy is gone.
+
+The sheet is no protection here against somebody whom Face ID or Touch ID lets through: they can read the entries anyway, can have the app show them the 24 words, and can use these to replace your password with one of their own. With sync on, it then applies on all devices, and they can turn on the watch with it. If you have enrolled another face or somebody else's fingers on the device, this holds for those people too.
+
 ### While the app is open
 
 The data key is in memory while the vault is unlocked. When a window of the app is not in the foreground, the app covers it, so the picture in the app switcher shows none of its content. On iPad the app can have several windows, and each gets its own cover. The automatic lock has a delay from zero to five minutes, with five seconds as the default. CardSafe checks this delay when you return to the app. Until then the key can stay in the memory of the suspended app, even with the setting **Immediately**.
 
 In the unlocked app you see, copy and edit your entries without further confirmation. The card number, the CVV, the PIN and the content of a note are masked until you reveal them, and only one value of a card is revealed at a time. That protects against a look over your shoulder, not against somebody who holds the unlocked app: they read every entry.
 
-The app asks for a further confirmation with Face ID, Touch ID, the device passcode or, failing those, the app password [17] before it shows the vault key, before it excludes a device and before it deletes everything. It asks for the app password itself before you change it and before you turn the watch on. It joins two vaults only after you have entered the vault key and the password of the other one.
+The app asks for a further confirmation with Face ID, Touch ID, the device passcode or, failing those, the app password [17] before it shows the vault key, before it excludes a device and before it deletes everything. It asks for the app password itself before you change it, unless you are replacing a forgotten one, and before you turn the watch on. It joins two vaults only after you have entered the vault key and the password of the other one.
 
 When the app locks, it discards the data key and the decrypted lists. The lock screen stands in a window of its own above everything else, and what lies beneath can be neither seen nor operated, not by VoiceOver either. A form that was open stays beneath it, so that nothing you typed is missing after you unlock. This holds for a new or edited card or note, for the check of the three words, for joining, for excluding a device and for the explanation of the watch. What is in that form stays in memory meanwhile. For a card you are editing, that includes its number, its CVV and its PIN, and while joining it includes the vault key of the other vault that you entered. A page that shows the vault key of this vault does not keep it: it hides the key when the app locks and shows it again only after a new confirmation. When the app finds that the device was excluded, that the password or the vault key was replaced, or that the vault was joined or deleted, it discards the open form as well.
 
@@ -304,7 +312,7 @@ When you turn the watch off, the iPhone deletes the watch's public key, the list
 
 11. Everything rests on the app password, the Apple Account and the device passcode.
 12. A normal password change does not replace the data key. If someone may know your password, exclude the device as unknown instead.
-13. Someone with your unlocked device and its passcode can delete the vault without the app password.
+13. Someone with your unlocked device and its passcode can delete the vault without the app password. iOS sometimes offers to save a new app password in Apple's Passwords app. If you accept, they can look it up there and open the entries as well. CardSafe does not turn this offer off.
 
 **Vault key**
 
@@ -357,9 +365,9 @@ When you turn the watch off, the iPhone deletes the watch's public key, the list
 
 ## How it was tested
 
-The project has 252 unit tests and 57 user interface tests. For this paper all of them ran on an iPhone simulator with Xcode 27.3 and passed.
+The project has 259 unit tests and 58 user interface tests. For this paper all of them ran on an iPhone simulator with Xcode 27.3 and passed.
 
-Of the unit tests, 31 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device.
+Of the unit tests, 38 deal with the vault key. Among other things they check that a second device without it opens nothing with any password, that the key record and the right password yield no data key without it, and that the words reproduce the examples published for BIP-39. They also check that a device keeps the vault key of an earlier vault when it receives a second one, that a forged note in the synced keychain does not clear the sheet that a new vault requires, and that Face ID opens nothing while the vault key is missing on the device. Seven of them deal with replacing a forgotten password: without a biometric match, with foreign words or with an outdated copy of the data key, the old one stays.
 
 Of the unit tests, 36 deal with key replacement. Many of them model an attacker who holds the old password and the old data key and changes stored items at will. Ten scripted attack sequences check that this attacker cannot read anything saved by a device that uses the new key. Each runs twice, once with an attacker who also knows the new vault key. The moves include planting and deleting envelopes. Other tests stop the replacement at four points and check that no entry is lost.
 

@@ -531,6 +531,115 @@ final class SecretTests {
         #expect(relaunched.recoverySheet == .kept)
     }
 
+    // MARK: - A forgotten password
+
+    /// The phone locked, with somebody in front of it who has forgotten the password.
+    private func makeForgetfulPhone(
+        recognised: Bool = true, key otherKey: DataKey? = nil) async throws -> (phone: Vault, defaults: UserDefaults, phrase: String) {
+        let defaults = makeDefaults()
+        let phone = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await phone.createPassword("secret-12"))
+        try phone.save(Card.visa)
+        let secret = try #require(phone.secretToShow)
+        let record = try #require(KeychainAccessor(keychainManager: manager).vaultRecords().first)
+        let key = DataKey(id: record.id, key: try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret)))
+        let locked = makeVault("Phone", secrets: phoneSecrets, defaults: defaults, biometricKey: recognised ? otherKey ?? key : nil)
+        #expect(locked.state == .locked)
+        return (locked, defaults, secret.phrase)
+    }
+
+    @Test("Face ID and the words of the sheet replace a forgotten password, and entries, sheet and lock stay")
+    func forgottenPasswordIsReplaced() async throws {
+        let (phone, _, phrase) = try await makeForgetfulPhone()
+        for _ in 0..<5 {
+            #expect(await phone.unlock(password: "wrong-one") == false)
+        }
+        #expect(phone.lockedOutUntil != nil)
+        let secret = try phone.secretOfThisVault(phrase: phrase).get()
+
+        #expect(await phone.replaceForgottenPassword(with: "secret-34", secret: secret, reason: "") == .replaced)
+
+        #expect(phone.state == .locked, "The new password has to be entered once")
+        #expect(phone.lockedOutUntil == nil)
+        #expect(await phone.unlock(password: "secret-12") == false)
+        #expect(await phone.unlock(password: "secret-34"))
+        #expect(phone.cards() == [Card.visa])
+        #expect(phone.secretToShow?.phrase == phrase)
+    }
+
+    @Test("Another device opens the vault with the password that replaced the forgotten one, without new words")
+    func forgottenPasswordIsReplacedForOtherDevices() async throws {
+        let (phone, _, phrase) = try await makeForgetfulPhone()
+        let tablet = await makeJoinedTablet(phrase: phrase)
+        tablet.lock()
+        let secret = try phone.secretOfThisVault(phrase: phrase).get()
+
+        #expect(await phone.replaceForgottenPassword(with: "secret-34", secret: secret, reason: "") == .replaced)
+
+        #expect(tablet.missingSecret == nil)
+        #expect(await tablet.unlock(password: "secret-12") == false)
+        #expect(await tablet.unlock(password: "secret-34"))
+        #expect(tablet.cards() == [Card.visa])
+    }
+
+    @Test("Without a face the words of the sheet replace nothing")
+    func sheetAloneReplacesNoPassword() async throws {
+        let (phone, _, phrase) = try await makeForgetfulPhone(recognised: false)
+        let secret = try phone.secretOfThisVault(phrase: phrase).get()
+
+        #expect(await phone.replaceForgottenPassword(with: "secret-34", secret: secret, reason: "") == .notConfirmed)
+
+        #expect(await phone.unlock(password: "secret-34") == false)
+        #expect(await phone.unlock(password: "secret-12"))
+    }
+
+    @Test("Words that are not those of this vault are refused, and a secret passed on all the same replaces nothing")
+    func foreignWordsReplaceNoPassword() async throws {
+        let (phone, _, _) = try await makeForgetfulPhone()
+        let foreign = VaultSecret()
+
+        #expect(throws: Vault.SecretRejection.unreadable) { try phone.secretOfThisVault(phrase: "abstract zone").get() }
+        #expect(throws: Vault.SecretRejection.ofAnotherVault) { try phone.secretOfThisVault(phrase: foreign.phrase).get() }
+        #expect(await phone.replaceForgottenPassword(with: "secret-34", secret: foreign, reason: "") == .vaultChanged)
+
+        #expect(await phone.unlock(password: "secret-12"))
+    }
+
+    @Test("A copy of a key that is not the one in use replaces no password")
+    func staleBiometricCopyReplacesNoPassword() async throws {
+        let (phone, defaults, phrase) = try await makeForgetfulPhone(key: DataKey(id: UUID(), key: SymmetricKey(size: .bits256)))
+        let secret = try phone.secretOfThisVault(phrase: phrase).get()
+
+        #expect(await phone.replaceForgottenPassword(with: "secret-34", secret: secret, reason: "") == .vaultChanged)
+
+        let relaunched = makeVault("Phone", secrets: phoneSecrets, defaults: defaults)
+        #expect(await relaunched.unlock(password: "secret-34") == false)
+        #expect(await relaunched.unlock(password: "secret-12"))
+        #expect(relaunched.cards() == [Card.visa])
+    }
+
+    @Test("A device that was never shown the password, as after a reinstall, cannot replace it")
+    func deviceWithoutPinReplacesNoPassword() async throws {
+        let (_, _, phrase) = try await makeForgetfulPhone()
+        let record = try #require(KeychainAccessor(keychainManager: manager).vaultRecords().first)
+        let secret = try #require(VaultSecret(phrase: phrase))
+        let key = DataKey(id: record.id, key: try #require(VaultCrypto.unwrap(record, password: "secret-12", secret: secret)))
+        let reinstalled = makeVault("Phone", secrets: phoneSecrets, biometricKey: key)
+
+        #expect(reinstalled.canReplaceForgottenPassword == false)
+        #expect(await reinstalled.replaceForgottenPassword(with: "secret-34", secret: secret, reason: "") == .vaultChanged)
+
+        #expect(await reinstalled.unlock(password: "secret-12"))
+    }
+
+    @Test("Without biometric unlocking the way back from a forgotten password is not offered")
+    func forgottenPasswordNeedsBiometrics() async throws {
+        let (phone, _, _) = try await makeForgetfulPhone()
+
+        #expect(phone.canUnlockWithBiometrics == false)
+        #expect(phone.canReplaceForgottenPassword == false)
+    }
+
     @Test("Face ID opens nothing while the secret of the stored key record is not on this device",
           arguments: [true, false])
     func faceIDNeedsTheSecret(recordIsForged: Bool) async throws {

@@ -144,6 +144,18 @@ class UITestCase: XCTestCase {
     @MainActor
     func finishSetup(in app: XCUIApplication) {
         leave(by: app.buttons["setup.finish"])
+        declineToSavePassword(in: app)
+    }
+
+    /// iOS now and then offers to save a new password in the Passwords app, up to six seconds after its fields
+    /// have left the screen. The offer covers the app, so nothing below it is found or tapped until it is gone.
+    @MainActor
+    func declineToSavePassword(in app: XCUIApplication) {
+        let decline = app.buttons.matching(NSPredicate(format: "label IN %@", ["Not Now", "Jetzt nicht"])).firstMatch
+        if decline.appears(within: 6) {
+            decline.tap()
+            _ = decline.disappears(within: 3)
+        }
     }
 
     @MainActor

@@ -302,6 +302,22 @@
         }
       }
     },
+    "Das alte Passwort gilt nicht mehr. Ist die Synchronisierung eingeschaltet, übernehmen deine anderen Geräte das neue, sobald iCloud es dort abliefert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The old password no longer applies. If sync is turned on, your other devices take over the new one as soon as iCloud delivers it there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña antigua ya no es válida. Si la sincronización está activada, tus otros dispositivos adoptan la nueva en cuanto iCloud la entregue."
+          }
+        }
+      }
+    },
     "Abbrechen" : {
       "localizations" : {
         "en" : {
@@ -929,6 +945,22 @@
         }
       }
     },
+    "Bestätige, dass du dein Passwort ersetzen willst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that you want to replace your password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que quieres sustituir tu contraseña"
+          }
+        }
+      }
+    },
     "Bestätige, um den Tresorschlüssel zu sehen" : {
       "localizations" : {
         "en" : {
@@ -1441,6 +1473,22 @@
         }
       }
     },
+    "Das hat nicht geklappt. Ohne Bestätigung mit Face ID oder Touch ID bleibt das alte Passwort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That did not work. Without confirmation by Face ID or Touch ID the old password stays."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ha funcionado. Sin la confirmación con Face ID o Touch ID se mantiene la contraseña antigua."
+          }
+        }
+      }
+    },
     "Das hat nicht geklappt. Versuche es bitte noch einmal." : {
       "localizations" : {
         "en" : {
@@ -1565,6 +1613,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa no es la contraseña del otro CardSafe."
+          }
+        }
+      }
+    },
+    "Das neue Passwort konnte nicht gespeichert werden. Das alte gilt weiter. Versuch es noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new password could not be saved. The old one still applies. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar la contraseña nueva. La antigua sigue siendo válida. Inténtalo de nuevo."
           }
         }
       }
@@ -1729,6 +1793,22 @@
         }
       }
     },
+    "Dein CardSafe wurde inzwischen auf einem anderen Gerät geändert. Schließe diese Seite und sieh nach, was der Sperrbildschirm sagt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your CardSafe was changed on another device in the meantime. Close this page and see what the lock screen says."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras tanto, tu CardSafe se ha modificado en otro dispositivo. Cierra esta página y mira lo que indica la pantalla de bloqueo."
+          }
+        }
+      }
+    },
     "Dein Tresorschlüssel wurde ersetzt, als ein Gerät ausgeschlossen wurde. Dein bisheriger Wiederherstellungsbogen gilt nicht mehr. Sichere den neuen: Ohne ihn und ohne ein anderes Gerät kommst du auf einem neuen Gerät nicht an deine Einträge." : {
       "localizations" : {
         "en" : {
@@ -1761,6 +1841,22 @@
         }
       }
     },
+    "Dein Wiederherstellungsbogen gilt weiter. Leg ihn wieder an seinen sicheren Platz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your recovery sheet stays valid. Put it back in its safe place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu hoja de recuperación sigue siendo válida. Vuelve a guardarla en su lugar seguro."
+          }
+        }
+      }
+    },
     "Deine anderen Geräte" : {
       "localizations" : {
         "en" : {
@@ -1789,6 +1885,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus dos CardSafe ahora son uno."
+          }
+        }
+      }
+    },
+    "Deine Einträge sind alle noch da." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your entries are still here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas tus entradas siguen aquí."
           }
         }
       }
@@ -2237,6 +2349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El reloj solo muestra las entradas que tienen activado «Mostrar en el reloj». Lo ajustas en la vista de detalle de una tarjeta o nota."
+          }
+        }
+      }
+    },
+    "Die Wörter stimmen. Jetzt das neue Passwort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The words are right. Now the new password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las palabras son correctas. Ahora la contraseña nueva."
           }
         }
       }
@@ -2977,6 +3105,22 @@
         }
       }
     },
+    "Ist die Synchronisierung eingeschaltet, gilt es danach auch auf deinen anderen Geräten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If sync is turned on, it then applies on your other devices too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la sincronización está activada, después también se aplica en tus otros dispositivos."
+          }
+        }
+      }
+    },
     "Es hat sich nichts geändert. Versuche es bitte noch einmal." : {
       "localizations" : {
         "en" : {
@@ -3329,6 +3473,22 @@
         }
       }
     },
+    "Geschafft. Das alte Passwort vergesse ich auch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done. I will forget the old password too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho. Yo también olvido la contraseña antigua."
+          }
+        }
+      }
+    },
     "Geschafft. Jetzt passe ich auf alles zusammen auf." : {
       "localizations" : {
         "en" : {
@@ -3405,6 +3565,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Introduce la contraseña con la que desbloqueas CardSafe en el otro dispositivo. Puede ser la misma que aquí."
+          }
+        }
+      }
+    },
+    "Gib die 24 Wörter von deinem Bogen ein. Danach legst du ein neues Passwort fest und bestätigst es mit Face ID oder Touch ID. Deine Einträge bleiben erhalten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the 24 words from your sheet. Then you set a new password and confirm it with Face ID or Touch ID. Your entries are kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce las 24 palabras de tu hoja. Después eliges una contraseña nueva y la confirmas con Face ID o Touch ID. Tus entradas se conservan."
           }
         }
       }
@@ -4321,6 +4497,22 @@
         }
       }
     },
+    "Kein Problem. Hol deinen Wiederherstellungsbogen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem. Get your recovery sheet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pasa nada. Busca tu hoja de recuperación."
+          }
+        }
+      }
+    },
     "Kein Zugriff auf die Kamera" : {
       "localizations" : {
         "en" : {
@@ -4513,18 +4705,18 @@
         }
       }
     },
-    "Merke dir das Passwort gut, denn es kann nicht wiederhergestellt werden." : {
+    "Merke dir das Passwort gut. Vergisst du es, kannst du es nur mit Face ID oder Touch ID und den 24 Wörtern vom Wiederherstellungsbogen ersetzen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remember your password. It cannot be recovered"
+            "value" : "Remember your password. If you forget it, you can only replace it with Face ID or Touch ID and the 24 words from the recovery sheet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuerda tu contraseña, no se puede recuperar"
+            "value" : "Recuerda bien tu contraseña. Si la olvidas, solo podrás sustituirla con Face ID o Touch ID y las 24 palabras de la hoja de recuperación."
           }
         }
       }
@@ -4589,6 +4781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con tu contraseña puede volver cuando quieras."
+          }
+        }
+      }
+    },
+    "Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre CardSafe mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the 24 words from your recovery sheet and Face ID or Touch ID you set a new password and keep all entries. If you no longer have the sheet, unlock CardSafe with Face ID or Touch ID: you will find it again in the settings. A reset deletes all your entries."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con las 24 palabras de tu hoja de recuperación y Face ID o Touch ID estableces una contraseña nueva y conservas todas las entradas. Si ya no tienes la hoja, desbloquea CardSafe con Face ID o Touch ID: la encontrarás de nuevo en los ajustes. Restablecer elimina todas tus entradas."
           }
         }
       }
@@ -4977,6 +5185,38 @@
         }
       }
     },
+    "Neues Passwort festgelegt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña nueva establecida"
+          }
+        }
+      }
+    },
+    "Neues Passwort festlegen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a new password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer una contraseña nueva"
+          }
+        }
+      }
+    },
     "Neues Schloss, neuer Schlüssel. Was ab jetzt dazukommt, kann es nicht mehr lesen." : {
       "localizations" : {
         "en" : {
@@ -5165,6 +5405,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No puedo comprobar si procede de ti. Si nunca configuraste un segundo CardSafe, no introduzcas nada: puede que lo haya creado otra persona. Con «No lo conozco», al final del todo, ocultas el aviso."
+          }
+        }
+      }
+    },
+    "Passwort ersetzen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituir contraseña"
+          }
+        }
+      }
+    },
+    "Passwort vergessen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña olvidada"
           }
         }
       }

@@ -10,7 +10,9 @@ struct LockedModifier: ViewModifier {
     @State private var stagedState: Vault.State
     @State private var faceIdFailed = false
     @State private var wasOpened = false
+    @State private var replacesPassword = false
     @State private var leftActiveAt: ContinuousClock.Instant?
+    @State private var isInactiveForPrompt = false
     @State private var awayLock = AwayLock()
     @State private var beneath = ScreenBeneathLock()
 
@@ -72,7 +74,7 @@ struct LockedModifier: ViewModifier {
         .animation(.smooth(duration: 0.35), value: mounted)
         .background {
             LockWindow(isLocked: screen == .lock) {
-                LockScreen(wasOpened: wasOpened, authenticate: authenticate)
+                LockScreen(wasOpened: wasOpened, replacesPassword: $replacesPassword, authenticate: authenticate)
                     .environmentObject(vault)
                     .environmentObject(settingsAccessor)
             }
@@ -86,6 +88,7 @@ struct LockedModifier: ViewModifier {
         .onChange(of: vault.state) { _, new in
             show(currentStage)
             followScreen()
+            replacesPassword = false
             if new == .unlocked || new == .setupRequired {
                 faceIdFailed = false
                 wasOpened = false
@@ -113,20 +116,26 @@ struct LockedModifier: ViewModifier {
             if newPhase == .active {
                 let wasAwayTooLong = leftActiveAt.map { ContinuousClock.now - $0 >= settingsAccessor.autoLockDelay.duration } ?? false
                 leftActiveAt = nil
+                // Nobody has come back who is to be let in: they were here, answering a prompt of the app.
+                let wasPrompted = isInactiveForPrompt
+                isInactiveForPrompt = false
                 awayLock.cancel()
                 vault.refreshLockout()
                 if wasAwayTooLong {
                     vault.lock()
                 }
                 wasOpened = vault.state == .locked
-                if vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed {
+                if vault.state == .locked && vault.canUnlockWithBiometrics && !faceIdFailed && !replacesPassword && !wasPrompted {
                     authenticate()
                 }
             } else if newPhase == .background {
+                isInactiveForPrompt = false
                 leftActiveAt = leftActiveAt ?? .now
                 lockOnceAwayTooLong()
-            } else if oldPhase == .active, !DeviceAuthentication.isPrompting {
+            } else if oldPhase == .active {
                 // An authentication prompt of the app's own makes it inactive too; that is not time away.
+                isInactiveForPrompt = DeviceAuthentication.isPrompting
+                guard !isInactiveForPrompt else { return }
                 leftActiveAt = .now
                 lockOnceAwayTooLong()
             }

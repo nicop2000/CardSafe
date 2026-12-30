@@ -22,7 +22,7 @@ Die vollständige Liste steht unter [Grenzen und offene Risiken](#grenzen-und-of
 
 CardSafe bewahrt Daten auf, die du nachschlagen willst, zum Beispiel Kartennummern, Prüfziffern, PINs, Ausweisnummern und Wiederherstellungsschlüssel. Die App bezahlt nicht und füllt keine Formulare aus. Ihr Code stellt keine eigenen Netzwerkanfragen. Daten verlassen das Gerät nur über Dienste von Apple: über den iCloud-Schlüsselbund, über den iCloud-Speicher für die Einstellung zur Synchronisierung und über Backups des Geräts. Schaltest du die [Apple Watch](#apple-watch) ein, gehen die dafür freigegebenen Einträge außerdem an die gekoppelte Watch.
 
-Ein vergessenes Passwort lässt sich nicht wiederherstellen. **Passwort vergessen?** löscht den Tresor. Bei eingeschalteter Synchronisierung löscht es ihn auf allen Geräten. Der Wiederherstellungsbogen ersetzt das Passwort nicht. Er ersetzt nur ein Gerät, das den Tresorschlüssel noch hat.
+Ein vergessenes Passwort lässt sich nicht wiederherstellen. Du kannst es aber [durch ein neues ersetzen](#ein-vergessenes-passwort-ersetzen), wenn dich Face ID oder Touch ID auf einem deiner Geräte noch hineinlässt und du den Wiederherstellungsbogen hast. Der Bogen allein ersetzt das Passwort nicht. Sonst bleibt bei **Passwort vergessen?** nur das Zurücksetzen. Es löscht den Tresor, bei eingeschalteter Synchronisierung auf allen Geräten.
 
 "Tresor" meint hier den Datenschlüssel samt allen Einträgen, die mit ihm versiegelt sind. "Versiegelt" heißt verschlüsselt und gegen unbemerkte Änderungen geschützt.
 
@@ -35,7 +35,7 @@ CardSafe schützt nicht vor einem kompromittierten Betriebssystem, vor einer ver
 | Situation | Ergebnis |
 | --- | --- |
 | Ein Fremder öffnet CardSafe auf deinem entsperrten Telefon | Er sieht den Sperrbildschirm. Nach fünf falschen Passwörtern muss er warten. |
-| Ein Fremder kennt auch den Gerätecode | Er kann über **Passwort vergessen?** den ganzen Tresor löschen. Lesen kann er ihn ohne App-Passwort oder biometrischen Treffer nicht. |
+| Ein Fremder kennt auch den Gerätecode | Er kann über **Passwort vergessen?** den ganzen Tresor löschen. Lesen kann er ihn ohne App-Passwort oder biometrischen Treffer nicht, es sei denn, du hast das App-Passwort in Apples Passwörter-App gesichert (Punkt 13). |
 | Jemand kopiert die synchronisierten Daten, hat aber den Tresorschlüssel nicht | Er kann kein Passwort ausprobieren, auch nicht das richtige. Er müsste zusätzlich 256 zufällige Bit erraten. |
 | Jemand kopiert die Daten und hat den Tresorschlüssel, etwa vom Wiederherstellungsbogen | Er kann das App-Passwort offline erraten. Jeder Versuch kostet 600.000 PBKDF2-Iterationen. |
 | Das Passwort deines Apple-Accounts wird gestohlen | Laut Apple bleibt der Inhalt des iCloud-Schlüsselbunds dann geschützt [19]. Bringt der Angreifer trotzdem ein Gerät in den Synchronisierungskreis, fehlt diesem Gerät der Tresorschlüssel. Die App fragt dort gar nicht erst nach dem Passwort. |
@@ -105,7 +105,7 @@ Ein Gerät, das den Tresorschlüssel per QR-Code oder über die Wörter bekommen
 
 Ersetzt ein Ausschluss den Tresorschlüssel, gilt der alte Bogen nicht mehr. Die Übersicht weist dann auf jedem deiner Geräte darauf hin, bis du auf einem von ihnen den neuen Bogen gesichert und die drei Wörter genannt hast. Die App bleibt in dieser Zeit benutzbar. Dass der Bogen gesichert ist, hält ein Vermerk im synchronisierten Schlüsselbund fest. Er enthält nur die Kennung des Tresorschlüssels, und die App liest ihn nur für diese Erinnerung.
 
-Wer den Bogen findet, braucht zusätzlich die synchronisierten Daten und dein App-Passwort.
+Wer den Bogen findet, braucht zusätzlich die synchronisierten Daten und dein App-Passwort, oder eines deiner Geräte und dein Gesicht oder deinen Finger.
 
 ### Passwort
 
@@ -127,13 +127,21 @@ Ist das biometrische Entsperren eingeschaltet, legt CardSafe eine zweite Kopie d
 
 Apple gibt die Wahrscheinlichkeit, dass eine zufällige Person durchkommt, für Face ID mit weniger als 1 zu 1.000.000 an und für Touch ID mit weniger als 1 zu 50.000. Bei Zwillingen, ähnlich aussehenden Geschwistern und Kindern unter 13 Jahren ist sie höher [16]. Du kannst das biometrische Entsperren in den Einstellungen abschalten.
 
+### Ein vergessenes Passwort ersetzen
+
+Auf dem Sperrbildschirm und in den Einstellungen führt **Passwort vergessen?** zu einem neuen Passwort, ohne dass Einträge verloren gehen. Du gibst die 24 Wörter vom Bogen ein, legst das neue Passwort fest und bestätigst es mit Face ID oder Touch ID. Die Wörter liefern den Tresorschlüssel, der biometrische Treffer gibt die Kopie des Datenschlüssels heraus. Damit schreibt die App den Schlüsseldatensatz neu. Der Gerätecode genügt dafür nicht. Den Treffer verlangt die App erst ganz am Ende, damit der Datenschlüssel nicht im Speicher liegt, während du den Bogen suchst.
+
+Datenschlüssel, Tresorschlüssel und Bogen bleiben, wie sie sind. Bei eingeschalteter Synchronisierung gilt das neue Passwort danach auch auf deinen anderen Geräten, und Face ID öffnet sie weiter. Der Weg steht nur offen, wenn das biometrische Entsperren eingeschaltet ist und die Kopie noch gilt. Hast du Face ID neu eingerichtet und das Passwort seitdem nicht eingegeben, gibt es sie nicht mehr.
+
+Der Bogen ist hier kein Schutz vor jemandem, den Face ID oder Touch ID durchlässt: Der liest die Einträge ohnehin, kann sich in der App auch die 24 Wörter zeigen lassen und damit dein Passwort durch ein eigenes ersetzen. Bei eingeschalteter Synchronisierung gilt es dann auf allen Geräten, und er kann damit die Watch einschalten. Hast du außer deinem ein weiteres Gesicht oder fremde Finger auf dem Gerät hinterlegt, gilt das auch für diese Personen.
+
 ### Während die App offen ist
 
 Solange der Tresor entsperrt ist, liegt der Datenschlüssel im Arbeitsspeicher. Ist ein Fenster der App nicht im Vordergrund, deckt die App es ab. Das Bild im App-Umschalter zeigt deshalb nichts vom Inhalt. Auf dem iPad kann die App mehrere Fenster haben, und jedes bekommt seine eigene Abdeckung. Die automatische Sperre greift nach null Sekunden bis fünf Minuten, voreingestellt sind fünf Sekunden. Diese Frist prüft CardSafe erst, wenn du zur App zurückkehrst. Bis dahin kann der Schlüssel im Speicher der angehaltenen App bleiben, auch bei der Einstellung **Sofort**.
 
 In der entsperrten App siehst, kopierst und bearbeitest du deine Einträge ohne weitere Bestätigung. Kartennummer, Prüfziffer, PIN und der Inhalt einer Notiz sind verdeckt, bis du sie aufdeckst, und von den Werten einer Karte ist immer nur einer aufgedeckt. Das schützt vor einem Blick über die Schulter, nicht vor jemandem, der die entsperrte App in der Hand hat: Er liest alle Einträge.
 
-Eine weitere Bestätigung mit Face ID, Touch ID, dem Gerätecode oder ersatzweise dem App-Passwort [17] verlangt die App, bevor sie den Tresorschlüssel zeigt, bevor sie ein Gerät ausschließt und bevor sie alles löscht. Das App-Passwort selbst verlangt sie, bevor du es änderst und bevor du die Watch einschaltest. Zwei Tresore führt sie erst zusammen, wenn du Tresorschlüssel und Passwort des anderen eingegeben hast.
+Eine weitere Bestätigung mit Face ID, Touch ID, dem Gerätecode oder ersatzweise dem App-Passwort [17] verlangt die App, bevor sie den Tresorschlüssel zeigt, bevor sie ein Gerät ausschließt und bevor sie alles löscht. Das App-Passwort selbst verlangt sie, bevor du es änderst, außer du ersetzt ein vergessenes, und bevor du die Watch einschaltest. Zwei Tresore führt sie erst zusammen, wenn du Tresorschlüssel und Passwort des anderen eingegeben hast.
 
 Sperrt sich die App, verwirft sie den Datenschlüssel und die entschlüsselten Listen. Der Sperrbildschirm steht in einem eigenen Fenster über allem anderen, und was darunter liegt, ist weder zu sehen noch zu bedienen, auch nicht für VoiceOver. Ein Formular, das gerade offen war, bleibt darunter stehen, damit nach dem Entsperren nichts fehlt, was du getippt hast. Das gilt für eine neue oder bearbeitete Karte oder Notiz, für die Abfrage der drei Wörter, für das Zusammenführen, für das Ausschließen eines Geräts und für die Erklärung zur Watch. Im Arbeitsspeicher bleibt dabei, was in diesem Formular steht. Bei einer Karte, die du gerade bearbeitest, sind das auch ihre Nummer, ihre Prüfziffer und ihre PIN, und beim Zusammenführen der eingegebene Tresorschlüssel des anderen Tresors. Eine Seite, die den Tresorschlüssel dieses Tresors zeigt, behält ihn nicht: Sie blendet ihn beim Sperren aus und zeigt ihn erst nach einer neuen Bestätigung wieder. Stellt die App fest, dass das Gerät ausgeschlossen, das Passwort oder der Tresorschlüssel ersetzt, der Tresor zusammengeführt oder gelöscht wurde, verwirft sie auch das offene Formular.
 
@@ -304,7 +312,7 @@ Schaltest du die Watch aus, löscht das iPhone ihren öffentlichen Schlüssel, d
 
 11. Alles beruht auf dem App-Passwort, dem Apple-Account und dem Gerätecode.
 12. Eine gewöhnliche Passwortänderung ersetzt den Datenschlüssel nicht. Kennt womöglich jemand dein Passwort, schließe stattdessen das Gerät als unbekannt aus.
-13. Wer dein entsperrtes Gerät und seinen Code hat, kann den Tresor ohne das App-Passwort löschen.
+13. Wer dein entsperrtes Gerät und seinen Code hat, kann den Tresor ohne das App-Passwort löschen. iOS bietet manchmal an, ein neues App-Passwort in Apples Passwörter-App zu sichern. Nimmst du das an, kann er es dort nachlesen und auch die Einträge öffnen. CardSafe schaltet dieses Angebot nicht ab.
 
 **Tresorschlüssel**
 
@@ -357,9 +365,9 @@ Schaltest du die Watch aus, löscht das iPhone ihren öffentlichen Schlüssel, d
 
 ## Wie getestet wurde
 
-Das Projekt hat 252 Unit-Tests und 57 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
+Das Projekt hat 259 Unit-Tests und 58 Tests der Oberfläche. Für dieses Papier liefen alle auf einem iPhone-Simulator mit Xcode 27.3 und waren erfolgreich.
 
-31 der Unit-Tests befassen sich mit dem Tresorschlüssel. Sie prüfen unter anderem, dass ein zweites Gerät ohne ihn mit keinem Passwort etwas öffnet, dass Schlüsseldatensatz und richtiges Passwort ohne ihn keinen Datenschlüssel ergeben und dass die Wörter die von BIP-39 veröffentlichten Beispiele wiedergeben. Sie prüfen auch, dass ein Gerät den Tresorschlüssel eines früheren Tresors behält, wenn es einen zweiten bekommt, dass ein gefälschter Vermerk im synchronisierten Schlüsselbund die Pflicht zum Bogen eines neuen Tresors nicht aufhebt und dass Face ID nichts öffnet, solange der Tresorschlüssel auf dem Gerät fehlt.
+38 der Unit-Tests befassen sich mit dem Tresorschlüssel. Sie prüfen unter anderem, dass ein zweites Gerät ohne ihn mit keinem Passwort etwas öffnet, dass Schlüsseldatensatz und richtiges Passwort ohne ihn keinen Datenschlüssel ergeben und dass die Wörter die von BIP-39 veröffentlichten Beispiele wiedergeben. Sie prüfen auch, dass ein Gerät den Tresorschlüssel eines früheren Tresors behält, wenn es einen zweiten bekommt, dass ein gefälschter Vermerk im synchronisierten Schlüsselbund die Pflicht zum Bogen eines neuen Tresors nicht aufhebt und dass Face ID nichts öffnet, solange der Tresorschlüssel auf dem Gerät fehlt. Sieben davon befassen sich mit dem Ersetzen eines vergessenen Passworts: Ohne biometrischen Treffer, mit fremden Wörtern oder mit einer veralteten Kopie des Datenschlüssels bleibt das alte.
 
 36 der Unit-Tests befassen sich mit dem Ersetzen des Schlüssels. Viele davon stellen einen Angreifer nach, der das alte Passwort und den alten Datenschlüssel hat und gespeicherte Daten beliebig verändert. Zehn festgelegte Angriffsfolgen prüfen, dass er nichts lesen kann, was ein Gerät mit dem neuen Schlüssel speichert. Jede läuft zweimal, einmal davon mit einem Angreifer, der zusätzlich den neuen Tresorschlüssel kennt. Zu den Zügen gehört, Umschläge einzuschleusen und zu löschen. Andere Tests brechen den Wechsel an vier Stellen ab und prüfen, dass kein Eintrag verloren geht.
 
