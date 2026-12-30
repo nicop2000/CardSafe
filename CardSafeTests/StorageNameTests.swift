@@ -1,3 +1,4 @@
+import KeychainManager
 import Testing
 @testable import CardSafe
 
@@ -19,3 +20,21 @@ struct StorageNameTests {
         #expect(name("secret") == "CardSafe Dev.secret")
     }
 }
+
+#if os(iOS)
+// Not on the Mac: there the tests share the keychain with the development app in daily use.
+@Suite("Storage under a name of its own", .serialized)
+struct StorageIsolationTests {
+    @Test("Resetting storage under another name leaves the secret of the app alone")
+    func resetStaysWithinItsName() throws {
+        let secret = VaultSecret()
+        let ofTheApp = VaultSecretStore(service: StorageName.app("secret"))
+        try ofTheApp.save(secret)
+        defer { ofTheApp.delete() }
+
+        try KeychainAccessor(keychainManager: KeychainManager(serviceName: "StorageIsolationTests", accessGroup: nil)).resetEverything()
+
+        #expect(ofTheApp.all().contains(secret))
+    }
+}
+#endif

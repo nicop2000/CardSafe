@@ -51,18 +51,20 @@ class KeychainAccessor {
     /// the device is locked, so an empty one means nothing then.
     private let isReadable: () -> Bool
 
+    /// Stores that are not given lie under the name of the keychain manager, never under that of the app:
+    /// a test that names only the manager and resets everything would otherwise delete the app's secret.
     init(keychainManager: KeychainManager = KeychainManager(serviceName: StorageName.app.base, accessGroup: nil),
-         biometricKeys: BiometricKeyStore = BiometricKeyStore(service: StorageName.app("biometric")),
-         failedAttempts: FailedAttemptStore = FailedAttemptStore(service: StorageName.app("attempts")),
-         secret: VaultSecretStore = VaultSecretStore(service: StorageName.app("secret")),
-         deviceKey: DeviceKeyStore = DeviceKeyStore(service: StorageName.app("deviceKey")),
+         biometricKeys: BiometricKeyStore? = nil,
+         failedAttempts: FailedAttemptStore? = nil,
+         secret: VaultSecretStore? = nil,
+         deviceKey: DeviceKeyStore? = nil,
          isReadable: @escaping () -> Bool = KeychainAccessor.canStoreUnlockedItem) {
         self.isReadable = isReadable
         self.keychainManager = keychainManager
-        self.biometricKeys = biometricKeys
-        self.failedAttempts = failedAttempts
-        self.secret = secret
-        self.deviceKey = deviceKey
+        self.biometricKeys = biometricKeys ?? BiometricKeyStore(service: keychainManager.serviceName + ".biometric")
+        self.failedAttempts = failedAttempts ?? FailedAttemptStore(service: keychainManager.serviceName + ".attempts")
+        self.secret = secret ?? VaultSecretStore(service: keychainManager.serviceName + ".secret")
+        self.deviceKey = deviceKey ?? DeviceKeyStore(service: keychainManager.serviceName + ".deviceKey")
     }
 
     /// An item of the class the vault's items have can only be stored while such items can be read.
