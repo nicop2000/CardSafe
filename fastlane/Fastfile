@@ -80,24 +80,44 @@ platform :ios do
     profile_name = ENV["sigh_#{app_identifier}_#{export_method}_profile-name"]
     watch_profile_name = ENV["sigh_#{watch_identifier}_#{export_method}_profile-name"]
     
-   # build the app
-   gym(
-     scheme: "CardSafe", # replace with name of your project’s scheme
-     output_name: output_name,
-     configuration: "Production",
-     xcargs: "APPSTORE_PROFILE_NAME='#{profile_name}' WATCH_APPSTORE_PROFILE_NAME='#{watch_profile_name}'",
-     clean: true,
-     export_options: {
-       method: export_method,
-       provisioningProfiles: {
-         app_identifier => profile_name,
-         watch_identifier => watch_profile_name
-       }
-     },
-     buildlog_path: "./build/logs"
-   )
+    # The project builds for the Mac as well, and gym takes it for a Mac app unless it is given an SDK. An SDK
+    # would be used for the watch app too, which does not build with that of the iPhone. So the archive is made
+    # for the destination, and gym only exports it.
+    archive_path = File.expand_path("../build/CardSafe-iOS.xcarchive")
+    log_path = File.expand_path("../build/logs/CardSafe-iOS.log")
+    FileUtils.mkdir_p(File.dirname(log_path))
+    Dir.chdir("..") do
+      command = [
+        "xcodebuild", "clean", "archive",
+        "-project", "CardSafe.xcodeproj",
+        "-scheme", "CardSafe",
+        "-configuration", "Production",
+        "-destination", "generic/platform=iOS",
+        "-archivePath", archive_path,
+        "APPSTORE_PROFILE_NAME=#{profile_name}",
+        "WATCH_APPSTORE_PROFILE_NAME=#{watch_profile_name}"
+      ].shelljoin
+      sh("set -o pipefail && #{command} | tee #{log_path.shellescape}")
+    end
+
+    gym(
+      scheme: "CardSafe",
+      configuration: "Production",
+      sdk: "iphoneos",
+      skip_build_archive: true,
+      archive_path: archive_path,
+      output_name: output_name,
+      export_options: {
+        method: "app-store",
+        provisioningProfiles: {
+          app_identifier => profile_name,
+          watch_identifier => watch_profile_name
+        }
+      },
+      buildlog_path: "./build/logs"
+    )
   end
-  
+
   desc "Upload to TestFlight / ASC"
   lane :upload_release do
    api_key = lane_context[SharedValues::APP_STORE_CONNECT_API_KEY]
