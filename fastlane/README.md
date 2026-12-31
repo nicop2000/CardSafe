@@ -13,6 +13,17 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 # Available Actions
 
+### load_asc_api_key
+
+```sh
+[bundle exec] fastlane load_asc_api_key
+```
+
+Load ASC API Key information to use in subsequent lanes
+
+----
+
+
 ## iOS
 
 ### ios certificates
@@ -30,14 +41,6 @@ Get certificates
 ```
 
 Create a new distribution certificate and App Store profile when the stored ones have expired
-
-### ios load_asc_api_key
-
-```sh
-[bundle exec] fastlane ios load_asc_api_key
-```
-
-Load ASC API Key information to use in subsequent lanes
 
 ### ios fetch_and_increment_build_number
 
@@ -70,6 +73,59 @@ Upload to TestFlight / ASC
 ```
 
 Build and upload to TestFlight
+
+----
+
+
+## Mac
+
+### mac certificates
+
+```sh
+[bundle exec] fastlane mac certificates
+```
+
+Get the certificates and the profile of the Mac app
+
+### mac renew_certificates
+
+```sh
+[bundle exec] fastlane mac renew_certificates
+```
+
+Create the Mac app's App Store profile and installer certificate when there are none or they have expired
+
+### mac fetch_and_increment_build_number
+
+```sh
+[bundle exec] fastlane mac fetch_and_increment_build_number
+```
+
+Bump build number based on the most recent TestFlight build of the Mac app
+
+### mac build_release
+
+```sh
+[bundle exec] fastlane mac build_release
+```
+
+Build the Mac app for release
+
+### mac upload_release
+
+```sh
+[bundle exec] fastlane mac upload_release
+```
+
+Upload the Mac app to TestFlight / ASC
+
+### mac build_upload_testflight
+
+```sh
+[bundle exec] fastlane mac build_upload_testflight
+```
+
+Build the Mac app and upload it to TestFlight
 
 ----
 
