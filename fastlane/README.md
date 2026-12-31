@@ -21,6 +21,15 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Load ASC API Key information to use in subsequent lanes
 
+### set_build_number
+
+```sh
+[bundle exec] fastlane set_build_number
+```
+
+Give the app the build number of the pipeline's run, or the next free one outside of it
+
+
 ----
 
 
@@ -41,14 +50,6 @@ Get certificates
 ```
 
 Create a new distribution certificate and App Store profile when the stored ones have expired
-
-### ios fetch_and_increment_build_number
-
-```sh
-[bundle exec] fastlane ios fetch_and_increment_build_number
-```
-
-Bump build number based on most recent TestFlight build number
 
 ### ios build_release
 
@@ -94,14 +95,6 @@ Get the certificates and the profile of the Mac app
 ```
 
 Create the Mac app's App Store profile and installer certificate when there are none or they have expired
-
-### mac fetch_and_increment_build_number
-
-```sh
-[bundle exec] fastlane mac fetch_and_increment_build_number
-```
-
-Bump build number based on the most recent TestFlight build of the Mac app
 
 ### mac build_release
 

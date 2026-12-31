@@ -103,6 +103,7 @@ jobs:
           bundle exec fastlane build_upload_testflight
         env:
           FASTLANE_XCBEAUTIFY: "false"
+          BUILD_NUMBER: ${{ github.run_number }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
@@ -137,6 +138,7 @@ jobs:
           bundle exec fastlane mac build_upload_testflight
         env:
           FASTLANE_XCBEAUTIFY: "false"
+          BUILD_NUMBER: ${{ github.run_number }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
