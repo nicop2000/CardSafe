@@ -14,6 +14,7 @@ DEVELOPMENT_TEAM = 9F7J54XJAJ
 CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY = Apple Distribution
 APPSTORE_PROFILE_NAME = match AppStore de.petersen.nico.cardsafe
+APPSTORE_PROFILE_NAME[sdk=macosx*] = match AppStore de.petersen.nico.cardsafe macos
 PROVISIONING_PROFILE_SPECIFIER = $(APPSTORE_PROFILE_NAME)
 // The watch app is signed with a profile of its own.
 WATCH_APPSTORE_PROFILE_NAME = match AppStore de.petersen.nico.cardsafe.watchkitapp
