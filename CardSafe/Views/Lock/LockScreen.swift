@@ -55,16 +55,16 @@ struct LockScreen: View {
                 #endif
             }
             if reason == .differentVault {
-                Button("Neues CardSafe übernehmen") {
+                Button("Neues Hidden Pocket übernehmen") {
                     showAdoptVault = true
                 }
                 .font(.footnote.weight(.medium))
                 .tint(.accentInk)
                 .accessibilityIdentifier("lock.adoptVault")
-                .confirmationDialog("Neues CardSafe übernehmen?", isPresented: $showAdoptVault, titleVisibility: .visible) {
+                .confirmationDialog("Neues Hidden Pocket übernehmen?", isPresented: $showAdoptVault, titleVisibility: .visible) {
                     Button("Ja, übernehmen", action: adoptVault)
                 } message: {
-                    Text("Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein.")
+                    Text("Tu das nur, wenn du Hidden Pocket selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein.")
                 }
             }
             // Resetting deletes the entries on every device and asks for no more than this device's code.
@@ -86,9 +86,9 @@ struct LockScreen: View {
                     Button("Ja, Passwort zurücksetzen", role: .destructive, action: resetEverything)
                 } message: {
                     if reason == .secretOfJoinedVault || reason == .joinedElsewhere {
-                        Text("Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe.")
+                        Text("Das Hidden Pocket von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen Hidden Pocket.")
                     } else if vault.canReplaceForgottenPassword {
-                        Text("Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre CardSafe mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge.")
+                        Text("Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre Hidden Pocket mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge.")
                     } else {
                         Text("Du hast dein Passwort vergessen? Du kannst es zurücksetzen, aber alle deine gespeicherten Karten werden gelöscht.")
                     }
@@ -146,35 +146,35 @@ struct LockScreen: View {
     private var hint: some View {
         switch reason {
             case .secretMissing:
-                hintText("Dieses Gerät kennt den Tresorschlüssel deines CardSafe noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein.")
+                hintText("Dieses Gerät kennt den Tresorschlüssel deines Hidden Pocket noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein.")
                     .accessibilityIdentifier("lock.secretHint")
             case .secretOfAnotherVault:
-                hintText("Hier liegt ein anderes CardSafe als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein.")
+                hintText("Hier liegt ein anderes Hidden Pocket als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du Hidden Pocket auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein.")
                     .accessibilityIdentifier("lock.secretOfAnotherVaultHint")
             case .secretReplaced:
-                hintText("Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
+                hintText("Der Tresorschlüssel deines Hidden Pocket wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.secretReplacedHint")
             case .secretOfJoinedVault:
-                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen CardSafe ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                hintText("Das Hidden Pocket von diesem Gerät wurde mit einem zweiten Hidden Pocket zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen Hidden Pocket. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen Hidden Pocket ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
                     .accessibilityIdentifier("lock.secretOfJoinedVaultHint")
             case .joinedElsewhere:
-                hintText("Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
+                hintText("Das Hidden Pocket von diesem Gerät wurde mit einem zweiten Hidden Pocket zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten.")
                     .accessibilityIdentifier("lock.joinedElsewhereHint")
             case .routine:
                 EmptyView()
             case .firstUnlock:
-                hintText("Du richtest CardSafe auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast.")
+                hintText("Du richtest Hidden Pocket auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast.")
                     .accessibilityIdentifier("lock.firstUnlockHint")
             case .passwordChangedElsewhere:
                 hintText("Auf einem anderen Gerät wurde das Passwort ersetzt. Gib hier das neue ein, das bisherige gilt nicht mehr.")
                     .accessibilityIdentifier("lock.passwordChangedHint")
             case .differentVault:
-                hintText("Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
+                hintText("Hier liegt nicht mehr das Hidden Pocket, das dieses Gerät zuletzt geöffnet hat. Hast du Hidden Pocket auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht.")
                     .accessibilityIdentifier("lock.differentVaultHint")
             case .excluded:
                 hintText(vault.missingSecret == nil
-                    ? "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue."
-                    : "Ein anderes Gerät hat dieses hier aus CardSafe entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein.")
+                    ? "Ein anderes Gerät hat dieses hier aus Hidden Pocket entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue."
+                    : "Ein anderes Gerät hat dieses hier aus Hidden Pocket entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein.")
                     .accessibilityIdentifier("lock.excludedHint")
         }
     }
@@ -241,7 +241,7 @@ struct LockScreen: View {
     private func adoptVault() {
         passwordFocused = false
         Task {
-            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll")) else { return }
+            guard await DeviceAuthentication.confirmWithoutPassword(reason: String(localized: "Bestätige, dass dieses Gerät das neue Hidden Pocket übernehmen soll")) else { return }
             vault.acceptDifferentVault()
         }
     }

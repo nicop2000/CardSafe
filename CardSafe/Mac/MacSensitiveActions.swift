@@ -68,7 +68,7 @@ enum SheetPrinter {
               let operation = PDFDocument(data: pdf)?.printOperation(for: .shared, scalingMode: .pageScaleToFit, autoRotate: false) else {
             return
         }
-        operation.jobTitle = String(localized: "CardSafe Wiederherstellungsbogen")
+        operation.jobTitle = String(localized: "Hidden Pocket Wiederherstellungsbogen")
         operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
     }
 }

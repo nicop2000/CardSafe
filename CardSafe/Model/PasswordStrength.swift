@@ -7,7 +7,7 @@ enum PasswordStrength: Int, Comparable {
     case fair
     case strong
 
-    private static let commonParts = ["passwor", "qwert", "asdf", "letmein", "hallo", "cardsafe", "geheim", "iloveyou"]
+    private static let commonParts = ["passwor", "qwert", "asdf", "letmein", "hallo", "cardsafe", "hiddenpocket", "geheim", "iloveyou"]
 
     init(_ password: String) {
         guard password.count >= Vault.minimumPasswordLength else {

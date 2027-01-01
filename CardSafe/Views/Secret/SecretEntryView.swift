@@ -373,7 +373,7 @@ extension Vault.SecretRejection {
     var message: LocalizedStringKey {
         switch self {
             case .unreadable: "Das ist kein Tresorschlüssel. Prüfe die Wörter und ihre Reihenfolge."
-            case .ofAnotherVault: "Dieser Tresorschlüssel gehört zu einem anderen CardSafe."
+            case .ofAnotherVault: "Dieser Tresorschlüssel gehört zu einem anderen Hidden Pocket."
             case .notStored: "Der Tresorschlüssel konnte nicht gespeichert werden. Versuch es noch einmal."
         }
     }
@@ -407,7 +407,7 @@ private struct CodeScannerSheet: View {
                     case false?:
                         ContentUnavailableView(
                             "Kein Zugriff auf die Kamera", systemImage: "camera",
-                            description: Text("Erlaube CardSafe in den Einstellungen den Zugriff auf die Kamera, oder tippe die Wörter ein."))
+                            description: Text("Erlaube Hidden Pocket in den Einstellungen den Zugriff auf die Kamera, oder tippe die Wörter ein."))
                     case nil:
                         ProgressView()
                 }

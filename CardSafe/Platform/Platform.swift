@@ -42,9 +42,9 @@ extension Bundle {
     /// On the Mac the title names the window, so it tells the development app from the App Store app.
     static var appTitle: Text {
         #if os(macOS)
-        Text(verbatim: main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "CardSafe")
+        Text(verbatim: main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Hidden Pocket")
         #else
-        Text("CardSafe")
+        Text("Hidden Pocket")
         #endif
     }
 }

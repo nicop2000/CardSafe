@@ -141,7 +141,7 @@ private extension Vault.ForgottenPasswordResult {
         switch self {
             case .replaced: nil
             case .notConfirmed: "Das hat nicht geklappt. Ohne Bestätigung mit Face ID oder Touch ID bleibt das alte Passwort."
-            case .vaultChanged: "Dein CardSafe wurde inzwischen auf einem anderen Gerät geändert. Schließe diese Seite und sieh nach, was der Sperrbildschirm sagt."
+            case .vaultChanged: "Dein Hidden Pocket wurde inzwischen auf einem anderen Gerät geändert. Schließe diese Seite und sieh nach, was der Sperrbildschirm sagt."
             case .notStored: "Das neue Passwort konnte nicht gespeichert werden. Das alte gilt weiter. Versuch es noch einmal."
         }
     }

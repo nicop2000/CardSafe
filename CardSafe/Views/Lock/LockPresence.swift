@@ -102,7 +102,7 @@ enum LockMoment: Equatable {
             case .waiting(.secretMissing): "Mir fehlt noch dein Tresorschlüssel."
             case .waiting(.secretOfAnotherVault), .waiting(.differentVault): "Das hier kenne ich nicht."
             case .waiting(.secretReplaced): "Es gibt einen neuen Tresorschlüssel."
-            case .waiting(.secretOfJoinedVault), .waiting(.joinedElsewhere): "Deine beiden CardSafes sind jetzt eins."
+            case .waiting(.secretOfJoinedVault), .waiting(.joinedElsewhere): "Deine beiden Hidden Pockets sind jetzt eins."
             case .waiting(.routine): "Zzz … Dein Passwort weckt mich."
             case .waiting(.firstUnlock): "Hallo! Hier kennen wir uns noch nicht."
             case .waiting(.passwordChangedElsewhere): "Es gibt ein neues Passwort."
@@ -117,6 +117,6 @@ enum LockMoment: Equatable {
     }
 
     var spokenLine: LocalizedStringKey? {
-        self == .guarding ? "Bo bewacht deine Karten. Entsperre CardSafe, um sie zu sehen." : nil
+        self == .guarding ? "Bo bewacht deine Karten. Entsperre Hidden Pocket, um sie zu sehen." : nil
     }
 }

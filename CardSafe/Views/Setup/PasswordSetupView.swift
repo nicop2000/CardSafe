@@ -22,7 +22,7 @@ struct PasswordSetupView: View {
             )
             PageTitle(
                 title: purpose == .firstPassword ? "Passwort festlegen" : "Neues Passwort",
-                message: "Es verschlüsselt alle deine Einträge und öffnet CardSafe auf jedem deiner Geräte."
+                message: "Es verschlüsselt alle deine Einträge und öffnet Hidden Pocket auf jedem deiner Geräte."
             )
             NewPasswordFields(entry: $entry, focus: $focus, onSubmit: savePassword)
             MainActionButton(title: "Passwort speichern", isBusy: isSaving, action: savePassword)

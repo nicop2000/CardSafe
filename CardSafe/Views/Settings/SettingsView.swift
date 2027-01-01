@@ -62,7 +62,7 @@ struct SettingsView: View {
                         if vault.separateVaults.isEmpty {
                             Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte.")
                         } else {
-                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites CardSafe von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht.")
+                            Text("Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites Hidden Pocket von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht.")
                         }
                     }
                 } footer: {

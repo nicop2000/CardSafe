@@ -15,7 +15,7 @@ struct WatchGuideView: View {
             GuardianPage(spacing: 16, alignment: .top) {
                 GuardianSpeech(mood: mood, size: 96, line: line)
                 PageTitle(
-                    title: "CardSafe auf der Apple Watch",
+                    title: "Hidden Pocket auf der Apple Watch",
                     message: "Von sich aus zeigt die Watch nichts. Lies kurz, was sich ändert, wenn du sie einschaltest.")
                 point("applewatch", "Was die Watch zeigt",
                       "Nur die Karten und Notizen, bei denen du „Auf der Watch zeigen“ einschaltest. Alles andere bleibt auf dem iPhone. Von einer Karte bekommt die Watch auch CVV und PIN. Nummer, CVV und PIN sind dort verdeckt, bis du sie antippst. Es ist immer nur eines davon zu sehen.")
@@ -70,7 +70,7 @@ struct WatchGuideView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Einschalten")
                 .font(.headline)
-            Text("Öffne jetzt CardSafe auf deiner Apple Watch und lass es geöffnet. Gib dann hier dein App-Passwort ein: Ab dem Einschalten lassen sich freigegebene Einträge ohne dieses Passwort lesen.")
+            Text("Öffne jetzt Hidden Pocket auf deiner Apple Watch und lass es geöffnet. Gib dann hier dein App-Passwort ein: Ab dem Einschalten lassen sich freigegebene Einträge ohne dieses Passwort lesen.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -135,8 +135,8 @@ struct WatchGuideView: View {
             case .on: ""
             case .wrongPassword: "Falsches Passwort. Bitte versuche es erneut."
             case .noWatch: "Mit diesem iPhone ist keine Apple Watch gekoppelt."
-            case .noWatchApp: "CardSafe ist auf deiner Apple Watch nicht installiert. Installiere es in der Watch-App auf dem iPhone unter „Verfügbare Apps“ und versuche es noch einmal."
-            case .notInReach: "Ich erreiche die Watch nicht. Öffne CardSafe auf der Watch, lass sie am Handgelenk und versuche es noch einmal."
+            case .noWatchApp: "Hidden Pocket ist auf deiner Apple Watch nicht installiert. Installiere es in der Watch-App auf dem iPhone unter „Verfügbare Apps“ und versuche es noch einmal."
+            case .notInReach: "Ich erreiche die Watch nicht. Öffne Hidden Pocket auf der Watch, lass sie am Handgelenk und versuche es noch einmal."
             case .noPasscode: "Deine Watch hat keinen Code. Ohne Code könnte jeder die Einträge lesen, der die Watch in die Hand bekommt. Lege in den Einstellungen der Watch einen Code fest und versuche es noch einmal."
             case .failed: "Das hat nicht geklappt. Versuche es bitte noch einmal."
         }

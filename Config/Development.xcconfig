@@ -6,7 +6,7 @@
 // The watch app derives its own identifier from this one.
 APP_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe.dev
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
-INFOPLIST_KEY_CFBundleDisplayName = CardSafe Dev
+INFOPLIST_KEY_CFBundleDisplayName = Hidden Pocket Dev
 
 // Signing: Xcode manages the development certificate and profile.
 DEVELOPMENT_TEAM = 9F7J54XJAJ

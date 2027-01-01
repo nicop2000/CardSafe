@@ -50,7 +50,7 @@ private struct WatchSwitch: View {
             if watch.isOn {
                 Text("Die Watch zeigt nur Einträge, bei denen „Auf der Watch zeigen“ eingeschaltet ist. Das stellst du in der Detailansicht einer Karte oder Notiz ein.")
             } else if watch.watchKeyChanged {
-                Text("CardSafe wurde auf der Watch neu installiert oder die Watch hat ihren Code verloren. Deshalb ist sie hier ausgeschaltet, und alle Freigaben sind gelöscht. Schalte sie wieder ein, wenn du sie weiter nutzen möchtest.")
+                Text("Hidden Pocket wurde auf der Watch neu installiert oder die Watch hat ihren Code verloren. Deshalb ist sie hier ausgeschaltet, und alle Freigaben sind gelöscht. Schalte sie wieder ein, wenn du sie weiter nutzen möchtest.")
                     .accessibilityIdentifier("settings.watch.keyChanged")
             } else {
                 Text("Ausgeschaltet. Die Watch bekommt nichts zu sehen.")

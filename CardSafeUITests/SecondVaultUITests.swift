@@ -15,7 +15,7 @@ final class SecondVaultUITests: UITestCase {
         XCTAssertTrue(text(containing: "dann gib nichts ein", in: app).exists, "The warning stands on the first panel")
         scroll(to: app.buttons["join.start"], in: app)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.remaining").firstMatch.exists)
-        XCTAssertTrue(text(containing: "Es bleibt das CardSafe von diesem Gerät", in: app).exists)
+        XCTAssertTrue(text(containing: "Es bleibt das Hidden Pocket von diesem Gerät", in: app).exists)
         XCTAssertTrue(text(containing: "Passwort und Wiederherstellungsbogen von diesem Gerät gelten weiter", in: app).exists)
         XCTAssertTrue(text(containing: "Zurücksetzen löscht alles", in: app).exists)
         app.buttons["join.start"].tap()
@@ -36,7 +36,7 @@ final class SecondVaultUITests: UITestCase {
         type(otherPassword + "\n", into: app.secureTextFields["join.password"])
 
         XCTAssertTrue(app.buttons["join.done"].appears(within: 15))
-        XCTAssertTrue(text(containing: "Geblieben ist das CardSafe von diesem Gerät", in: app).exists)
+        XCTAssertTrue(text(containing: "Geblieben ist das Hidden Pocket von diesem Gerät", in: app).exists)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.nextSteps").firstMatch.exists)
         scroll(to: app.buttons["join.done"], in: app)
         XCTAssertTrue(text(containing: "Setze keines der Geräte zurück", in: app).exists)
@@ -68,8 +68,8 @@ final class SecondVaultUITests: UITestCase {
         app.buttons["home.separateVault.open"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "join.meaning").firstMatch.appears(within: 5))
         scroll(to: app.buttons["join.start"], in: app)
-        XCTAssertTrue(text(containing: "Es bleibt das CardSafe vom anderen Gerät", in: app).exists)
-        XCTAssertTrue(text(containing: "Danach entsperrst du es mit dem Passwort des anderen CardSafe", in: app).exists)
+        XCTAssertTrue(text(containing: "Es bleibt das Hidden Pocket vom anderen Gerät", in: app).exists)
+        XCTAssertTrue(text(containing: "Danach entsperrst du es mit dem Passwort des anderen Hidden Pocket", in: app).exists)
         app.buttons["join.start"].tap()
         typeWords(String(repeating: "aban ", count: 23) + "art", into: "join.secret", in: app)
         waitForWords(24, in: "join.secret", of: app)
@@ -77,8 +77,8 @@ final class SecondVaultUITests: UITestCase {
         type(otherPassword + "\n", into: app.secureTextFields["join.password"])
 
         XCTAssertTrue(app.buttons["join.done"].appears(within: 15))
-        XCTAssertTrue(text(containing: "Geblieben ist das CardSafe vom anderen Gerät", in: app).exists)
-        XCTAssertTrue(text(containing: "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen CardSafe", in: app).exists)
+        XCTAssertTrue(text(containing: "Geblieben ist das Hidden Pocket vom anderen Gerät", in: app).exists)
+        XCTAssertTrue(text(containing: "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen Hidden Pocket", in: app).exists)
         scroll(to: app.buttons["join.done"], in: app)
         leave(by: app.buttons["join.done"])
         XCTAssertTrue(otherCard.appears(within: 5))
@@ -115,7 +115,7 @@ final class SecondVaultUITests: UITestCase {
         app.buttons["list.settings"].tap()
         scroll(to: app.buttons["settings.deleteAll"], in: app)
         app.buttons["settings.deleteAll"].tap()
-        XCTAssertTrue(text(containing: "ein zweites CardSafe", in: app).appears(within: 5),
+        XCTAssertTrue(text(containing: "ein zweites Hidden Pocket", in: app).appears(within: 5),
                       "A reset deletes the hidden vault as well, and says so")
         app.terminate()
 
@@ -164,7 +164,7 @@ final class SecondVaultUITests: UITestCase {
         scroll(to: app.buttons["lock.forgotPassword"], in: app)
         app.buttons["lock.forgotPassword"].tap()
 
-        XCTAssertTrue(text(containing: "Zurücksetzen löscht hier das gemeinsame CardSafe", in: app).appears(within: 5))
-        XCTAssertTrue(text(containing: "Tresorschlüssel und dem Passwort des anderen CardSafe", in: app).exists)
+        XCTAssertTrue(text(containing: "Zurücksetzen löscht hier das gemeinsame Hidden Pocket", in: app).appears(within: 5))
+        XCTAssertTrue(text(containing: "Tresorschlüssel und dem Passwort des anderen Hidden Pocket", in: app).exists)
     }
 }

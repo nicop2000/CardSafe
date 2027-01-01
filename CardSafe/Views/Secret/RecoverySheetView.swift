@@ -136,7 +136,7 @@ struct RecoverySheetView: View {
 
     private var hidden: some View {
         VStack(spacing: 12) {
-            Label("CardSafe war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet.", systemImage: "eye.slash")
+            Label("Hidden Pocket war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet.", systemImage: "eye.slash")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -162,7 +162,7 @@ private struct RecoverySheetConfirmation: View {
             GuardianSpeech(mood: .happy, size: 130, line: "Das stimmt. Dein Bogen ist gesichert.")
             PageTitle(title: "Bogen gesichert", message: "Du hast gezeigt, dass du deinen Wiederherstellungsbogen hast.")
             VStack(alignment: .leading, spacing: 14) {
-                ExplainedPoint(systemImage: "iphone.gen3", text: "Auf einem neuen Gerät öffnest du CardSafe mit diesem Bogen und deinem Passwort.")
+                ExplainedPoint(systemImage: "iphone.gen3", text: "Auf einem neuen Gerät öffnest du Hidden Pocket mit diesem Bogen und deinem Passwort.")
                 ExplainedPoint(systemImage: "archivebox", text: "Bewahre ihn getrennt von deinen Geräten auf, am besten ausgedruckt.")
                 ExplainedPoint(systemImage: "exclamationmark.triangle", text: "Ohne den Bogen und ohne ein anderes Gerät lassen sich deine Einträge nicht wiederherstellen.")
             }
@@ -178,7 +178,7 @@ private struct RecoverySheetConfirmation: View {
 /// The sheet as a PDF. It only ever exists in memory: where it goes is up to the share sheet the user opens.
 struct RecoverySheet: Transferable {
     static let purpose: LocalizedStringResource =
-        "Mit diesem Bogen und deinem Passwort öffnest du CardSafe auf einem neuen Gerät, auch wenn du kein anderes Gerät mehr hast."
+        "Mit diesem Bogen und deinem Passwort öffnest du Hidden Pocket auf einem neuen Gerät, auch wenn du kein anderes Gerät mehr hast."
     static let keeping: LocalizedStringResource =
         "Bewahre den Bogen getrennt von deinen Geräten auf, am besten ausgedruckt. Wer ihn findet, braucht zusätzlich dein Passwort."
 
@@ -186,7 +186,7 @@ struct RecoverySheet: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .pdf) { $0.pdf }
-            .suggestedFileName(String(localized: "CardSafe Wiederherstellungsbogen") + ".pdf")
+            .suggestedFileName(String(localized: "Hidden Pocket Wiederherstellungsbogen") + ".pdf")
     }
 
     static func pdf(secret: VaultSecret, date: Date) -> Data {
@@ -209,7 +209,7 @@ struct RecoverySheet: Transferable {
                 top += height + spacingAfter
             }
 
-            draw(String(localized: "CardSafe Wiederherstellungsbogen"), font: .boldSystemFont(ofSize: 24), spacingAfter: 6)
+            draw(String(localized: "Hidden Pocket Wiederherstellungsbogen"), font: .boldSystemFont(ofSize: 24), spacingAfter: 6)
             draw(String(localized: "Erstellt am \(date.formatted(date: .long, time: .omitted))"),
                  font: .systemFont(ofSize: 11), spacingAfter: 22)
             draw(String(localized: purpose), font: .systemFont(ofSize: 13), spacingAfter: 28)
@@ -230,8 +230,8 @@ struct RecoverySheet: Transferable {
                 .joined()
             }
             draw(rows.joined(separator: "\n"), font: .monospacedSystemFont(ofSize: 13, weight: .medium), alignment: .center, spacingAfter: 28)
-            draw(String(localized: "So öffnest du CardSafe auf einem neuen Gerät"), font: .boldSystemFont(ofSize: 13), spacingAfter: 6)
-            draw(String(localized: "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein."),
+            draw(String(localized: "So öffnest du Hidden Pocket auf einem neuen Gerät"), font: .boldSystemFont(ofSize: 13), spacingAfter: 6)
+            draw(String(localized: "Installiere Hidden Pocket und wähle „Ich nutze Hidden Pocket schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein."),
                  font: .systemFont(ofSize: 13), spacingAfter: 18)
             draw(String(localized: keeping), font: .systemFont(ofSize: 13), spacingAfter: 0)
         }

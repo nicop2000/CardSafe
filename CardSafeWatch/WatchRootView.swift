@@ -8,7 +8,7 @@ struct WatchRootView: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .navigationTitle("CardSafe")
+                .navigationTitle("Hidden Pocket")
                 .navigationDestination(for: WatchListItem.self) { item in
                     WatchEntryView(item: item, client: client)
                 }
@@ -33,8 +33,8 @@ struct WatchRootView: View {
                     mood: .asleep,
                     title: "Die Watch ist ausgeschaltet",
                     paragraphs: [
-                        "CardSafe zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone.",
-                        "Einschalten: Öffne CardSafe auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet.",
+                        "Hidden Pocket zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone.",
+                        "Einschalten: Öffne Hidden Pocket auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet.",
                         "Von sich aus ist das aus, weil freigegebene Einträge dann nicht mehr dein App-Passwort schützt, sondern der Code deiner Watch. Das entscheidest du selbst."
                     ])
             case .noPasscode:
@@ -42,15 +42,15 @@ struct WatchRootView: View {
                     mood: .worried,
                     title: "Die Watch braucht einen Code",
                     paragraphs: [
-                        "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt.",
-                        "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein."
+                        "Hidden Pocket zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt.",
+                        "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in Hidden Pocket auf dem iPhone unter Einstellungen → Apple Watch ein."
                     ])
             case .notConnected:
                 WatchExplanation(
                     mood: .worried,
                     title: "Keine Verbindung zum iPhone",
                     paragraphs: [
-                        "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen.",
+                        "Die Watch konnte die Verbindung zu Hidden Pocket auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen.",
                         "Versuche es erneut. Hilft das nicht, starte die Watch neu."
                     ],
                     retry: retry)

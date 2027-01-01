@@ -170,7 +170,7 @@ struct ExcludeDeviceView: View {
                         .font(.headline)
                     consequence("person.crop.circle.badge.exclamationmark", "Sieh in den iOS-Einstellungen unter deinem Namen nach, welche Geräte bei deinem Apple-Account angemeldet sind. Entferne fremde und ändere dort das Passwort.")
                     consequence("doc.text", "Sichere den Wiederherstellungsbogen neu. Der Tresorschlüssel wurde ersetzt, der alte Bogen gilt nicht mehr.")
-                    consequence("laptopcomputer.and.iphone", "Gib auf deinen anderen Geräten das neue CardSafe-Passwort ein.")
+                    consequence("laptopcomputer.and.iphone", "Gib auf deinen anderen Geräten das neue Hidden-Pocket-Passwort ein.")
                     let needingWords = names(of: vault.remainingDevices(afterExcluding: device.id).needingWords)
                     if !needingWords.isEmpty {
                         consequence("list.number", "Auf diesen Geräten brauchst du außerdem die 24 Wörter des neuen Tresorschlüssels: \(needingWords). Du findest sie hier in den Einstellungen unter „Weiteres Gerät hinzufügen“.")

@@ -69,10 +69,10 @@ struct DeviceGuideView: View {
         switch perspective {
             case .newDevice: [
                 GuideStep(scene: .syncSwitch, title: "Synchronisierung einschalten",
-                          text: "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein."),
+                          text: "Öffne Hidden Pocket auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein."),
                 GuideStep(scene: .sameAccount, title: "Derselbe Apple-Account", text: Self.accountText),
                 GuideStep(scene: .secret, title: "Tresorschlüssel scannen",
-                          text: "Lass diese Seite geöffnet. Sobald deine Daten da sind, fragt CardSafe nach dem Tresorschlüssel. Dein anderes Gerät zeigt ihn in den Einstellungen unter „Weiteres Gerät hinzufügen“, und er steht auf deinem Wiederherstellungsbogen."),
+                          text: "Lass diese Seite geöffnet. Sobald deine Daten da sind, fragt Hidden Pocket nach dem Tresorschlüssel. Dein anderes Gerät zeigt ihn in den Einstellungen unter „Weiteres Gerät hinzufügen“, und er steht auf deinem Wiederherstellungsbogen."),
                 GuideStep(scene: .password, title: "Bisheriges Passwort eingeben",
                           text: "Zum Schluss gibst du das Passwort von deinem anderen Gerät ein.")
             ]
@@ -82,7 +82,7 @@ struct DeviceGuideView: View {
                           extra: .syncToggle),
                 GuideStep(scene: .sameAccount, title: "Derselbe Apple-Account", text: Self.accountText),
                 GuideStep(scene: .secret, title: "Tresorschlüssel scannen",
-                          text: "Installiere CardSafe auf dem anderen Gerät und wähle „Ich nutze CardSafe schon“. Es fragt nach dem Tresorschlüssel: Zeig ihn hier an und scanne ihn mit dem anderen Gerät.",
+                          text: "Installiere Hidden Pocket auf dem anderen Gerät und wähle „Ich nutze Hidden Pocket schon“. Es fragt nach dem Tresorschlüssel: Zeig ihn hier an und scanne ihn mit dem anderen Gerät.",
                           extra: .secret),
                 GuideStep(scene: .password, title: "Passwort eingeben",
                           text: "Zum Schluss gibst du auf dem anderen Gerät dein Passwort von hier ein.")
@@ -98,7 +98,7 @@ struct DeviceGuideView: View {
             VStack(alignment: .leading, spacing: 14) {
                 cause("person.crop.circle.badge.questionmark", "Auf einem der Geräte ist ein anderer Apple-Account angemeldet.")
                 cause("key.icloud", "„Passwörter & Schlüsselbund“ ist in den iCloud-Einstellungen aus. Das gilt für beide Geräte.")
-                cause("arrow.triangle.2.circlepath", "In CardSafe auf dem anderen Gerät ist die Synchronisierung aus.")
+                cause("arrow.triangle.2.circlepath", "In Hidden Pocket auf dem anderen Gerät ist die Synchronisierung aus.")
                 cause("wifi.slash", "Eines der Geräte ist offline.")
             }
             .padding(.top, 14)

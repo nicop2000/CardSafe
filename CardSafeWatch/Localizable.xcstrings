@@ -23,49 +23,49 @@
         }
       }
     },
-    "CardSafe" : {
+    "Hidden Pocket" : {
       "shouldTranslate" : false
     },
-    "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt." : {
+    "Hidden Pocket zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt."
+            "value" : "Hidden Pocket zeigt Einträge nur auf einer Watch, die mit einem Code gesperrt ist. Ohne Code könnte sie jeder lesen, der die Watch in die Hand bekommt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe only shows entries on a watch that is locked with a passcode. Without one, anyone who gets hold of the watch could read them."
+            "value" : "Hidden Pocket only shows entries on a watch that is locked with a passcode. Without one, anyone who gets hold of the watch could read them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe solo muestra entradas en un reloj bloqueado con código. Sin código, cualquiera que tenga el reloj en sus manos podría leerlas."
+            "value" : "Hidden Pocket solo muestra entradas en un reloj bloqueado con código. Sin código, cualquiera que tenga el reloj en sus manos podría leerlas."
           }
         }
       }
     },
-    "CardSafe zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone." : {
+    "Hidden Pocket zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone."
+            "value" : "Hidden Pocket zeigt hier nur, was du auf dem iPhone für die Watch freigibst. Solange das ausgeschaltet ist, verlässt nichts dein iPhone."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe only shows here what you share with the watch on the iPhone. While that is turned off, nothing leaves your iPhone."
+            "value" : "Hidden Pocket only shows here what you share with the watch on the iPhone. While that is turned off, nothing leaves your iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe solo muestra aquí lo que compartes con el reloj en el iPhone. Mientras esté desactivado, nada sale de tu iPhone."
+            "value" : "Hidden Pocket solo muestra aquí lo que compartes con el reloj en el iPhone. Mientras esté desactivado, nada sale de tu iPhone."
           }
         }
       }
@@ -183,24 +183,24 @@
         }
       }
     },
-    "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen." : {
+    "Die Watch konnte die Verbindung zu Hidden Pocket auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Watch konnte die Verbindung zu CardSafe auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen."
+            "value" : "Die Watch konnte die Verbindung zu Hidden Pocket auf dem iPhone nicht starten. Ohne sie gibt es hier nichts zu zeigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The watch couldn’t start the connection to CardSafe on the iPhone. Without it there is nothing to show here."
+            "value" : "The watch couldn’t start the connection to Hidden Pocket on the iPhone. Without it there is nothing to show here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El reloj no ha podido iniciar la conexión con CardSafe en el iPhone. Sin ella no hay nada que mostrar aquí."
+            "value" : "El reloj no ha podido iniciar la conexión con Hidden Pocket en el iPhone. Sin ella no hay nada que mostrar aquí."
           }
         }
       }
@@ -227,24 +227,24 @@
         }
       }
     },
-    "Einschalten: Öffne CardSafe auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet." : {
+    "Einschalten: Öffne Hidden Pocket auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einschalten: Öffne CardSafe auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet."
+            "value" : "Einschalten: Öffne Hidden Pocket auf dem iPhone, gehe zu Einstellungen → Apple Watch und schalte „Einträge auf der Watch zeigen“ ein. Lass diese App dabei geöffnet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To turn it on: open CardSafe on the iPhone, go to Settings → Apple Watch and turn on “Show entries on the watch”. Keep this app open while you do."
+            "value" : "To turn it on: open Hidden Pocket on the iPhone, go to Settings → Apple Watch and turn on “Show entries on the watch”. Keep this app open while you do."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para activarlo: abre CardSafe en el iPhone, ve a Ajustes → Apple Watch y activa «Mostrar entradas en el reloj». Deja esta app abierta mientras tanto."
+            "value" : "Para activarlo: abre Hidden Pocket en el iPhone, ve a Ajustes → Apple Watch y activa «Mostrar entradas en el reloj». Deja esta app abierta mientras tanto."
           }
         }
       }
@@ -491,24 +491,24 @@
         }
       }
     },
-    "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein." : {
+    "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in Hidden Pocket auf dem iPhone unter Einstellungen → Apple Watch ein." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in CardSafe auf dem iPhone unter Einstellungen → Apple Watch ein."
+            "value" : "Lege in den Einstellungen der Watch unter „Code“ einen Code fest und lass die Handgelenkerkennung eingeschaltet. Schalte die Watch danach in Hidden Pocket auf dem iPhone unter Einstellungen → Apple Watch ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set a passcode in the watch’s settings under “Passcode” and leave wrist detection on. Then turn the watch on in CardSafe on the iPhone under Settings → Apple Watch."
+            "value" : "Set a passcode in the watch’s settings under “Passcode” and leave wrist detection on. Then turn the watch on in Hidden Pocket on the iPhone under Settings → Apple Watch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Define un código en los ajustes del reloj, en «Código», y deja activada la detección de muñeca. Después activa el reloj en CardSafe en el iPhone, en Ajustes → Apple Watch."
+            "value" : "Define un código en los ajustes del reloj, en «Código», y deja activada la detección de muñeca. Después activa el reloj en Hidden Pocket en el iPhone, en Ajustes → Apple Watch."
           }
         }
       }

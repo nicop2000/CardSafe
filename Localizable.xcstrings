@@ -52,18 +52,18 @@
         }
       }
     },
-    "„%@“ kam mit dem CardSafe dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?" : {
+    "„%@“ kam mit dem Hidden Pocket dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” came with the CardSafe you merged with yours here. I have not checked whether it is yours. As long as you do not confirm it, it gets no new vault key from this device if you ever remove a device. Do you know it?"
+            "value" : "“%@” came with the Hidden Pocket you merged with yours here. I have not checked whether it is yours. As long as you do not confirm it, it gets no new vault key from this device if you ever remove a device. Do you know it?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» llegó con el CardSafe que uniste aquí con el tuyo. No he comprobado si es tuyo. Mientras no lo confirmes, no recibe de este dispositivo ninguna llave nueva de la caja fuerte si alguna vez excluyes un dispositivo. ¿Lo conoces?"
+            "value" : "«%@» llegó con el Hidden Pocket que uniste aquí con el tuyo. No he comprobado si es tuyo. Mientras no lo confirmes, no recibe de este dispositivo ninguna llave nueva de la caja fuerte si alguna vez excluyes un dispositivo. ¿Lo conoces?"
           }
         }
       }
@@ -414,18 +414,18 @@
         }
       }
     },
-    "Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites CardSafe von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht." : {
+    "Alle Karten und das App-Passwort werden gelöscht. Ist die Synchronisierung eingeschaltet, gilt das für alle deine Geräte. Hier liegt außerdem ein zweites Hidden Pocket von einem anderen Gerät. Es wird mit all seinen Einträgen ebenfalls gelöscht." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All cards and the app password will be deleted. If sync is turned on, this applies to all your devices. There is also a second CardSafe here, from another device. It will be deleted as well, with all its entries."
+            "value" : "All cards and the app password will be deleted. If sync is turned on, this applies to all your devices. There is also a second Hidden Pocket here, from another device. It will be deleted as well, with all its entries."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todas las tarjetas y la contraseña de la app. Si la sincronización está activada, esto se aplica a todos tus dispositivos. Aquí hay además un segundo CardSafe de otro dispositivo. También se eliminará, con todas sus entradas."
+            "value" : "Se eliminarán todas las tarjetas y la contraseña de la app. Si la sincronización está activada, esto se aplica a todos tus dispositivos. Aquí hay además un segundo Hidden Pocket de otro dispositivo. También se eliminará, con todas sus entradas."
           }
         }
       }
@@ -689,34 +689,34 @@
         }
       }
     },
-    "Auf einem neuen Gerät öffnest du CardSafe mit diesem Bogen und deinem Passwort." : {
+    "Auf einem neuen Gerät öffnest du Hidden Pocket mit diesem Bogen und deinem Passwort." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a new device you open CardSafe with this sheet and your password."
+            "value" : "On a new device you open Hidden Pocket with this sheet and your password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En un dispositivo nuevo abres CardSafe con esta hoja y tu contraseña."
+            "value" : "En un dispositivo nuevo abres Hidden Pocket con esta hoja y tu contraseña."
           }
         }
       }
     },
-    "Aus den beiden CardSafes wird eines, in dem alle Einträge stehen. Beide Geräte gehören danach dazu." : {
+    "Aus den beiden Hidden Pockets wird eines, in dem alle Einträge stehen. Beide Geräte gehören danach dazu." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The two CardSafes become one that holds all entries. Both devices belong to it afterwards."
+            "value" : "The two Hidden Pockets become one that holds all entries. Both devices belong to it afterwards."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los dos CardSafe se convierten en uno que contiene todas las entradas. Después, ambos dispositivos forman parte de él."
+            "value" : "Los dos Hidden Pocket se convierten en uno que contiene todas las entradas. Después, ambos dispositivos forman parte de él."
           }
         }
       }
@@ -929,18 +929,18 @@
         }
       }
     },
-    "Bestätige, dass dieses Gerät das neue CardSafe übernehmen soll" : {
+    "Bestätige, dass dieses Gerät das neue Hidden Pocket übernehmen soll" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm that this device should adopt the new CardSafe"
+            "value" : "Confirm that this device should adopt the new Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirma que este dispositivo debe adoptar el nuevo CardSafe"
+            "value" : "Confirma que este dispositivo debe adoptar el nuevo Hidden Pocket"
           }
         }
       }
@@ -1041,18 +1041,18 @@
         }
       }
     },
-    "Bo bewacht deine Karten. Entsperre CardSafe, um sie zu sehen." : {
+    "Bo bewacht deine Karten. Entsperre Hidden Pocket, um sie zu sehen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bo is guarding your cards. Unlock CardSafe to see them."
+            "value" : "Bo is guarding your cards. Unlock Hidden Pocket to see them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bo vigila tus tarjetas. Desbloquea CardSafe para verlas."
+            "value" : "Bo vigila tus tarjetas. Desbloquea Hidden Pocket para verlas."
           }
         }
       }
@@ -1137,130 +1137,130 @@
         }
       }
     },
-    "CardSafe" : {
+    "Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe"
+            "value" : "Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe"
+            "value" : "Hidden Pocket"
           }
         }
       }
     },
-    "CardSafe auf der Apple Watch" : {
+    "Hidden Pocket auf der Apple Watch" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe on Apple Watch"
+            "value" : "Hidden Pocket on Apple Watch"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe en el Apple Watch"
+            "value" : "Hidden Pocket en el Apple Watch"
           }
         }
       }
     },
-    "CardSafe ist auf deiner Apple Watch nicht installiert. Installiere es in der Watch-App auf dem iPhone unter „Verfügbare Apps“ und versuche es noch einmal." : {
+    "Hidden Pocket ist auf deiner Apple Watch nicht installiert. Installiere es in der Watch-App auf dem iPhone unter „Verfügbare Apps“ und versuche es noch einmal." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe is not installed on your Apple Watch. Install it in the Watch app on the iPhone under “Available Apps” and try again."
+            "value" : "Hidden Pocket is not installed on your Apple Watch. Install it in the Watch app on the iPhone under “Available Apps” and try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe no está instalado en tu Apple Watch. Instálalo en la app Watch del iPhone, en «Apps disponibles», e inténtalo de nuevo."
+            "value" : "Hidden Pocket no está instalado en tu Apple Watch. Instálalo en la app Watch del iPhone, en «Apps disponibles», e inténtalo de nuevo."
           }
         }
       }
     },
-    "CardSafe läuft auch auf deinen anderen Geräten" : {
+    "Hidden Pocket läuft auch auf deinen anderen Geräten" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe works on your other devices too"
+            "value" : "Hidden Pocket works on your other devices too"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe también funciona en tus otros dispositivos"
+            "value" : "Hidden Pocket también funciona en tus otros dispositivos"
           }
         }
       }
     },
-    "CardSafe war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet." : {
+    "Hidden Pocket war zwischendurch gesperrt. Deshalb ist der Tresorschlüssel ausgeblendet." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe was locked in the meantime. That is why the vault key is hidden."
+            "value" : "Hidden Pocket was locked in the meantime. That is why the vault key is hidden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe estuvo bloqueado entretanto. Por eso la llave de la caja fuerte está oculta."
+            "value" : "Hidden Pocket estuvo bloqueado entretanto. Por eso la llave de la caja fuerte está oculta."
           }
         }
       }
     },
-    "CardSafe Wiederherstellungsbogen" : {
+    "Hidden Pocket Wiederherstellungsbogen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe recovery sheet"
+            "value" : "Hidden Pocket recovery sheet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoja de recuperación de CardSafe"
+            "value" : "Hoja de recuperación de Hidden Pocket"
           }
         }
       }
     },
-    "CardSafe wurde auf der Watch neu installiert oder die Watch hat ihren Code verloren. Deshalb ist sie hier ausgeschaltet, und alle Freigaben sind gelöscht. Schalte sie wieder ein, wenn du sie weiter nutzen möchtest." : {
+    "Hidden Pocket wurde auf der Watch neu installiert oder die Watch hat ihren Code verloren. Deshalb ist sie hier ausgeschaltet, und alle Freigaben sind gelöscht. Schalte sie wieder ein, wenn du sie weiter nutzen möchtest." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe was reinstalled on the watch, or the watch lost its passcode. That is why it is turned off here and nothing is shared any more. Turn it on again if you want to keep using it."
+            "value" : "Hidden Pocket was reinstalled on the watch, or the watch lost its passcode. That is why it is turned off here and nothing is shared any more. Turn it on again if you want to keep using it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe se reinstaló en el reloj o el reloj perdió su código. Por eso está desactivado aquí y ya no se comparte nada. Vuelve a activarlo si quieres seguir usándolo."
+            "value" : "Hidden Pocket se reinstaló en el reloj o el reloj perdió su código. Por eso está desactivado aquí y ya no se comparte nada. Vuelve a activarlo si quieres seguir usándolo."
           }
         }
       }
     },
-    "CardSafe wurde währenddessen gesperrt. Versuch es noch einmal." : {
+    "Hidden Pocket wurde währenddessen gesperrt. Versuch es noch einmal." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe was locked in the meantime. Try again."
+            "value" : "Hidden Pocket was locked in the meantime. Try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CardSafe se bloqueó mientras tanto. Inténtalo de nuevo."
+            "value" : "Hidden Pocket se bloqueó mientras tanto. Inténtalo de nuevo."
           }
         }
       }
@@ -1297,18 +1297,18 @@
         }
       }
     },
-    "Dafür gibst du hier einmal den Tresorschlüssel und das Passwort des anderen CardSafe ein. So weiß ich, dass es deins ist." : {
+    "Dafür gibst du hier einmal den Tresorschlüssel und das Passwort des anderen Hidden Pocket ein. So weiß ich, dass es deins ist." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For that, you enter the vault key and the password of the other CardSafe here once. That is how I know it is yours."
+            "value" : "For that, you enter the vault key and the password of the other Hidden Pocket here once. That is how I know it is yours."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para ello introduces aquí una vez la llave de la caja fuerte y la contraseña del otro CardSafe. Así sé que es tuyo."
+            "value" : "Para ello introduces aquí una vez la llave de la caja fuerte y la contraseña del otro Hidden Pocket. Así sé que es tuyo."
           }
         }
       }
@@ -1361,66 +1361,66 @@
         }
       }
     },
-    "Das andere Gerät sperrt sich und braucht dann den Tresorschlüssel und das Passwort von diesem CardSafe. Den Tresorschlüssel findest du hier in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen von diesem CardSafe." : {
+    "Das andere Gerät sperrt sich und braucht dann den Tresorschlüssel und das Passwort von diesem Hidden Pocket. Den Tresorschlüssel findest du hier in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen von diesem Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The other device locks and then needs the vault key and the password of this CardSafe. You’ll find the vault key here in Settings under “Add another device”, or on this CardSafe’s recovery sheet."
+            "value" : "The other device locks and then needs the vault key and the password of this Hidden Pocket. You’ll find the vault key here in Settings under “Add another device”, or on this Hidden Pocket’s recovery sheet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El otro dispositivo se bloquea y necesita entonces la llave de la caja fuerte y la contraseña de este CardSafe. Encontrarás la llave aquí, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación de este CardSafe."
+            "value" : "El otro dispositivo se bloquea y necesita entonces la llave de la caja fuerte y la contraseña de este Hidden Pocket. Encontrarás la llave aquí, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación de este Hidden Pocket."
           }
         }
       }
     },
-    "Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+    "Das Hidden Pocket von diesem Gerät wurde mit einem zweiten Hidden Pocket zusammengeführt, und geblieben ist das andere. Gib hier dessen Passwort ein. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device’s CardSafe was merged with a second CardSafe, and the other one is the one that remains. Enter its password here. If this device’s previous password was a different one, it is no longer valid. Do not reset this device: that deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+            "value" : "This device’s Hidden Pocket was merged with a second Hidden Pocket, and the other one is the one that remains. Enter its password here. If this device’s previous password was a different one, it is no longer valid. Do not reset this device: that deletes the merged Hidden Pocket with all its entries, on all your devices if sync is turned on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El CardSafe de este dispositivo se unió con un segundo CardSafe, y el que ha quedado es el otro. Introduce aquí su contraseña. Si la contraseña anterior de este dispositivo era distinta, ya no es válida. No restablezcas este dispositivo: eso elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
+            "value" : "El Hidden Pocket de este dispositivo se unió con un segundo Hidden Pocket, y el que ha quedado es el otro. Introduce aquí su contraseña. Si la contraseña anterior de este dispositivo era distinta, ya no es válida. No restablezcas este dispositivo: eso elimina el Hidden Pocket unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
           }
         }
       }
     },
-    "Das CardSafe von diesem Gerät wurde mit einem zweiten CardSafe zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen CardSafe. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen CardSafe ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+    "Das Hidden Pocket von diesem Gerät wurde mit einem zweiten Hidden Pocket zusammengeführt. Geblieben ist das andere, und deine Einträge von hier liegen jetzt darin. Verloren ist nichts. Damit dieses Gerät wieder dazugehört, braucht es zuerst den Tresorschlüssel des anderen Hidden Pocket. Du findest ihn auf einem Gerät, das es schon öffnet, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dessen Wiederherstellungsbogen. Der Bogen von diesem Gerät gilt nicht mehr. Danach gibst du das Passwort des anderen Hidden Pocket ein. Setze dieses Gerät nicht zurück: Das löscht das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device’s CardSafe was merged with a second CardSafe. The other one is the one that remains, and your entries from here are in it now. Nothing is lost. For this device to belong again, it first needs the vault key of the other CardSafe. You’ll find it on a device that already opens it, in Settings under “Add another device”, or on its recovery sheet. The sheet from this device is no longer valid. After that you enter the password of the other CardSafe. Do not reset this device: that deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+            "value" : "This device’s Hidden Pocket was merged with a second Hidden Pocket. The other one is the one that remains, and your entries from here are in it now. Nothing is lost. For this device to belong again, it first needs the vault key of the other Hidden Pocket. You’ll find it on a device that already opens it, in Settings under “Add another device”, or on its recovery sheet. The sheet from this device is no longer valid. After that you enter the password of the other Hidden Pocket. Do not reset this device: that deletes the merged Hidden Pocket with all its entries, on all your devices if sync is turned on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El CardSafe de este dispositivo se unió con un segundo CardSafe. El que ha quedado es el otro, y tus entradas de aquí están ahora en él. No se ha perdido nada. Para que este dispositivo vuelva a formar parte, primero necesita la llave de la caja fuerte del otro CardSafe. La encontrarás en un dispositivo que ya lo abra, en Configuración, en «Añadir otro dispositivo», o en su hoja de recuperación. La hoja de este dispositivo ya no es válida. Después introduces la contraseña del otro CardSafe. No restablezcas este dispositivo: eso elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
+            "value" : "El Hidden Pocket de este dispositivo se unió con un segundo Hidden Pocket. El que ha quedado es el otro, y tus entradas de aquí están ahora en él. No se ha perdido nada. Para que este dispositivo vuelva a formar parte, primero necesita la llave de la caja fuerte del otro Hidden Pocket. La encontrarás en un dispositivo que ya lo abra, en Configuración, en «Añadir otro dispositivo», o en su hoja de recuperación. La hoja de este dispositivo ya no es válida. Después introduces la contraseña del otro Hidden Pocket. No restablezcas este dispositivo: eso elimina el Hidden Pocket unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
           }
         }
       }
     },
-    "Das CardSafe von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen CardSafe." : {
+    "Das Hidden Pocket von diesem Gerät wurde mit einem zweiten zusammengeführt. Zurücksetzen löscht hier das gemeinsame Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten. Du brauchst dein bisheriges Passwort nicht mehr: Weiter kommst du mit dem Tresorschlüssel und dem Passwort des anderen Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device’s CardSafe was merged with a second one. A reset here deletes the merged CardSafe with all its entries, on all your devices if sync is turned on. You no longer need your previous password: the way forward is the vault key and the password of the other CardSafe."
+            "value" : "This device’s Hidden Pocket was merged with a second one. A reset here deletes the merged Hidden Pocket with all its entries, on all your devices if sync is turned on. You no longer need your previous password: the way forward is the vault key and the password of the other Hidden Pocket."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El CardSafe de este dispositivo se unió con un segundo. Restablecer aquí elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada. Ya no necesitas tu contraseña anterior: para continuar necesitas la llave de la caja fuerte y la contraseña del otro CardSafe."
+            "value" : "El Hidden Pocket de este dispositivo se unió con un segundo. Restablecer aquí elimina el Hidden Pocket unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada. Ya no necesitas tu contraseña anterior: para continuar necesitas la llave de la caja fuerte y la contraseña del otro Hidden Pocket."
           }
         }
       }
@@ -1569,18 +1569,18 @@
         }
       }
     },
-    "Das ist der Tresorschlüssel von diesem CardSafe. Gebraucht wird der vom anderen Gerät." : {
+    "Das ist der Tresorschlüssel von diesem Hidden Pocket. Gebraucht wird der vom anderen Gerät." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That is the vault key of this CardSafe. The one from the other device is needed."
+            "value" : "That is the vault key of this Hidden Pocket. The one from the other device is needed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esa es la llave de la caja fuerte de este CardSafe. Hace falta la del otro dispositivo."
+            "value" : "Esa es la llave de la caja fuerte de este Hidden Pocket. Hace falta la del otro dispositivo."
           }
         }
       }
@@ -1601,18 +1601,18 @@
         }
       }
     },
-    "Das ist nicht das Passwort des anderen CardSafe." : {
+    "Das ist nicht das Passwort des anderen Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That is not the password of the other CardSafe."
+            "value" : "That is not the password of the other Hidden Pocket."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esa no es la contraseña del otro CardSafe."
+            "value" : "Esa no es la contraseña del otro Hidden Pocket."
           }
         }
       }
@@ -1633,18 +1633,18 @@
         }
       }
     },
-    "Das passiert, wenn ein zweites Gerät eingerichtet wurde, bevor das CardSafe des ersten dort angekommen war, oder während die Synchronisierung ausgeschaltet war." : {
+    "Das passiert, wenn ein zweites Gerät eingerichtet wurde, bevor das Hidden Pocket des ersten dort angekommen war, oder während die Synchronisierung ausgeschaltet war." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This happens when a second device was set up before the first device’s CardSafe had arrived there, or while sync was turned off."
+            "value" : "This happens when a second device was set up before the first device’s Hidden Pocket had arrived there, or while sync was turned off."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto ocurre cuando un segundo dispositivo se configuró antes de que le llegara el CardSafe del primero, o mientras la sincronización estaba desactivada."
+            "value" : "Esto ocurre cuando un segundo dispositivo se configuró antes de que le llegara el Hidden Pocket del primero, o mientras la sincronización estaba desactivada."
           }
         }
       }
@@ -1793,18 +1793,18 @@
         }
       }
     },
-    "Dein CardSafe wurde inzwischen auf einem anderen Gerät geändert. Schließe diese Seite und sieh nach, was der Sperrbildschirm sagt." : {
+    "Dein Hidden Pocket wurde inzwischen auf einem anderen Gerät geändert. Schließe diese Seite und sieh nach, was der Sperrbildschirm sagt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your CardSafe was changed on another device in the meantime. Close this page and see what the lock screen says."
+            "value" : "Your Hidden Pocket was changed on another device in the meantime. Close this page and see what the lock screen says."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mientras tanto, tu CardSafe se ha modificado en otro dispositivo. Cierra esta página y mira lo que indica la pantalla de bloqueo."
+            "value" : "Mientras tanto, tu Hidden Pocket se ha modificado en otro dispositivo. Cierra esta página y mira lo que indica la pantalla de bloqueo."
           }
         }
       }
@@ -1873,18 +1873,18 @@
         }
       }
     },
-    "Deine beiden CardSafes sind jetzt eins." : {
+    "Deine beiden Hidden Pockets sind jetzt eins." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your two CardSafes are one now."
+            "value" : "Your two Hidden Pockets are one now."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus dos CardSafe ahora son uno."
+            "value" : "Tus dos Hidden Pocket ahora son uno."
           }
         }
       }
@@ -2001,18 +2001,18 @@
         }
       }
     },
-    "Der Tresorschlüssel deines CardSafe wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein." : {
+    "Der Tresorschlüssel deines Hidden Pocket wurde ersetzt, als auf einem anderen Gerät ein Gerät ausgeschlossen wurde. Dieses Gerät hat den neuen nicht bekommen. Du findest ihn auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Der alte Bogen gilt nicht mehr. Danach gibst du das neue Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The vault key of your CardSafe was replaced when a device was removed on another device. This device did not receive the new one. You’ll find it on the device that did the removing, in Settings under “Add another device”, or on the new recovery sheet. The old sheet no longer works. After that you enter the new password."
+            "value" : "The vault key of your Hidden Pocket was replaced when a device was removed on another device. This device did not receive the new one. You’ll find it on the device that did the removing, in Settings under “Add another device”, or on the new recovery sheet. The old sheet no longer works. After that you enter the new password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La llave de la caja fuerte de tu CardSafe se sustituyó cuando en otro dispositivo se excluyó un dispositivo. Este dispositivo no ha recibido la nueva. La encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. La hoja anterior ya no sirve. Después introduces la nueva contraseña."
+            "value" : "La llave de la caja fuerte de tu Hidden Pocket se sustituyó cuando en otro dispositivo se excluyó un dispositivo. Este dispositivo no ha recibido la nueva. La encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. La hoja anterior ya no sirve. Después introduces la nueva contraseña."
           }
         }
       }
@@ -2033,50 +2033,50 @@
         }
       }
     },
-    "Der Wiederherstellungsbogen des anderen CardSafe gilt danach nicht mehr." : {
+    "Der Wiederherstellungsbogen des anderen Hidden Pocket gilt danach nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recovery sheet of the other CardSafe is no longer valid after that."
+            "value" : "The recovery sheet of the other Hidden Pocket is no longer valid after that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después, la hoja de recuperación del otro CardSafe ya no es válida."
+            "value" : "Después, la hoja de recuperación del otro Hidden Pocket ya no es válida."
           }
         }
       }
     },
-    "Der Wiederherstellungsbogen des anderen CardSafe gilt weiter. Der von diesem Gerät gilt danach nicht mehr." : {
+    "Der Wiederherstellungsbogen des anderen Hidden Pocket gilt weiter. Der von diesem Gerät gilt danach nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recovery sheet of the other CardSafe stays valid. The one from this device is no longer valid after that."
+            "value" : "The recovery sheet of the other Hidden Pocket stays valid. The one from this device is no longer valid after that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La hoja de recuperación del otro CardSafe sigue siendo válida. La de este dispositivo deja de serlo después."
+            "value" : "La hoja de recuperación del otro Hidden Pocket sigue siendo válida. La de este dispositivo deja de serlo después."
           }
         }
       }
     },
-    "Der Wiederherstellungsbogen des anderen CardSafe gilt weiter. Wirf den Bogen von diesem Gerät weg: Seine Wörter öffnen nichts mehr." : {
+    "Der Wiederherstellungsbogen des anderen Hidden Pocket gilt weiter. Wirf den Bogen von diesem Gerät weg: Seine Wörter öffnen nichts mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recovery sheet of the other CardSafe stays valid. Throw away the sheet from this device: its words no longer open anything."
+            "value" : "The recovery sheet of the other Hidden Pocket stays valid. Throw away the sheet from this device: its words no longer open anything."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La hoja de recuperación del otro CardSafe sigue siendo válida. Tira la hoja de este dispositivo: sus palabras ya no abren nada."
+            "value" : "La hoja de recuperación del otro Hidden Pocket sigue siendo válida. Tira la hoja de este dispositivo: sus palabras ya no abren nada."
           }
         }
       }
@@ -2113,34 +2113,34 @@
         }
       }
     },
-    "Die Geräte des anderen CardSafe zeige ich dir in der Übersicht. Bestätige die, die du kennst." : {
+    "Die Geräte des anderen Hidden Pocket zeige ich dir in der Übersicht. Bestätige die, die du kennst." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I show you the devices of the other CardSafe on the overview. Confirm the ones you know."
+            "value" : "I show you the devices of the other Hidden Pocket on the overview. Confirm the ones you know."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te muestro los dispositivos del otro CardSafe en el resumen. Confirma los que conozcas."
+            "value" : "Te muestro los dispositivos del otro Hidden Pocket en el resumen. Confirma los que conozcas."
           }
         }
       }
     },
-    "Die Geräte des anderen CardSafe zeige ich dir in der Übersicht. Bestätige die, die du kennst. Was das andere Gerät bis dahin noch speichert, hole ich nach, sobald es hier ankommt. Das geht 30 Tage lang." : {
+    "Die Geräte des anderen Hidden Pocket zeige ich dir in der Übersicht. Bestätige die, die du kennst. Was das andere Gerät bis dahin noch speichert, hole ich nach, sobald es hier ankommt. Das geht 30 Tage lang." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I show you the devices of the other CardSafe on the overview. Confirm the ones you know. Whatever the other device still saves until then, I bring over as soon as it arrives here. That works for 30 days."
+            "value" : "I show you the devices of the other Hidden Pocket on the overview. Confirm the ones you know. Whatever the other device still saves until then, I bring over as soon as it arrives here. That works for 30 days."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te muestro los dispositivos del otro CardSafe en el resumen. Confirma los que conozcas. Lo que el otro dispositivo guarde hasta entonces lo traigo en cuanto llegue aquí. Esto funciona durante 30 días."
+            "value" : "Te muestro los dispositivos del otro Hidden Pocket en el resumen. Confirma los que conozcas. Lo que el otro dispositivo guarde hasta entonces lo traigo en cuanto llegue aquí. Esto funciona durante 30 días."
           }
         }
       }
@@ -2401,34 +2401,34 @@
         }
       }
     },
-    "Dieser Tresorschlüssel gehört nicht zu dem zweiten CardSafe, das hier liegt." : {
+    "Dieser Tresorschlüssel gehört nicht zu dem zweiten Hidden Pocket, das hier liegt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This vault key does not belong to the second CardSafe that is here."
+            "value" : "This vault key does not belong to the second Hidden Pocket that is here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta llave de la caja fuerte no pertenece al segundo CardSafe que hay aquí."
+            "value" : "Esta llave de la caja fuerte no pertenece al segundo Hidden Pocket que hay aquí."
           }
         }
       }
     },
-    "Dieser Tresorschlüssel gehört zu einem anderen CardSafe." : {
+    "Dieser Tresorschlüssel gehört zu einem anderen Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This vault key belongs to another CardSafe."
+            "value" : "This vault key belongs to another Hidden Pocket."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta llave de la caja fuerte pertenece a otro CardSafe."
+            "value" : "Esta llave de la caja fuerte pertenece a otro Hidden Pocket."
           }
         }
       }
@@ -2449,18 +2449,18 @@
         }
       }
     },
-    "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen CardSafe. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr." : {
+    "Dieses Gerät entsperrst du ab jetzt mit dem Passwort des anderen Hidden Pocket. War das bisherige Passwort von diesem Gerät ein anderes, gilt es nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From now on you unlock this device with the password of the other CardSafe. If this device’s previous password was a different one, it is no longer valid."
+            "value" : "From now on you unlock this device with the password of the other Hidden Pocket. If this device’s previous password was a different one, it is no longer valid."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A partir de ahora desbloqueas este dispositivo con la contraseña del otro CardSafe. Si la contraseña anterior de este dispositivo era distinta, ya no es válida."
+            "value" : "A partir de ahora desbloqueas este dispositivo con la contraseña del otro Hidden Pocket. Si la contraseña anterior de este dispositivo era distinta, ya no es válida."
           }
         }
       }
@@ -2481,34 +2481,34 @@
         }
       }
     },
-    "Dieses Gerät kennt den Tresorschlüssel deines CardSafe noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein." : {
+    "Dieses Gerät kennt den Tresorschlüssel deines Hidden Pocket noch nicht. Du findest ihn auf deinem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf deinem Wiederherstellungsbogen. Danach gibst du dein Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device doesn’t know the vault key of your CardSafe yet. You’ll find it on your other device in Settings under “Add another device”, or on your recovery sheet. After that you enter your password."
+            "value" : "This device doesn’t know the vault key of your Hidden Pocket yet. You’ll find it on your other device in Settings under “Add another device”, or on your recovery sheet. After that you enter your password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este dispositivo aún no conoce la llave de la caja fuerte de tu CardSafe. La encuentras en tu otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en tu hoja de recuperación. Después introduces tu contraseña."
+            "value" : "Este dispositivo aún no conoce la llave de la caja fuerte de tu Hidden Pocket. La encuentras en tu otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en tu hoja de recuperación. Después introduces tu contraseña."
           }
         }
       }
     },
-    "Dieses Gerät wechselt in das andere CardSafe und nimmt seine Einträge mit. Danach entsperrst du es mit dem Passwort des anderen CardSafe. Das bisherige Passwort von diesem Gerät gilt dann nicht mehr." : {
+    "Dieses Gerät wechselt in das andere Hidden Pocket und nimmt seine Einträge mit. Danach entsperrst du es mit dem Passwort des anderen Hidden Pocket. Das bisherige Passwort von diesem Gerät gilt dann nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device moves into the other CardSafe and takes its entries along. After that you unlock it with the password of the other CardSafe. This device’s previous password is then no longer valid."
+            "value" : "This device moves into the other Hidden Pocket and takes its entries along. After that you unlock it with the password of the other Hidden Pocket. This device’s previous password is then no longer valid."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este dispositivo pasa al otro CardSafe y se lleva sus entradas. Después lo desbloqueas con la contraseña del otro CardSafe. La contraseña anterior de este dispositivo deja entonces de ser válida."
+            "value" : "Este dispositivo pasa al otro Hidden Pocket y se lleva sus entradas. Después lo desbloqueas con la contraseña del otro Hidden Pocket. La contraseña anterior de este dispositivo deja entonces de ser válida."
           }
         }
       }
@@ -2561,18 +2561,18 @@
         }
       }
     },
-    "Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen, den du dort gesichert hast. Der Tresorschlüssel von diesem Gerät ist nicht gemeint. Dieses Gerät behält ihn: Es ist der Tresorschlüssel des CardSafe, das bleibt." : {
+    "Du findest ihn auf dem anderen Gerät in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem Wiederherstellungsbogen, den du dort gesichert hast. Der Tresorschlüssel von diesem Gerät ist nicht gemeint. Dieses Gerät behält ihn: Es ist der Tresorschlüssel des Hidden Pocket, das bleibt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’ll find it on the other device in Settings under “Add another device”, or on the recovery sheet you kept there. The vault key of this device is not the one that is meant. This device keeps it: it is the vault key of the CardSafe that remains."
+            "value" : "You’ll find it on the other device in Settings under “Add another device”, or on the recovery sheet you kept there. The vault key of this device is not the one that is meant. This device keeps it: it is the vault key of the Hidden Pocket that remains."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La encontrarás en el otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación que guardaste allí. No se trata de la llave de la caja fuerte de este dispositivo. Este dispositivo la conserva: es la llave de la caja fuerte del CardSafe que queda."
+            "value" : "La encontrarás en el otro dispositivo, en Configuración, en «Añadir otro dispositivo», o en la hoja de recuperación que guardaste allí. No se trata de la llave de la caja fuerte de este dispositivo. Este dispositivo la conserva: es la llave de la caja fuerte del Hidden Pocket que queda."
           }
         }
       }
@@ -2625,18 +2625,18 @@
         }
       }
     },
-    "Du hast nie ein zweites CardSafe eingerichtet? „Kenne ich nicht“ blendet den Hinweis auf diesem Gerät aus. Gelöscht wird dabei nichts." : {
+    "Du hast nie ein zweites Hidden Pocket eingerichtet? „Kenne ich nicht“ blendet den Hinweis auf diesem Gerät aus. Gelöscht wird dabei nichts." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You never set up a second CardSafe? “Not mine” hides the notice on this device. Nothing is deleted by that."
+            "value" : "You never set up a second Hidden Pocket? “Not mine” hides the notice on this device. Nothing is deleted by that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Nunca configuraste un segundo CardSafe? «No lo conozco» oculta el aviso en este dispositivo. Con eso no se elimina nada."
+            "value" : "¿Nunca configuraste un segundo Hidden Pocket? «No lo conozco» oculta el aviso en este dispositivo. Con eso no se elimina nada."
           }
         }
       }
@@ -2657,18 +2657,18 @@
         }
       }
     },
-    "Du richtest CardSafe auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast." : {
+    "Du richtest Hidden Pocket auf diesem Gerät ein. Gib das Passwort ein, das du auf deinem anderen Gerät festgelegt hast." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You are setting up CardSafe on this device. Enter the password you chose on your other device."
+            "value" : "You are setting up Hidden Pocket on this device. Enter the password you chose on your other device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estás configurando CardSafe en este dispositivo. Introduce la contraseña que elegiste en tu otro dispositivo."
+            "value" : "Estás configurando Hidden Pocket en este dispositivo. Introduce la contraseña que elegiste en tu otro dispositivo."
           }
         }
       }
@@ -2689,34 +2689,34 @@
         }
       }
     },
-    "Ein anderes Gerät hat dieses hier aus CardSafe entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein." : {
+    "Ein anderes Gerät hat dieses hier aus Hidden Pocket entfernt und dabei den Tresorschlüssel ersetzt. Soll es wieder dazugehören, brauchst du zuerst die 24 Wörter des neuen Tresorschlüssels. Du findest sie auf dem Gerät, das ausgeschlossen hat, in den Einstellungen unter „Weiteres Gerät hinzufügen“ oder auf dem neuen Wiederherstellungsbogen. Danach gibst du das neue Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Another device has removed this one from CardSafe and replaced the vault key while doing so. If it should belong again, you first need the 24 words of the new vault key. You find them on the device that removed it, in Settings under “Add another device”, or on the new recovery sheet. After that you enter the new password."
+            "value" : "Another device has removed this one from Hidden Pocket and replaced the vault key while doing so. If it should belong again, you first need the 24 words of the new vault key. You find them on the device that removed it, in Settings under “Add another device”, or on the new recovery sheet. After that you enter the new password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otro dispositivo ha quitado este de CardSafe y, al hacerlo, ha sustituido la llave de la caja fuerte. Si debe volver a formar parte, primero necesitas las 24 palabras de la nueva llave de la caja fuerte. Las encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. Después introduces la nueva contraseña."
+            "value" : "Otro dispositivo ha quitado este de Hidden Pocket y, al hacerlo, ha sustituido la llave de la caja fuerte. Si debe volver a formar parte, primero necesitas las 24 palabras de la nueva llave de la caja fuerte. Las encuentras en el dispositivo que hizo la exclusión, en Configuración, en «Añadir otro dispositivo», o en la nueva hoja de recuperación. Después introduces la nueva contraseña."
           }
         }
       }
     },
-    "Ein anderes Gerät hat dieses hier aus CardSafe entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue." : {
+    "Ein anderes Gerät hat dieses hier aus Hidden Pocket entfernt. Soll es wieder dazugehören, gib das aktuelle Passwort ein. Wurde dabei ein neues festgelegt, gilt nur das neue." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Another device removed this one from CardSafe. To bring it back, enter the current password. If a new one was set in the process, only the new one works."
+            "value" : "Another device removed this one from Hidden Pocket. To bring it back, enter the current password. If a new one was set in the process, only the new one works."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otro dispositivo ha quitado este de CardSafe. Para que vuelva, introduce la contraseña actual. Si se estableció una nueva, solo sirve la nueva."
+            "value" : "Otro dispositivo ha quitado este de Hidden Pocket. Para que vuelva, introduce la contraseña actual. Si se estableció una nueva, solo sirve la nueva."
           }
         }
       }
@@ -2753,34 +2753,34 @@
         }
       }
     },
-    "Ein falsches Passwort zählt hier wie eines auf dem Sperrbildschirm. Freie Fehlversuche, bevor CardSafe sich sperrt und dich warten lässt: %lld" : {
+    "Ein falsches Passwort zählt hier wie eines auf dem Sperrbildschirm. Freie Fehlversuche, bevor Hidden Pocket sich sperrt und dich warten lässt: %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A wrong password counts here like one on the lock screen. Free failed attempts before CardSafe locks and makes you wait: %lld"
+            "value" : "A wrong password counts here like one on the lock screen. Free failed attempts before Hidden Pocket locks and makes you wait: %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una contraseña incorrecta cuenta aquí como una en la pantalla de bloqueo. Intentos fallidos libres antes de que CardSafe se bloquee y te haga esperar: %lld"
+            "value" : "Una contraseña incorrecta cuenta aquí como una en la pantalla de bloqueo. Intentos fallidos libres antes de que Hidden Pocket se bloquee y te haga esperar: %lld"
           }
         }
       }
     },
-    "Ein Gerät aus dem anderen CardSafe" : {
+    "Ein Gerät aus dem anderen Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A device from the other CardSafe"
+            "value" : "A device from the other Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un dispositivo del otro CardSafe"
+            "value" : "Un dispositivo del otro Hidden Pocket"
           }
         }
       }
@@ -2817,18 +2817,18 @@
         }
       }
     },
-    "Ein zweites CardSafe" : {
+    "Ein zweites Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A second CardSafe"
+            "value" : "A second Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un segundo CardSafe"
+            "value" : "Un segundo Hidden Pocket"
           }
         }
       }
@@ -2977,18 +2977,18 @@
         }
       }
     },
-    "Erlaube CardSafe in den Einstellungen den Zugriff auf die Kamera, oder tippe die Wörter ein." : {
+    "Erlaube Hidden Pocket in den Einstellungen den Zugriff auf die Kamera, oder tippe die Wörter ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow CardSafe to use the camera in Settings, or type in the words."
+            "value" : "Allow Hidden Pocket to use the camera in Settings, or type in the words."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite a CardSafe usar la cámara en Configuración, o escribe las palabras."
+            "value" : "Permite a Hidden Pocket usar la cámara en Configuración, o escribe las palabras."
           }
         }
       }
@@ -3057,34 +3057,34 @@
         }
       }
     },
-    "Es bleibt das CardSafe vom anderen Gerät" : {
+    "Es bleibt das Hidden Pocket vom anderen Gerät" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The CardSafe of the other device remains"
+            "value" : "The Hidden Pocket of the other device remains"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queda el CardSafe del otro dispositivo"
+            "value" : "Queda el Hidden Pocket del otro dispositivo"
           }
         }
       }
     },
-    "Es bleibt das CardSafe von diesem Gerät" : {
+    "Es bleibt das Hidden Pocket von diesem Gerät" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The CardSafe of this device remains"
+            "value" : "The Hidden Pocket of this device remains"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queda el CardSafe de este dispositivo"
+            "value" : "Queda el Hidden Pocket de este dispositivo"
           }
         }
       }
@@ -3201,18 +3201,18 @@
         }
       }
     },
-    "Es verschlüsselt alle deine Einträge und öffnet CardSafe auf jedem deiner Geräte." : {
+    "Es verschlüsselt alle deine Einträge und öffnet Hidden Pocket auf jedem deiner Geräte." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It encrypts all your entries and opens CardSafe on every one of your devices."
+            "value" : "It encrypts all your entries and opens Hidden Pocket on every one of your devices."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cifra todas tus entradas y abre CardSafe en cada uno de tus dispositivos."
+            "value" : "Cifra todas tus entradas y abre Hidden Pocket en cada uno de tus dispositivos."
           }
         }
       }
@@ -3313,34 +3313,34 @@
         }
       }
     },
-    "Geblieben ist das CardSafe vom anderen Gerät. Dieses Gerät gehört jetzt dazu, und seine Einträge stehen mit denen von dort in der Liste." : {
+    "Geblieben ist das Hidden Pocket vom anderen Gerät. Dieses Gerät gehört jetzt dazu, und seine Einträge stehen mit denen von dort in der Liste." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The CardSafe of the other device is the one that remains. This device belongs to it now, and its entries are in the list together with those from there."
+            "value" : "The Hidden Pocket of the other device is the one that remains. This device belongs to it now, and its entries are in the list together with those from there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha quedado el CardSafe del otro dispositivo. Este dispositivo forma ahora parte de él, y sus entradas están en la lista junto con las de allí."
+            "value" : "Ha quedado el Hidden Pocket del otro dispositivo. Este dispositivo forma ahora parte de él, y sus entradas están en la lista junto con las de allí."
           }
         }
       }
     },
-    "Geblieben ist das CardSafe von diesem Gerät. Sein Passwort und sein Wiederherstellungsbogen gelten weiter, und die Einträge des anderen CardSafe stehen jetzt hier in der Liste." : {
+    "Geblieben ist das Hidden Pocket von diesem Gerät. Sein Passwort und sein Wiederherstellungsbogen gelten weiter, und die Einträge des anderen Hidden Pocket stehen jetzt hier in der Liste." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The CardSafe of this device is the one that remains. Its password and its recovery sheet stay valid, and the entries of the other CardSafe are in the list here now."
+            "value" : "The Hidden Pocket of this device is the one that remains. Its password and its recovery sheet stay valid, and the entries of the other Hidden Pocket are in the list here now."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha quedado el CardSafe de este dispositivo. Su contraseña y su hoja de recuperación siguen siendo válidas, y las entradas del otro CardSafe están ahora aquí en la lista."
+            "value" : "Ha quedado el Hidden Pocket de este dispositivo. Su contraseña y su hoja de recuperación siguen siendo válidas, y las entradas del otro Hidden Pocket están ahora aquí en la lista."
           }
         }
       }
@@ -3553,34 +3553,34 @@
         }
       }
     },
-    "Gib auf deinen anderen Geräten das neue CardSafe-Passwort ein." : {
+    "Gib auf deinen anderen Geräten das neue Hidden-Pocket-Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the new CardSafe password on your other devices."
+            "value" : "Enter the new Hidden Pocket password on your other devices."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la nueva contraseña de CardSafe en tus otros dispositivos."
+            "value" : "Introduce la nueva contraseña de Hidden Pocket en tus otros dispositivos."
           }
         }
       }
     },
-    "Gib das Passwort ein, mit dem du CardSafe auf dem anderen Gerät entsperrst. Es kann dasselbe sein wie hier." : {
+    "Gib das Passwort ein, mit dem du Hidden Pocket auf dem anderen Gerät entsperrst. Es kann dasselbe sein wie hier." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the password you unlock CardSafe with on the other device. It may be the same as here."
+            "value" : "Enter the password you unlock Hidden Pocket with on the other device. It may be the same as here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la contraseña con la que desbloqueas CardSafe en el otro dispositivo. Puede ser la misma que aquí."
+            "value" : "Introduce la contraseña con la que desbloqueas Hidden Pocket en el otro dispositivo. Puede ser la misma que aquí."
           }
         }
       }
@@ -3745,18 +3745,18 @@
         }
       }
     },
-    "Hattest du das CardSafe von diesem Gerät noch auf weiteren Geräten, sperren die sich und brauchen den Tresorschlüssel und das Passwort des anderen CardSafe." : {
+    "Hattest du das Hidden Pocket von diesem Gerät noch auf weiteren Geräten, sperren die sich und brauchen den Tresorschlüssel und das Passwort des anderen Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you had this device’s CardSafe on further devices, those lock and need the vault key and the password of the other CardSafe."
+            "value" : "If you had this device’s Hidden Pocket on further devices, those lock and need the vault key and the password of the other Hidden Pocket."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si tenías el CardSafe de este dispositivo en más dispositivos, esos se bloquean y necesitan la llave de la caja fuerte y la contraseña del otro CardSafe."
+            "value" : "Si tenías el Hidden Pocket de este dispositivo en más dispositivos, esos se bloquean y necesitan la llave de la caja fuerte y la contraseña del otro Hidden Pocket."
           }
         }
       }
@@ -3777,66 +3777,66 @@
         }
       }
     },
-    "Hier liegen zwei CardSafes nebeneinander." : {
+    "Hier liegen zwei Hidden Pockets nebeneinander." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are two CardSafes side by side here."
+            "value" : "There are two Hidden Pockets side by side here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí hay dos CardSafe, uno al lado del otro."
+            "value" : "Aquí hay dos Hidden Pocket, uno al lado del otro."
           }
         }
       }
     },
-    "Hier liegt ein anderes CardSafe als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein." : {
+    "Hier liegt ein anderes Hidden Pocket als das, das dieses Gerät zuletzt geöffnet hat, und sein Tresorschlüssel fehlt hier. Hast du Hidden Pocket auf einem anderen Gerät zurückgesetzt und neu eingerichtet, findest du den Tresorschlüssel dort. Wenn nicht, hat es jemand anderes angelegt: Gib dann nichts ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not the CardSafe this device last opened, and its vault key is missing here. If you reset CardSafe on another device and set it up again, you’ll find the vault key there. If not, someone else created it: do not enter anything then."
+            "value" : "This is not the Hidden Pocket this device last opened, and its vault key is missing here. If you reset Hidden Pocket on another device and set it up again, you’ll find the vault key there. If not, someone else created it: do not enter anything then."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este no es el CardSafe que este dispositivo abrió por última vez, y aquí falta su llave de la caja fuerte. Si restableciste CardSafe en otro dispositivo y lo configuraste de nuevo, allí encontrarás la llave de la caja fuerte. Si no, lo ha creado otra persona: en ese caso no introduzcas nada."
+            "value" : "Este no es el Hidden Pocket que este dispositivo abrió por última vez, y aquí falta su llave de la caja fuerte. Si restableciste Hidden Pocket en otro dispositivo y lo configuraste de nuevo, allí encontrarás la llave de la caja fuerte. Si no, lo ha creado otra persona: en ese caso no introduzcas nada."
           }
         }
       }
     },
-    "Hier liegt ein zweites CardSafe" : {
+    "Hier liegt ein zweites Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is a second CardSafe here"
+            "value" : "There is a second Hidden Pocket here"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí hay un segundo CardSafe"
+            "value" : "Aquí hay un segundo Hidden Pocket"
           }
         }
       }
     },
-    "Hier liegt nicht mehr das CardSafe, das dieses Gerät zuletzt geöffnet hat. Hast du CardSafe auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht." : {
+    "Hier liegt nicht mehr das Hidden Pocket, das dieses Gerät zuletzt geöffnet hat. Hast du Hidden Pocket auf einem anderen Gerät zurückgesetzt und neu eingerichtet, kannst du es hier übernehmen. Wenn nicht, hat es jemand anderes angelegt: Übernimm es dann nicht." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is no longer the CardSafe this device last opened. If you reset CardSafe on another device and set it up again, you can adopt it here. If not, someone else created it: do not adopt it then."
+            "value" : "This is no longer the Hidden Pocket this device last opened. If you reset Hidden Pocket on another device and set it up again, you can adopt it here. If not, someone else created it: do not adopt it then."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este ya no es el CardSafe que este dispositivo abrió por última vez. Si restableciste CardSafe en otro dispositivo y lo configuraste de nuevo, puedes adoptarlo aquí. Si no, lo ha creado otra persona: en ese caso no lo adoptes."
+            "value" : "Este ya no es el Hidden Pocket que este dispositivo abrió por última vez. Si restableciste Hidden Pocket en otro dispositivo y lo configuraste de nuevo, puedes adoptarlo aquí. Si no, lo ha creado otra persona: en ese caso no lo adoptes."
           }
         }
       }
@@ -3953,18 +3953,18 @@
         }
       }
     },
-    "Ich erreiche die Watch nicht. Öffne CardSafe auf der Watch, lass sie am Handgelenk und versuche es noch einmal." : {
+    "Ich erreiche die Watch nicht. Öffne Hidden Pocket auf der Watch, lass sie am Handgelenk und versuche es noch einmal." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I can’t reach the watch. Open CardSafe on the watch, keep it on your wrist and try again."
+            "value" : "I can’t reach the watch. Open Hidden Pocket on the watch, keep it on your wrist and try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No llego al reloj. Abre CardSafe en el reloj, déjalo en la muñeca e inténtalo de nuevo."
+            "value" : "No llego al reloj. Abre Hidden Pocket en el reloj, déjalo en la muñeca e inténtalo de nuevo."
           }
         }
       }
@@ -4033,18 +4033,18 @@
         }
       }
     },
-    "Ich nutze CardSafe schon" : {
+    "Ich nutze Hidden Pocket schon" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I already use CardSafe"
+            "value" : "I already use Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya uso CardSafe"
+            "value" : "Ya uso Hidden Pocket"
           }
         }
       }
@@ -4081,18 +4081,18 @@
         }
       }
     },
-    "In CardSafe auf dem anderen Gerät ist die Synchronisierung aus." : {
+    "In Hidden Pocket auf dem anderen Gerät ist die Synchronisierung aus." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync is off in CardSafe on the other device."
+            "value" : "Sync is off in Hidden Pocket on the other device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronización está desactivada en CardSafe en el otro dispositivo."
+            "value" : "La sincronización está desactivada en Hidden Pocket en el otro dispositivo."
           }
         }
       }
@@ -4145,34 +4145,34 @@
         }
       }
     },
-    "Installiere CardSafe auf dem anderen Gerät und wähle „Ich nutze CardSafe schon“. Es fragt nach dem Tresorschlüssel: Zeig ihn hier an und scanne ihn mit dem anderen Gerät." : {
+    "Installiere Hidden Pocket auf dem anderen Gerät und wähle „Ich nutze Hidden Pocket schon“. Es fragt nach dem Tresorschlüssel: Zeig ihn hier an und scanne ihn mit dem anderen Gerät." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install CardSafe on the other device and choose “I already use CardSafe”. It asks for the vault key: show it here and scan it with the other device."
+            "value" : "Install Hidden Pocket on the other device and choose “I already use Hidden Pocket”. It asks for the vault key: show it here and scan it with the other device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instala CardSafe en el otro dispositivo y elige «Ya uso CardSafe». Te pedirá la llave de la caja fuerte: muéstrala aquí y escanéala con el otro dispositivo."
+            "value" : "Instala Hidden Pocket en el otro dispositivo y elige «Ya uso Hidden Pocket». Te pedirá la llave de la caja fuerte: muéstrala aquí y escanéala con el otro dispositivo."
           }
         }
       }
     },
-    "Installiere CardSafe und wähle „Ich nutze CardSafe schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein." : {
+    "Installiere Hidden Pocket und wähle „Ich nutze Hidden Pocket schon“. Sobald deine Einträge über iCloud angekommen sind, scannst du diesen Code oder tippst die 24 Wörter ein. Danach gibst du dein Passwort ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install CardSafe and choose “I already use CardSafe”. Once your entries have arrived through iCloud, scan this code or type in the 24 words. After that you enter your password."
+            "value" : "Install Hidden Pocket and choose “I already use Hidden Pocket”. Once your entries have arrived through iCloud, scan this code or type in the 24 words. After that you enter your password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instala CardSafe y elige «Ya uso CardSafe». Cuando tus entradas hayan llegado por iCloud, escanea este código o escribe las 24 palabras. Después introduces tu contraseña."
+            "value" : "Instala Hidden Pocket y elige «Ya uso Hidden Pocket». Cuando tus entradas hayan llegado por iCloud, escanea este código o escribe las 24 palabras. Después introduces tu contraseña."
           }
         }
       }
@@ -4625,18 +4625,18 @@
         }
       }
     },
-    "Lass diese Seite geöffnet. Sobald deine Daten da sind, fragt CardSafe nach dem Tresorschlüssel. Dein anderes Gerät zeigt ihn in den Einstellungen unter „Weiteres Gerät hinzufügen“, und er steht auf deinem Wiederherstellungsbogen." : {
+    "Lass diese Seite geöffnet. Sobald deine Daten da sind, fragt Hidden Pocket nach dem Tresorschlüssel. Dein anderes Gerät zeigt ihn in den Einstellungen unter „Weiteres Gerät hinzufügen“, und er steht auf deinem Wiederherstellungsbogen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep this page open. Once your data is here, CardSafe asks for the vault key. Your other device shows it in Settings under “Add another device”, and it is on your recovery sheet."
+            "value" : "Keep this page open. Once your data is here, Hidden Pocket asks for the vault key. Your other device shows it in Settings under “Add another device”, and it is on your recovery sheet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja esta página abierta. Cuando lleguen tus datos, CardSafe te pedirá la llave de la caja fuerte. Tu otro dispositivo la muestra en Configuración, en «Añadir otro dispositivo», y también está en tu hoja de recuperación."
+            "value" : "Deja esta página abierta. Cuando lleguen tus datos, Hidden Pocket te pedirá la llave de la caja fuerte. Tu otro dispositivo la muestra en Configuración, en «Añadir otro dispositivo», y también está en tu hoja de recuperación."
           }
         }
       }
@@ -4817,18 +4817,18 @@
         }
       }
     },
-    "Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre CardSafe mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge." : {
+    "Mit den 24 Wörtern von deinem Wiederherstellungsbogen und Face ID oder Touch ID legst du ein neues Passwort fest, und alle Einträge bleiben. Hast du den Bogen nicht mehr, entsperre Hidden Pocket mit Face ID oder Touch ID: In den Einstellungen findest du ihn noch einmal. Zurücksetzen löscht alle deine Einträge." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With the 24 words from your recovery sheet and Face ID or Touch ID you set a new password and keep all entries. If you no longer have the sheet, unlock CardSafe with Face ID or Touch ID: you will find it again in the settings. A reset deletes all your entries."
+            "value" : "With the 24 words from your recovery sheet and Face ID or Touch ID you set a new password and keep all entries. If you no longer have the sheet, unlock Hidden Pocket with Face ID or Touch ID: you will find it again in the settings. A reset deletes all your entries."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con las 24 palabras de tu hoja de recuperación y Face ID o Touch ID estableces una contraseña nueva y conservas todas las entradas. Si ya no tienes la hoja, desbloquea CardSafe con Face ID o Touch ID: la encontrarás de nuevo en los ajustes. Restablecer elimina todas tus entradas."
+            "value" : "Con las 24 palabras de tu hoja de recuperación y Face ID o Touch ID estableces una contraseña nueva y conservas todas las entradas. Si ya no tienes la hoja, desbloquea Hidden Pocket con Face ID o Touch ID: la encontrarás de nuevo en los ajustes. Restablecer elimina todas tus entradas."
           }
         }
       }
@@ -4849,18 +4849,18 @@
         }
       }
     },
-    "Mit diesem Bogen und deinem Passwort öffnest du CardSafe auf einem neuen Gerät, auch wenn du kein anderes Gerät mehr hast." : {
+    "Mit diesem Bogen und deinem Passwort öffnest du Hidden Pocket auf einem neuen Gerät, auch wenn du kein anderes Gerät mehr hast." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With this sheet and your password you open CardSafe on a new device, even if you have no other device left."
+            "value" : "With this sheet and your password you open Hidden Pocket on a new device, even if you have no other device left."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con esta hoja y tu contraseña abres CardSafe en un dispositivo nuevo, aunque ya no tengas ningún otro dispositivo."
+            "value" : "Con esta hoja y tu contraseña abres Hidden Pocket en un dispositivo nuevo, aunque ya no tengas ningún otro dispositivo."
           }
         }
       }
@@ -4993,18 +4993,18 @@
         }
       }
     },
-    "Nach dem Zusammenführen gilt nur noch der Wiederherstellungsbogen von diesem CardSafe, und den hast du noch nicht gesichert. Ohne ihn gäbe es danach keinen gültigen Bogen mehr. Sichere ihn zuerst und komm dann über den Hinweis in der Übersicht hierher zurück." : {
+    "Nach dem Zusammenführen gilt nur noch der Wiederherstellungsbogen von diesem Hidden Pocket, und den hast du noch nicht gesichert. Ohne ihn gäbe es danach keinen gültigen Bogen mehr. Sichere ihn zuerst und komm dann über den Hinweis in der Übersicht hierher zurück." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After the merge, only the recovery sheet of this CardSafe is valid, and you have not saved it yet. Without it there would be no valid sheet left afterwards. Save it first and then come back here through the notice on the overview."
+            "value" : "After the merge, only the recovery sheet of this Hidden Pocket is valid, and you have not saved it yet. Without it there would be no valid sheet left afterwards. Save it first and then come back here through the notice on the overview."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de unir, solo es válida la hoja de recuperación de este CardSafe, y aún no la has guardado. Sin ella no quedaría después ninguna hoja válida. Guárdala primero y vuelve luego aquí desde el aviso del resumen."
+            "value" : "Después de unir, solo es válida la hoja de recuperación de este Hidden Pocket, y aún no la has guardado. Sin ella no quedaría después ninguna hoja válida. Guárdala primero y vuelve luego aquí desde el aviso del resumen."
           }
         }
       }
@@ -5073,34 +5073,34 @@
         }
       }
     },
-    "Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts." : {
+    "Neben deinem Hidden Pocket liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next to your CardSafe there is a second one in the same keychain that this device cannot read. If it comes from one of your devices, you can merge the two. Nothing has been deleted or changed."
+            "value" : "Next to your Hidden Pocket there is a second one in the same keychain that this device cannot read. If it comes from one of your devices, you can merge the two. Nothing has been deleted or changed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Junto a tu CardSafe hay en el mismo llavero un segundo que este dispositivo no puede leer. Si procede de uno de tus dispositivos, puedes unir los dos. No se ha eliminado ni cambiado nada."
+            "value" : "Junto a tu Hidden Pocket hay en el mismo llavero un segundo que este dispositivo no puede leer. Si procede de uno de tus dispositivos, puedes unir los dos. No se ha eliminado ni cambiado nada."
           }
         }
       }
     },
-    "Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites. Dieses Gerät kann es nicht lesen, und das andere Gerät liest deins nicht." : {
+    "Neben deinem Hidden Pocket liegt im selben Schlüsselbund ein zweites. Dieses Gerät kann es nicht lesen, und das andere Gerät liest deins nicht." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next to your CardSafe there is a second one in the same keychain. This device cannot read it, and the other device does not read yours."
+            "value" : "Next to your Hidden Pocket there is a second one in the same keychain. This device cannot read it, and the other device does not read yours."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Junto a tu CardSafe hay en el mismo llavero un segundo. Este dispositivo no puede leerlo, y el otro dispositivo no lee el tuyo."
+            "value" : "Junto a tu Hidden Pocket hay en el mismo llavero un segundo. Este dispositivo no puede leerlo, y el otro dispositivo no lee el tuyo."
           }
         }
       }
@@ -5169,34 +5169,34 @@
         }
       }
     },
-    "Neues CardSafe übernehmen" : {
+    "Neues Hidden Pocket übernehmen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adopt the new CardSafe"
+            "value" : "Adopt the new Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adoptar el nuevo CardSafe"
+            "value" : "Adoptar el nuevo Hidden Pocket"
           }
         }
       }
     },
-    "Neues CardSafe übernehmen?" : {
+    "Neues Hidden Pocket übernehmen?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adopt the new CardSafe?"
+            "value" : "Adopt the new Hidden Pocket?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Adoptar el nuevo CardSafe?"
+            "value" : "¿Adoptar el nuevo Hidden Pocket?"
           }
         }
       }
@@ -5425,18 +5425,18 @@
         }
       }
     },
-    "Ob es von dir stammt, kann ich nicht prüfen. Hast du nie ein zweites CardSafe eingerichtet, dann gib nichts ein: Vielleicht hat es jemand anderes angelegt. Mit „Kenne ich nicht“ ganz unten blendest du den Hinweis aus." : {
+    "Ob es von dir stammt, kann ich nicht prüfen. Hast du nie ein zweites Hidden Pocket eingerichtet, dann gib nichts ein: Vielleicht hat es jemand anderes angelegt. Mit „Kenne ich nicht“ ganz unten blendest du den Hinweis aus." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I cannot check whether it comes from you. If you never set up a second CardSafe, do not enter anything: someone else may have created it. With “Not mine” at the very bottom you hide the notice."
+            "value" : "I cannot check whether it comes from you. If you never set up a second Hidden Pocket, do not enter anything: someone else may have created it. With “Not mine” at the very bottom you hide the notice."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No puedo comprobar si procede de ti. Si nunca configuraste un segundo CardSafe, no introduzcas nada: puede que lo haya creado otra persona. Con «No lo conozco», al final del todo, ocultas el aviso."
+            "value" : "No puedo comprobar si procede de ti. Si nunca configuraste un segundo Hidden Pocket, no introduzcas nada: puede que lo haya creado otra persona. Con «No lo conozco», al final del todo, ocultas el aviso."
           }
         }
       }
@@ -5489,50 +5489,50 @@
         }
       }
     },
-    "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein." : {
+    "Öffne Hidden Pocket auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open CardSafe on your other device and turn on sync in its settings."
+            "value" : "Open Hidden Pocket on your other device and turn on sync in its settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre CardSafe en tu otro dispositivo y activa la sincronización en los ajustes."
+            "value" : "Abre Hidden Pocket en tu otro dispositivo y activa la sincronización en los ajustes."
           }
         }
       }
     },
-    "Öffne CardSafe auf dem anderen Gerät. Sobald es von der Zusammenführung erfahren hat, sperrt es sich und fragt nach einem Tresorschlüssel. Das kann ein paar Minuten dauern. Zeigt es bis dahin noch den Hinweis auf ein zweites CardSafe, warte einen Moment." : {
+    "Öffne Hidden Pocket auf dem anderen Gerät. Sobald es von der Zusammenführung erfahren hat, sperrt es sich und fragt nach einem Tresorschlüssel. Das kann ein paar Minuten dauern. Zeigt es bis dahin noch den Hinweis auf ein zweites Hidden Pocket, warte einen Moment." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open CardSafe on the other device. Once it has learned of the merge, it locks and asks for a vault key. That can take a few minutes. If it still shows the notice about a second CardSafe until then, wait a moment."
+            "value" : "Open Hidden Pocket on the other device. Once it has learned of the merge, it locks and asks for a vault key. That can take a few minutes. If it still shows the notice about a second Hidden Pocket until then, wait a moment."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre CardSafe en el otro dispositivo. En cuanto se entere de la unión, se bloquea y pide una llave de la caja fuerte. Puede tardar unos minutos. Si hasta entonces sigue mostrando el aviso de un segundo CardSafe, espera un momento."
+            "value" : "Abre Hidden Pocket en el otro dispositivo. En cuanto se entere de la unión, se bloquea y pide una llave de la caja fuerte. Puede tardar unos minutos. Si hasta entonces sigue mostrando el aviso de un segundo Hidden Pocket, espera un momento."
           }
         }
       }
     },
-    "Öffne jetzt CardSafe auf deiner Apple Watch und lass es geöffnet. Gib dann hier dein App-Passwort ein: Ab dem Einschalten lassen sich freigegebene Einträge ohne dieses Passwort lesen." : {
+    "Öffne jetzt Hidden Pocket auf deiner Apple Watch und lass es geöffnet. Gib dann hier dein App-Passwort ein: Ab dem Einschalten lassen sich freigegebene Einträge ohne dieses Passwort lesen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now open CardSafe on your Apple Watch and leave it open. Then enter your app password here: once the watch is turned on, shared entries can be read without that password."
+            "value" : "Now open Hidden Pocket on your Apple Watch and leave it open. Then enter your app password here: once the watch is turned on, shared entries can be read without that password."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre ahora CardSafe en tu Apple Watch y déjalo abierto. Luego introduce aquí la contraseña de la app: una vez activado el reloj, las entradas compartidas se pueden leer sin esa contraseña."
+            "value" : "Abre ahora Hidden Pocket en tu Apple Watch y déjalo abierto. Luego introduce aquí la contraseña de la app: una vez activado el reloj, las entradas compartidas se pueden leer sin esa contraseña."
           }
         }
       }
@@ -5553,18 +5553,18 @@
         }
       }
     },
-    "Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast." : {
+    "Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein Hidden Pocket auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without another device and without this sheet, your CardSafe can’t be opened on any new device. That is why you can only go on once you have saved the sheet and named three words from it."
+            "value" : "Without another device and without this sheet, your Hidden Pocket can’t be opened on any new device. That is why you can only go on once you have saved the sheet and named three words from it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin otro dispositivo y sin esta hoja, tu CardSafe no se puede abrir en ningún dispositivo nuevo. Por eso solo puedes continuar cuando hayas guardado la hoja y nombrado tres palabras de ella."
+            "value" : "Sin otro dispositivo y sin esta hoja, tu Hidden Pocket no se puede abrir en ningún dispositivo nuevo. Por eso solo puedes continuar cuando hayas guardado la hoja y nombrado tres palabras de ella."
           }
         }
       }
@@ -5633,18 +5633,18 @@
         }
       }
     },
-    "Passwort des anderen CardSafe" : {
+    "Passwort des anderen Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Password of the other CardSafe"
+            "value" : "Password of the other Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contraseña del otro CardSafe"
+            "value" : "Contraseña del otro Hidden Pocket"
           }
         }
       }
@@ -5921,34 +5921,34 @@
         }
       }
     },
-    "Setze keines der beiden Geräte zurück, weder vorher noch danach. Zurücksetzen löscht alles, was CardSafe im Schlüsselbund hat: vorher beide CardSafes, danach das gemeinsame mit allen Einträgen." : {
+    "Setze keines der beiden Geräte zurück, weder vorher noch danach. Zurücksetzen löscht alles, was Hidden Pocket im Schlüsselbund hat: vorher beide Hidden Pockets, danach das gemeinsame mit allen Einträgen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do not reset either device, neither before nor afterwards. A reset deletes everything CardSafe has in the keychain: both CardSafes before the merge, and the merged one with all its entries after it."
+            "value" : "Do not reset either device, neither before nor afterwards. A reset deletes everything Hidden Pocket has in the keychain: both Hidden Pockets before the merge, and the merged one with all its entries after it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No restablezcas ninguno de los dos dispositivos, ni antes ni después. Restablecer elimina todo lo que CardSafe tiene en el llavero: antes, ambos CardSafe; después, el unido con todas sus entradas."
+            "value" : "No restablezcas ninguno de los dos dispositivos, ni antes ni después. Restablecer elimina todo lo que Hidden Pocket tiene en el llavero: antes, ambos Hidden Pocket; después, el unido con todas sus entradas."
           }
         }
       }
     },
-    "Setze keines der Geräte zurück, auch nicht über „Passwort vergessen?“. Zurücksetzen löscht das zusammengeführte CardSafe mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
+    "Setze keines der Geräte zurück, auch nicht über „Passwort vergessen?“. Zurücksetzen löscht das zusammengeführte Hidden Pocket mit allen Einträgen, bei eingeschalteter Synchronisierung auf allen deinen Geräten." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do not reset any of the devices, not through “Forgot password?” either. A reset deletes the merged CardSafe with all its entries, on all your devices if sync is turned on."
+            "value" : "Do not reset any of the devices, not through “Forgot password?” either. A reset deletes the merged Hidden Pocket with all its entries, on all your devices if sync is turned on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No restablezcas ninguno de los dispositivos, tampoco mediante «¿Olvidaste tu contraseña?». Restablecer elimina el CardSafe unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
+            "value" : "No restablezcas ninguno de los dispositivos, tampoco mediante «¿Olvidaste tu contraseña?». Restablecer elimina el Hidden Pocket unido con todas sus entradas, en todos tus dispositivos si la sincronización está activada."
           }
         }
       }
@@ -5985,18 +5985,18 @@
         }
       }
     },
-    "Sichere zuerst den Wiederherstellungsbogen von diesem CardSafe. Nach dem Zusammenführen ist er der einzige, der gilt." : {
+    "Sichere zuerst den Wiederherstellungsbogen von diesem Hidden Pocket. Nach dem Zusammenführen ist er der einzige, der gilt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save the recovery sheet of this CardSafe first. After the merge it is the only one that is valid."
+            "value" : "Save the recovery sheet of this Hidden Pocket first. After the merge it is the only one that is valid."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda primero la hoja de recuperación de este CardSafe. Después de unir es la única válida."
+            "value" : "Guarda primero la hoja de recuperación de este Hidden Pocket. Después de unir es la única válida."
           }
         }
       }
@@ -6161,18 +6161,18 @@
         }
       }
     },
-    "So öffnest du CardSafe auf einem neuen Gerät" : {
+    "So öffnest du Hidden Pocket auf einem neuen Gerät" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How to open CardSafe on a new device"
+            "value" : "How to open Hidden Pocket on a new device"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo abrir CardSafe en un dispositivo nuevo"
+            "value" : "Cómo abrir Hidden Pocket en un dispositivo nuevo"
           }
         }
       }
@@ -6401,18 +6401,18 @@
         }
       }
     },
-    "Tresorschlüssel des anderen CardSafe" : {
+    "Tresorschlüssel des anderen Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vault key of the other CardSafe"
+            "value" : "Vault key of the other Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llave de la caja fuerte del otro CardSafe"
+            "value" : "Llave de la caja fuerte del otro Hidden Pocket"
           }
         }
       }
@@ -6465,18 +6465,18 @@
         }
       }
     },
-    "Tu das nur, wenn du CardSafe selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein." : {
+    "Tu das nur, wenn du Hidden Pocket selbst zurückgesetzt und neu eingerichtet hast. Danach gibst du das Passwort noch einmal ein." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only do this if you reset CardSafe yourself and set it up again. Afterwards you enter the password once more."
+            "value" : "Only do this if you reset Hidden Pocket yourself and set it up again. Afterwards you enter the password once more."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hazlo solo si tú mismo restableciste CardSafe y lo configuraste de nuevo. Después introduces la contraseña una vez más."
+            "value" : "Hazlo solo si tú mismo restableciste Hidden Pocket y lo configuraste de nuevo. Después introduces la contraseña una vez más."
           }
         }
       }
@@ -6849,18 +6849,18 @@
         }
       }
     },
-    "Willkommen bei CardSafe" : {
+    "Willkommen bei Hidden Pocket" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to CardSafe"
+            "value" : "Welcome to Hidden Pocket"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te damos la bienvenida a CardSafe"
+            "value" : "Te damos la bienvenida a Hidden Pocket"
           }
         }
       }
@@ -6881,18 +6881,18 @@
         }
       }
     },
-    "Wirf den Wiederherstellungsbogen des anderen CardSafe weg. Er gilt nicht mehr." : {
+    "Wirf den Wiederherstellungsbogen des anderen Hidden Pocket weg. Er gilt nicht mehr." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Throw away the recovery sheet of the other CardSafe. It is no longer valid."
+            "value" : "Throw away the recovery sheet of the other Hidden Pocket. It is no longer valid."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tira la hoja de recuperación del otro CardSafe. Ya no es válida."
+            "value" : "Tira la hoja de recuperación del otro Hidden Pocket. Ya no es válida."
           }
         }
       }
@@ -7057,18 +7057,18 @@
         }
       }
     },
-    "Zeig mir den Tresorschlüssel des anderen CardSafe." : {
+    "Zeig mir den Tresorschlüssel des anderen Hidden Pocket." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show me the vault key of the other CardSafe."
+            "value" : "Show me the vault key of the other Hidden Pocket."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enséñame la llave de la caja fuerte del otro CardSafe."
+            "value" : "Enséñame la llave de la caja fuerte del otro Hidden Pocket."
           }
         }
       }

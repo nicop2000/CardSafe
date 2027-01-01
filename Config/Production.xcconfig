@@ -5,7 +5,7 @@
 // The watch app derives its own identifier from this one.
 APP_BUNDLE_IDENTIFIER = de.petersen.nico.cardsafe
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
-INFOPLIST_KEY_CFBundleDisplayName = CardSafe
+INFOPLIST_KEY_CFBundleDisplayName = Hidden Pocket
 
 // Signing: the distribution certificate and App Store profile that fastlane match stores.
 // A renewed profile can get a suffix on its name; the build lane then passes the current

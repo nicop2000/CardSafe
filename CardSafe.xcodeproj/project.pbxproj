@@ -562,7 +562,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your CardSafe to this device";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your Hidden Pocket to this device";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID can be used to unlock sensitive data like the PIN or CVV";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -578,7 +578,9 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_MODULE_NAME = CardSafe;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PRODUCT_NAME[sdk=macosx*]" = "Hidden Pocket Dev";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -609,7 +611,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your CardSafe to this device";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans the QR code that brings your Hidden Pocket to this device";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID can be used to unlock sensitive data like the PIN or CVV";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -625,7 +627,9 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_MODULE_NAME = CardSafe;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PRODUCT_NAME[sdk=macosx*]" = "Hidden Pocket";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -657,6 +661,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CardSafe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CardSafe";
+				"TEST_HOST[sdk=macosx*]" = "$(BUILT_PRODUCTS_DIR)/Hidden Pocket Dev.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hidden Pocket Dev";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
 			name = Development;
@@ -681,6 +686,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CardSafe.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CardSafe";
+				"TEST_HOST[sdk=macosx*]" = "$(BUILT_PRODUCTS_DIR)/Hidden Pocket.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hidden Pocket";
 				XROS_DEPLOYMENT_TARGET = 2.5;
 			};
 			name = Production;

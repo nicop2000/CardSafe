@@ -25,7 +25,7 @@ private struct WelcomeView: View {
         GuardianPage(spacing: 24) {
             GuardianSpeech(mood: .waving, size: 168, line: "Hallo, ich bin Bo, dein Schlossgeist.")
             PageTitle(
-                title: "Willkommen bei CardSafe",
+                title: "Willkommen bei Hidden Pocket",
                 message: "Deine Karten und Notizen, sicher verschlüsselt. Und ich passe auf sie auf."
             )
             VStack(spacing: 12) {
@@ -35,7 +35,7 @@ private struct WelcomeView: View {
                 .accessibilityIdentifier("setup.new")
                 NavigationLink(value: SetupStep.otherDevice) {
                     ChoiceLabel(
-                        title: "Ich nutze CardSafe schon",
+                        title: "Ich nutze Hidden Pocket schon",
                         message: "Hol meine Einträge hierher.",
                         systemImage: "iphone.and.arrow.forward.inward"
                     )
@@ -112,7 +112,7 @@ struct SetupFinishedView: View {
             .panel()
             VStack(alignment: .leading, spacing: 12) {
                 Label {
-                    Text("CardSafe läuft auch auf deinen anderen Geräten")
+                    Text("Hidden Pocket läuft auch auf deinen anderen Geräten")
                 } icon: {
                     Image(systemName: "macbook.and.iphone")
                         .foregroundStyle(.tint)
@@ -172,7 +172,7 @@ struct RecoverySheetOffer: View {
             } else {
                 MainActionButton(title: "Bogen anzeigen", systemImage: "doc.text.magnifyingglass", action: show)
                     .accessibilityIdentifier("setup.recovery.show")
-                Label("Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein CardSafe auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast.", systemImage: "exclamationmark.triangle")
+                Label("Ohne ein anderes Gerät und ohne diesen Bogen lässt sich dein Hidden Pocket auf keinem neuen Gerät öffnen. Deshalb geht es erst weiter, wenn du den Bogen gesichert und drei Wörter daraus genannt hast.", systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

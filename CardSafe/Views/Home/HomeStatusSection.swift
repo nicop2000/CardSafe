@@ -53,8 +53,8 @@ struct HomeStatusSection: View {
                         keep: "Ja, das war ich", exclude: "Kenne ich nicht", device: device, choice: .unknown)
                 case .joinedDevice(let device):
                     notice(
-                        "home.joinedDevice", title: "Ein Gerät aus dem anderen CardSafe",
-                        text: Text("„\(device.name)“ kam mit dem CardSafe dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?"),
+                        "home.joinedDevice", title: "Ein Gerät aus dem anderen Hidden Pocket",
+                        text: Text("„\(device.name)“ kam mit dem Hidden Pocket dazu, das du hier mit deinem zusammengeführt hast. Ob es deins ist, habe ich nicht geprüft. Solange du es nicht bestätigst, bekommt es von diesem Gerät keinen neuen Tresorschlüssel, wenn du einmal ein Gerät ausschließt. Kennst du es?"),
                         keep: "Ja, das ist meins", exclude: "Kenne ich nicht", device: device, choice: .unknown)
                 case .changedDevice(let device):
                     notice(
@@ -69,8 +69,8 @@ struct HomeStatusSection: View {
                         keep: nil, exclude: "Wieder ausschließen", device: device, choice: nil)
                 case .separateVault(let separate):
                     VStack(alignment: .leading, spacing: 14) {
-                        row(.worried, title: "Hier liegt ein zweites CardSafe",
-                            text: Text("Neben deinem CardSafe liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts."))
+                        row(.worried, title: "Hier liegt ein zweites Hidden Pocket",
+                            text: Text("Neben deinem Hidden Pocket liegt im selben Schlüsselbund ein zweites, das dieses Gerät nicht lesen kann. Stammt es von einem deiner Geräte, kannst du beide zusammenführen. Gelöscht oder verändert ist nichts."))
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("home.separateVault")
                         Button {
