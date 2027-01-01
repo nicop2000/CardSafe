@@ -17,7 +17,7 @@ struct CardFace: View {
                     }
                 }
                 Spacer()
-                Text(brandName)
+                Text(card.brandName)
                     .font(.subheadline.weight(.semibold))
             }
             Spacer(minLength: 24)
@@ -47,22 +47,21 @@ struct CardFace: View {
         .aspectRatio(1.586, contentMode: .fit)
         .frame(maxWidth: 420)
         .background(
-            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
+            card.cardBranding.gradient,
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
         .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
         .accessibilityElement(children: .combine)
     }
+}
 
-    private var brandName: String {
-        if card.cardBranding == .other, let custom = card.customBranding, !custom.isEmpty {
-            return custom
-        }
-        return card.cardBranding.display
+extension CardBranding {
+    var gradient: LinearGradient {
+        LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     private var colors: [Color] {
-        switch card.cardBranding {
+        switch self {
             case .visa: [Color(red: 0.10, green: 0.20, blue: 0.55), Color(red: 0.20, green: 0.40, blue: 0.80)]
             case .mastercard: [Color(red: 0.75, green: 0.25, blue: 0.10), Color(red: 0.90, green: 0.55, blue: 0.10)]
             case .amex: [Color(red: 0.00, green: 0.40, blue: 0.45), Color(red: 0.10, green: 0.60, blue: 0.60)]

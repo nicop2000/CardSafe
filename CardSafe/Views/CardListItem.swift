@@ -5,13 +5,17 @@ struct CardListItem: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            card.cardBranding.logo(card.customBranding)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(card.cardBranding.gradient)
+                .frame(width: 48, height: 30)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.headline)
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 switch card.paymentInfo.expirationDate.status() {
                     case .valid:
                         EmptyView()
@@ -37,7 +41,7 @@ struct CardListItem: View {
 
     private var subtitle: String {
         let bank = card.name.isEmpty ? "" : card.bank
-        return [bank, card.paymentInfo.shortMaskedNumber].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [card.brandName, card.paymentInfo.shortMaskedNumber, bank].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
