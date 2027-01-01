@@ -2,7 +2,7 @@
 
 *[English version](#security-policy)*
 
-Diese Richtlinie gilt für Hidden Pocket (früher CardSafe) auf iPhone, iPad, Apple Watch und Mac.
+Diese Richtlinie gilt für CardSafe auf iPhone, iPad, Apple Watch und Mac.
 
 ## Unterstützte Versionen
 
@@ -13,7 +13,7 @@ Sicherheitsupdates werden für die jeweils neueste veröffentlichte Version bere
 Sicherheitslücken sind vertraulich über einen der folgenden Wege zu melden:
 
 - bevorzugt über das [Meldeformular auf GitHub](https://github.com/nicop2000/CardSafe/security/advisories/new) (GitHub-Konto erforderlich)
-- per E-Mail an [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) mit dem Betreff „Sicherheitslücke Hidden Pocket“
+- per E-Mail an [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) mit dem Betreff „Sicherheitslücke CardSafe“
 
 Öffentliche Issues sind für Sicherheitslücken nicht vorgesehen.
 
@@ -42,7 +42,7 @@ Die bekannten Grenzen des Sicherheitskonzepts sind im [Whitepaper](docs/whitepap
 
 # Security Policy
 
-This policy applies to Hidden Pocket (formerly CardSafe) on iPhone, iPad, Apple Watch and Mac.
+This policy applies to CardSafe on iPhone, iPad, Apple Watch and Mac.
 
 ## Supported versions
 
@@ -53,7 +53,7 @@ Security updates are provided for the latest released version.
 Vulnerabilities should be reported confidentially through one of the following channels:
 
 - preferably the [reporting form on GitHub](https://github.com/nicop2000/CardSafe/security/advisories/new) (GitHub account required)
-- by email to [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) with the subject "Hidden Pocket vulnerability"
+- by email to [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) with the subject "CardSafe vulnerability"
 
 Public issues should not be used for vulnerabilities.
 
