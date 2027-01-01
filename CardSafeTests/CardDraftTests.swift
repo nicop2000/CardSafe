@@ -45,9 +45,14 @@ struct CardDraftTests {
         var draft = CardDraft(card: Card.visa)
         draft.customBranding = "Girocard"
         #expect(draft.makeCard().customBranding == nil)
+        #expect(draft.makeCard().brandName == "Visa")
 
         draft.cardBranding = .other
         #expect(draft.makeCard().customBranding == "Girocard")
+        #expect(draft.makeCard().brandName == "Girocard")
+
+        draft.customBranding = ""
+        #expect(draft.makeCard().brandName == CardBranding.other.display)
     }
 
     @Test("Card numbers are grouped like on the card", arguments: [

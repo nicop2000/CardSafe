@@ -65,6 +65,11 @@ struct Card: Codable, Identifiable, Hashable, Comparable {
         self.additionals = Additionals()
         self.customBranding = nil
     }
+
+    var brandName: String {
+        if cardBranding == .other, let customBranding, !customBranding.isEmpty { return customBranding }
+        return cardBranding.display
+    }
 }
 
 extension Card {

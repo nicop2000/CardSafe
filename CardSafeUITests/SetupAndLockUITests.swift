@@ -73,7 +73,14 @@ final class SetupAndLockUITests: UITestCase {
         // and the name is not taken then.
         let app = launch(reset: true, animated: true)
         createPassword(in: app)
-        replaceText(in: app.textFields["setup.deviceName"], with: "Mein Testgerät")
+        let name = app.textFields["setup.deviceName"]
+        replaceText(in: name, with: "Mein Testgerät")
+        // The offer of iOS to save the password comes up once the name has the keyboard, and takes it away.
+        declineToSavePassword(in: app)
+        if name.value as? String != "Mein Testgerät" {
+            replaceText(in: name, with: "Mein Testgerät")
+        }
+        expect("Mein Testgerät", in: name)
         finishSetup(in: app)
 
         tap(app.buttons["list.settings"], until: app.buttons["devices.this"])

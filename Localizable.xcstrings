@@ -5473,6 +5473,22 @@
         }
       }
     },
+    "Visa, Mastercard, American Express und Discover sind Marken ihrer jeweiligen Inhaber. Diese App ist mit ihnen nicht verbunden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa, Mastercard, American Express and Discover are trademarks of their respective owners. This app is not affiliated with them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa, Mastercard, American Express y Discover son marcas de sus respectivos titulares. Esta app no está vinculada a ellos."
+          }
+        }
+      }
+    },
     "Öffne CardSafe auf deinem anderen Gerät und schalte in den Einstellungen die Synchronisierung ein." : {
       "localizations" : {
         "en" : {
