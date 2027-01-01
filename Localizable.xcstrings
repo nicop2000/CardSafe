@@ -5521,6 +5521,22 @@
         }
       }
     },
+    "Öffnet die Sicherheitsrichtlinie auf GitHub. Dort steht, wie eine Lücke vertraulich gemeldet wird." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the security policy on GitHub. It explains how to report a vulnerability confidentially."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la política de seguridad en GitHub. Allí se explica cómo informar de una vulnerabilidad de forma confidencial."
+          }
+        }
+      }
+    },
     "Ohne den Bogen und ohne ein anderes Gerät lassen sich deine Einträge nicht wiederherstellen." : {
       "localizations" : {
         "en" : {
@@ -5997,6 +6013,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguridad"
+          }
+        }
+      }
+    },
+    "Sicherheitslücke melden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a vulnerability"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de una vulnerabilidad"
           }
         }
       }
