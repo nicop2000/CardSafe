@@ -66,9 +66,13 @@ struct SettingsView: View {
                         }
                     }
                 } footer: {
-                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 24)
+                    VStack(spacing: 8) {
+                        Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                        Text("Visa, Mastercard, American Express und Discover sind Marken ihrer jeweiligen Inhaber. Diese App ist mit ihnen nicht verbunden.")
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 24)
                 }
             }
             .navigationDestination(for: SecuredDestination.self) { destination in
