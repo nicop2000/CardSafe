@@ -99,8 +99,12 @@ final class DeviceUITests: UITestCase {
         XCTAssertFalse(app.buttons["device.exclude"].exists)
         app.navigationBars.buttons.firstMatch.tap()
         turnOnSync(in: app)
-        // The row may now be below the bar, where a tap only takes the list back to its top.
-        tap(app.buttons["devices.other"], until: app.buttons["device.exclude"])
+        // On a small iPhone the list has moved the row below the bar, where no tap reaches it.
+        let row = app.buttons["devices.other"]
+        if row.frame.minY < app.navigationBars.firstMatch.frame.maxY {
+            app.swipeDown()
+        }
+        tap(row, until: app.buttons["device.exclude"])
         app.buttons["device.exclude"].tap()
         app.buttons["exclude.mine"].tap()
         app.buttons["exclude.confirm"].tap()
