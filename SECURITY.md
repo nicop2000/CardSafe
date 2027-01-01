@@ -1,41 +1,79 @@
-# Sicherheitslücken melden
+# Sicherheitsrichtlinie
 
-*English version below.*
+*[English version](#security-policy)*
 
-Hast du eine Sicherheitslücke in Hidden Pocket (früher CardSafe) gefunden? Dann melde sie bitte vertraulich und **nicht als öffentliches Issue**:
+Diese Richtlinie gilt für Hidden Pocket (früher CardSafe) auf iPhone, iPad, Apple Watch und Mac.
 
-[Sicherheitslücke melden](https://github.com/nicop2000/CardSafe/security/advisories/new)
+## Unterstützte Versionen
 
-Dafür brauchst du ein GitHub-Konto. Die Meldung ist zunächst nur für dich und mich sichtbar.
+Sicherheitsupdates werden für die jeweils neueste veröffentlichte Version bereitgestellt.
 
-**Bitte schreib dazu:**
+## Meldung einer Sicherheitslücke
 
-- App-Version, Gerät und Version des Betriebssystems
-- wie sich das Problem nachstellen lässt
-- was jemand damit erreichen könnte
+Sicherheitslücken sind vertraulich über einen der folgenden Wege zu melden:
 
-Schick keine echten Kartendaten, PINs, Passwörter oder Tresorschlüssel mit. Teste nur mit eigenen Geräten und eigenen Daten.
+- bevorzugt über das [Meldeformular auf GitHub](https://github.com/nicop2000/CardSafe/security/advisories/new) (GitHub-Konto erforderlich)
+- per E-Mail an [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) mit dem Betreff „Sicherheitslücke Hidden Pocket“
 
-**So geht es weiter:** Ich prüfe die Meldung, halte dich in der Meldung auf dem Laufenden und behebe bestätigte Lücken mit einem Update. Bitte veröffentliche Einzelheiten erst, wenn das Update verfügbar ist. Wenn du möchtest, nenne ich dich im Hinweis zur Lücke.
+Öffentliche Issues sind für Sicherheitslücken nicht vorgesehen.
 
-Sicherheitsupdates gibt es für die jeweils neueste Version. Bekannte Grenzen stehen im [Whitepaper](docs/whitepaper.de.md).
+Eine Meldung sollte folgende Angaben enthalten:
 
-# Reporting a vulnerability
+- App-Version, Gerätemodell und Version des Betriebssystems
+- Beschreibung der Sicherheitslücke und ihrer möglichen Auswirkungen
+- Schritte zur Reproduktion
 
-Have you found a vulnerability in Hidden Pocket (formerly CardSafe)? Please report it privately and **not as a public issue**:
+Echte Kartendaten, PINs, Passwörter und Tresorschlüssel dürfen nicht übermittelt werden. Tests sind auf eigene Geräte und eigene Daten zu beschränken.
 
-[Report a vulnerability](https://github.com/nicop2000/CardSafe/security/advisories/new)
+## Bearbeitung und Veröffentlichung
 
-You need a GitHub account for this. At first, only you and I can see the report.
+1. Eingehende Meldungen werden geprüft und vertraulich behandelt.
+2. Über den Stand der Bearbeitung wird auf dem gewählten Meldeweg informiert.
+3. Bestätigte Sicherheitslücken werden durch ein Update behoben.
+4. Nach Bereitstellung des Updates wird ein Sicherheitshinweis veröffentlicht. Auf Wunsch wird die meldende Person darin genannt.
 
-**Please include:**
+Einzelheiten sollten erst veröffentlicht werden, wenn das Update verfügbar ist.
 
-- the app version, device and operating system version
-- how to reproduce the problem
-- what someone could achieve with it
+## Bekannte Einschränkungen
 
-Do not send real card data, PINs, passwords or vault keys. Only test with your own devices and your own data.
+Die bekannten Grenzen des Sicherheitskonzepts sind im [Whitepaper](docs/whitepaper.de.md) dokumentiert.
 
-**What happens next:** I check the report, keep you posted in it and fix confirmed vulnerabilities with an update. Please do not publish details before the update is available. If you like, I credit you in the advisory.
+---
 
-Security updates are provided for the latest version. Known limits are listed in the [white paper](docs/whitepaper.en.md).
+# Security Policy
+
+This policy applies to Hidden Pocket (formerly CardSafe) on iPhone, iPad, Apple Watch and Mac.
+
+## Supported versions
+
+Security updates are provided for the latest released version.
+
+## Reporting a vulnerability
+
+Vulnerabilities should be reported confidentially through one of the following channels:
+
+- preferably the [reporting form on GitHub](https://github.com/nicop2000/CardSafe/security/advisories/new) (GitHub account required)
+- by email to [app.development.petersen@gmail.com](mailto:app.development.petersen@gmail.com) with the subject "Hidden Pocket vulnerability"
+
+Public issues should not be used for vulnerabilities.
+
+A report should include:
+
+- app version, device model and operating system version
+- a description of the vulnerability and its potential impact
+- steps to reproduce
+
+Real card data, PINs, passwords and vault keys must not be submitted. Testing must be limited to the reporter's own devices and data.
+
+## Handling and disclosure
+
+1. Reports are reviewed and treated confidentially.
+2. Status updates are provided through the chosen channel.
+3. Confirmed vulnerabilities are fixed in an update.
+4. A security advisory is published once the update is available. Reporters are credited on request.
+
+Details should not be disclosed before the update is available.
+
+## Known limitations
+
+The known limits of the security design are documented in the [white paper](docs/whitepaper.en.md).

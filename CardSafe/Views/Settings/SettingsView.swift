@@ -52,6 +52,13 @@ struct SettingsView: View {
                     Text("Ist die Synchronisierung ausgeschaltet, werden deine Karten aus iCloud entfernt und bleiben nur auf diesem Gerät gespeichert.")
                 }
                 Section {
+                    Link("Sicherheitslücke melden", destination: URL(string: "https://github.com/nicop2000/CardSafe/security/policy")!)
+                        .foregroundStyle(Color.accentInk)
+                        .accessibilityIdentifier("settings.reportVulnerability")
+                } footer: {
+                    Text("Öffnet die Sicherheitsrichtlinie auf GitHub. Dort steht, wie eine Lücke vertraulich gemeldet wird.")
+                }
+                Section {
                     Button("Alle Daten löschen", role: .destructive) {
                         showDeleteConfirmation = true
                     }
